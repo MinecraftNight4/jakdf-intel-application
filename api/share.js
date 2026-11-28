@@ -6,7 +6,7 @@ import { requireUser } from "./_lib/auth.js";
 
 export const config = { api: { bodyParser: false } };
 
-const MAX_BYTES = 1_500_000;
+const MAX_BYTES = 3_500_000;             // el limite del cuerpo de una funcion de Vercel es 4,5 MB
 const PNG = [0x89, 0x50, 0x4e, 0x47];
 const lastShare = new Map();               // freno basico por usuario (por instancia)
 const MIN_GAP_MS = 3000;

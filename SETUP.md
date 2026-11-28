@@ -109,3 +109,12 @@ Para usar el glifo oficial de Material Symbols, copia el contenido del `.svg` y 
 
 Imita la del bot. Usa las fuentes y los iconos de personajes de `public/` y, opcionalmente, `public/icon/duo.png` y
 `public/icon/and.png` (los separadores entre tarjetas; si faltan se dibujan `~` y `&`). Copialos desde `sys_save/profile/icon/` del bot.
+
+## Pantalla de carga, fuentes y caché (v10)
+
+- **Mensajes de carga**: edita `public/loading-tips.json` (`{"seconds": 10, "tips": [...]}`); cambian cada `seconds` segundos.
+- **Imagen de carga**: `public/img/loading_banner.webp`. **Fuente del título**: `public/fonts/stalinist-one-regular.ttf`.
+- **Caché de `/api/search`**: la respuesta lleva `Cache-Control` con `s-maxage` para que el CDN de Vercel la reutilice.
+  Comprueba tras desplegar que funciona: `curl -sI -H "Authorization: Bearer x" "https://TU-APP/api/search?q=ali"` dos veces y mira
+  `x-vercel-cache` (`MISS` la primera, `HIT` la segunda). Si siempre sale `MISS`/`BYPASS`, la cabecera `Authorization`
+  impide cachear; la caché del navegador (120 s, mínimo 3 letras, 600 ms de espera) sigue reduciendo las lecturas.

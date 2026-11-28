@@ -4,33 +4,38 @@ import { sdk } from "../discord.js";
 import { enableDrag } from "../drag.js";
 import { h, mount } from "../dom.js";
 import { icon } from "../icons.js";
+import { withLoading } from "../loading.js";
 import { squadImage } from "../shareImage.js";
 import { charName, go, loadOwned, state, unitInfo } from "../state.js";
 import * as S from "../squadState.js";
-import { attachTooltips, copyText, dialog, header, hideTip, scrollbox, toast, unitIcon } from "../ui.js";
+import { attachTooltips, copyText, dialog, fitMarquees, header, hideTip, marquee, scrollbox, toast, unitIcon } from "../ui.js";
+
+const MAX_UPLOAD_BYTES = 3_400_000;                 // lo que acepta /api/share (el limite de Vercel es 4,5 MB)
 
 /** Fila de pestañas (la activa se funde con el panel). ``items`` = [[id, texto, icono?], ...]. */
 function tabBar(items, onPick, cls = "") {
   const labels = new Map();
   const buttons = new Map(items.map(([id, text, ico]) => {
-    const label = h("span", { class: "lbl" }, text);
-    labels.set(id, label);
+    const label = marquee(text);
+    label.classList.add("lbl");
+    labels.set(id, label.firstElementChild);
     return [id, h("button", { class: "ptab", onClick: () => onPick(id) }, ico && icon(ico), label)];
   }));
   return {
     el: h("div", { class: `ptabs ${cls}`.trim() }, ...buttons.values()),
     set(active) { buttons.forEach((b, id) => b.classList.toggle("on", id === active)); },
-    label(id, text) { labels.get(id).textContent = text; },
+    label(id, text) { labels.get(id).textContent = text; fitMarquees(buttons.get(id)); },
   };
 }
 
 /** Boton grande con el icono encima del texto. */
-const bigButton = (cls, ico, text, onClick) => h("button", { class: `big ${cls}`, onClick }, icon(ico), h("span", {}, text));
+const bigButton = (cls, ico, text, onClick) => h("button", { class: `big ${cls}`, onClick }, icon(ico), marquee(text));
 
-/** Editor de builds. ``opts.mode === "profile"`` abre directamente con el roster de tu cuenta. */
+/** Editor de builds. ``opts.mode === "profile"`` abre con el roster de una cuenta (``opts.accountId``; por defecto la tuya):
+ *  las unidades de la build que esa cuenta no tiene se quitan. */
 export async function squadScreen(app, opts = {}) {
   let draft = state.draft;
-  if (opts.mode === "profile") draft = { ...draft, mode: "profile", accountId: String(state.user.id) };
+  if (opts.mode === "profile") draft = { ...draft, mode: "profile", accountId: String(opts.accountId ?? state.user.id) };
   let owned = null;                              // { uuid: dupes } de la cuenta de referencia (modo "profile")
   let pane = "roster";                           // pestaña del panel principal
   let searching = false;                         // la pestaña SEARCH esta abierta (caja de busqueda visible)
@@ -38,17 +43,23 @@ export async function squadScreen(app, opts = {}) {
   const commit = (next) => { draft = next; state.draft = next; };
   commit(draft);
 
-  async function loadPool() {
+  /** Carga el roster de la cuenta de referencia (con pantalla de carga). ``prune``: quita de la build lo que esa cuenta no tiene. */
+  async function loadPool({ prune = true } = {}) {
     owned = null;
     if (draft.mode !== "profile") return;
     try {
-      owned = await loadOwned(draft.accountId);
+      owned = await withLoading(loadOwned(draft.accountId));
     } catch {
       toast("Couldn't load that profile: showing the whole roster");
       commit({ ...draft, mode: "all", accountId: null });
+      return;
     }
+    if (!prune) return;
+    const { draft: kept, removed } = S.keepOnly(draft, new Set(Object.keys(owned).map(Number)));
+    if (kept !== draft) commit(kept);
+    if (removed) toast(`${removed} unit${removed === 1 ? "" : "s"} removed: not in that roster`);
   }
-  await loadPool();
+  await loadPool({ prune: opts.mode === "profile" });
 
   const pool = () => (draft.mode === "profile" && owned ? state.roster.filter((c) => owned[c.uuid] !== undefined) : state.roster);
   const charOf = (uuid) => state.byUuid.get(uuid);
@@ -205,7 +216,7 @@ export async function squadScreen(app, opts = {}) {
   function scheduleSearch() {
     clearTimeout(searchTimer);
     const q = searchInput.value.trim();
-    if (q.replace(/^@/, "").length < 2) { results.replaceChildren(h("p", { class: "hint" }, "Type at least 2 characters.")); return; }
+    if (q.replace(/^@/, "").length < 3) { results.replaceChildren(h("p", { class: "hint" }, "Type at least 3 characters.")); return; }
     results.replaceChildren(h("p", { class: "hint" }, "Searching…"));
     searchTimer = setTimeout(async () => {
       const mine = ++searchSeq;
@@ -219,7 +230,7 @@ export async function squadScreen(app, opts = {}) {
       } catch (err) {
         if (mine === searchSeq) results.replaceChildren(h("p", { class: "error" }, err.message));
       }
-    }, 350);
+    }, 600);
   }
 
   /** Tocar un personaje de la lista: si ya esta puesto se quita; si no, va al primer hueco libre. */
@@ -245,33 +256,35 @@ export async function squadScreen(app, opts = {}) {
   }
 
   // Imagen de la build: la misma disposicion que dibuja el bot (ver shareImage.js).
-  function buildImage() {
+  function buildImage(scale = 2) {
     const account = draft.mode === "profile" && draft.accountId ? String(draft.accountId) : null;
     let title = `BUILD MADE BY @${state.user.username}`;
     if (account) title += ` - @${state.names.get(account) || account} ACCOUNT`;
-    return squadImage({ slots: S.visibleSlots(draft), title, description: draft.description.trim(), byUuid: state.byUuid });
+    return squadImage({ slots: S.visibleSlots(draft), title, description: draft.description.trim(), byUuid: state.byUuid, scale });
   }
 
-  /** Comparte la imagen como lo hace Wordle: dialogo de Discord, el mensaje lo envia el propio usuario. */
+  /** Comparte la imagen como lo hace Wordle: dialogo de Discord donde eliges el canal; el mensaje lo envia el propio usuario. */
   async function shareImage() {
     if (!code()) return;
     toast("Making the image…");
-    const blob = await buildImage();
+    let blob = await buildImage(2);
+    for (const scale of [1.5, 1]) {                      // si pesa demasiado para subirla, se hace mas pequeña
+      if (!blob || blob.size <= MAX_UPLOAD_BYTES) break;
+      blob = await buildImage(scale);
+    }
     if (!blob) return toast("Couldn't make the image");
     try {
       const mediaUrl = await uploadShareImage(blob);
       await sdk.commands.openShareMomentDialog({ mediaUrl });
-      return;
     } catch (err) {
       console.warn("Share Moment no disponible:", err);
+      try {                                              // si Discord no lo permite, al menos se copia la imagen
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        toast("Couldn't open Discord's share window: image copied instead ✔");
+      } catch {
+        toast(`Couldn't share the image: ${err.message || "unknown error"}`);
+      }
     }
-    try {                                              // plan B: portapapeles
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      return toast("Sharing isn't available here: image copied instead ✔");
-    } catch { /* plan C: mostrarla */ }
-    const url = URL.createObjectURL(blob);
-    dialog("Squad image", [h("img", { class: "preview", src: url, alt: "Squad" }), h("p", { class: "hint" }, "Press and hold (or right-click) the image to copy or save it.")],
-      (close) => [h("a", { class: "btn", href: url, download: "squad.png" }, "Download"), h("button", { class: "btn", onClick: () => { close(); URL.revokeObjectURL(url); } }, "Close")]);
   }
 
   function importProblem(message) {
@@ -290,7 +303,7 @@ export async function squadScreen(app, opts = {}) {
     commit(next);
     noteBox.value = next.description;
     importInput.value = "";
-    await loadPool();
+    await loadPool({ prune: false });
     paintRoster();
     paintNote();
     paint();

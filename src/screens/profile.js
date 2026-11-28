@@ -1,37 +1,83 @@
 import { MAX_DUPES, pack } from "../../shared/profileCodec.js";
 import { saveProfile } from "../api.js";
 import { h, mount } from "../dom.js";
+import { openAccountSearch } from "../accountSearch.js";
+import { icon } from "../icons.js";
+import { withLoading } from "../loading.js";
 import { go, loadOwned, state, unitInfo } from "../state.js";
 import { attachTooltips, fitMarquees, header, marquee, scrollbox, unitIcon, userChip } from "../ui.js";
+import { avatarUrl } from "../user.js";
 
 const plural = (n) => `${n} dupe${n === 1 ? "" : "s"}`;
 
 // ---------------------------------------------------------------- ver perfil
-export async function profileScreen(app) {
-  mount(app, h("p", { class: "loading" }, "Cargando perfil…"));
+/** "3 days ago", "just now"... a partir de segundos unix (0 = nunca). */
+export function timeAgo(seconds, now = Date.now() / 1000) {
+  if (!seconds) return "never";
+  const s = Math.max(0, Math.floor(now - (seconds > 1e12 ? seconds / 1000 : seconds)));
+  const unit = (n, name) => `${n} ${name}${n === 1 ? "" : "s"} ago`;
+  if (s < 60) return "just now";
+  if (s < 3600) return unit(Math.floor(s / 60), "minute");
+  if (s < 86400) return unit(Math.floor(s / 3600), "hour");
+  if (s < 86400 * 30) return unit(Math.floor(s / 86400), "day");
+  if (s < 86400 * 365) return unit(Math.floor(s / (86400 * 30)), "month");
+  return unit(Math.floor(s / (86400 * 365)), "year");
+}
+
+/** Avatar de Discord; de otros jugadores solo conocemos su ID, asi que se muestra el avatar por defecto de su cuenta. */
+function avatarFor(id, mine) {
+  const url = mine ? avatarUrl(state.user) : null;
+  const fallback = `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(id) >> 22n) % 6n)}.png`;
+  const img = h("img", { class: "pavatar", src: url || fallback, alt: "" });
+  img.addEventListener("error", () => { if (img.src !== fallback) img.src = fallback; });
+  return img;
+}
+
+/** ``opts.userId``: perfil de otro jugador (sin esto, el tuyo). */
+export async function profileScreen(app, opts = {}) {
+  const id = String(opts.userId ?? state.user.id);
+  const mine = id === String(state.user.id);
+  mount(app, h("div", { class: "screen prof" }));
   let owned;
   try {
-    owned = await loadOwned(undefined, true);
+    owned = await withLoading(loadOwned(id, true));
   } catch (err) {
-    return mount(app, h("div", { class: "screen" }, header(() => go("home"), "PROFILE"), h("p", { class: "error" }, err.message)));
+    return mount(app, h("div", { class: "screen" }, header(() => go("home"), "PROFILE"), h("p", { class: "error" }, err.message),
+      !mine && h("button", { class: "btn", onClick: () => go("profile") }, "Back to my profile")));
   }
+  const name = mine ? state.user.username : state.names.get(id) || id;
+  const changed = (state.meta.get(id) || {}).updatedAt || 0;
 
-  const grid = h("div", { class: "grid" }, state.roster.map((char) => {
-    const dupes = owned[char.uuid];
-    const has = dupes !== undefined;
-    return h("div", { class: `cell${has ? "" : " locked"}`, "data-uuid": char.uuid },
-      unitIcon(char), has && dupes > 0 && h("span", { class: "dupes" }, `★${dupes}`));
-  }));
+  // ---- cuadricula (orden alfabetico: viene ordenado desde main.js)
+  const grid = h("div", { class: "grid pgrid" }, state.roster.map((char) => h("div", {
+    class: `cell${owned[char.uuid] === undefined ? " locked" : ""}`, role: "button", "data-uuid": char.uuid,
+    "data-name": `${char.prefix} ${char.name}`.toLowerCase() }, unitIcon(char))));
   attachTooltips(grid, (uuid) => unitInfo(state.byUuid.get(uuid), owned));
+  const box = scrollbox(grid, "fill");
+  const filter = h("input", { type: "search", placeholder: "Filter by name", onInput: (event) => {
+    const q = event.target.value.trim().toLowerCase();
+    for (const cell of grid.children) cell.hidden = Boolean(q) && !cell.dataset.name.includes(q);
+    box.view.scrollTop = 0;
+  } });
 
-  mount(app, h("div", { class: "screen" },
-    header(() => go("home"), "PROFILE", userChip(state.user)),
-    scrollbox(grid, "fill"),
-    h("div", { class: "bar" },
-      h("span", { class: "hint" }, `${Object.keys(owned).length} / ${state.roster.length} unlocked`),
-      h("span", { class: "grow" }),
-      h("button", { class: "btn blue", onClick: () => go("squad", { mode: "profile" }) }, "Use this roster"),
-      h("button", { class: "btn green", onClick: () => go("profileEdit") }, "Edit my profile"))));
+  // ---- tarjeta de la cuenta (con el aspecto de una tarjeta de Discord)
+  const top = mine
+    ? h("button", { class: "asearch", onClick: () => openAccountSearch((p) => go("profile", { userId: p.userId })) }, icon("search"), marquee("SEARCH"))
+    : h("button", { class: "asearch", onClick: () => go("profile") }, marquee("CLOSE THIS PROFILE"));
+  const card = h("section", { class: "acct", "aria-label": "Account" },
+    top, h("hr", {}),
+    avatarFor(id, mine),
+    h("div", { class: "aname" }, `@${name}`),
+    h("div", { class: "awhen" }, icon("manage_history"), h("span", {}, `Last change made ${timeAgo(changed)}`)),
+    h("div", { class: "abtns" },
+      h("button", { class: "abtn use", onClick: () => go("squad", { mode: "profile", accountId: id }) }, icon("tactic"), marquee("USE THIS ROSTER")),
+      mine && h("button", { class: "abtn edit", onClick: () => go("profileEdit") }, icon("dashboard_customize"), marquee("EDIT UNITS"))));
+
+  mount(app, h("div", { class: "screen prof" },
+    h("button", { class: "btn back pback", onClick: () => go("home"), title: "Back" }, "←"),
+    card,
+    h("section", { class: "gpanel" }, filter, box)));
+  fitMarquees(app);
 }
 
 // ---------------------------------------------------------------- editar perfil
@@ -60,7 +106,7 @@ export async function profileEditScreen(app) {
           if (has) delete owned[char.uuid]; else owned[char.uuid] = 0;
           paint();
           sync();
-        } }, has ? "✔ Owned" : "+ Add"),
+        } }, has ? [icon("lock_open"), " Unlocked"] : "+ Add"),
         ...Array.from({ length: MAX_DUPES }, (_, i) => h("button", {
           class: `star${has && dupes > i ? " on" : ""}`, disabled: !has, title: plural(i + 1), "aria-label": plural(i + 1),
           onClick: () => {
@@ -68,7 +114,7 @@ export async function profileEditScreen(app) {
             paint();
             sync();
           },
-        }, "★")));
+        }, icon(has && dupes > i ? "stars" : "star"))));
     };
     const row = h("div", { class: "row", "data-name": `${char.prefix} ${char.name}`.toLowerCase() },
       h("div", { class: "cell" }, unitIcon(char)),

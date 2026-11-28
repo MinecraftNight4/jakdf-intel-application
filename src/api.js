@@ -35,9 +35,34 @@ export async function uploadShareImage(blob) {
   return body.url;
 }
 
+// Cache de busquedas en el navegador: una misma busqueda no se repite y, si ya se busco un prefijo con pocos resultados,
+// los de un prefijo mas largo salen de ahi sin pedir nada (por ejemplo "ali" -> "alic").
+const SEARCH_LIMIT = 10;                 // maximo de resultados que devuelve el servidor
+const SEARCH_TTL_MS = 120_000;
+const searched = new Map();              // consulta (minuscula) -> { at, results }
+
+export function searchCached(query, now = Date.now()) {
+  const q = String(query).trim().replace(/^@/, "").toLowerCase();
+  const exact = searched.get(q);
+  if (exact && now - exact.at < SEARCH_TTL_MS) return exact.results;
+  if (/^\d+$/.test(q)) return null;                       // los IDs solo se reutilizan tal cual
+  for (let n = q.length - 1; n >= 2; n--) {                // un prefijo mas corto que cupo entero en una pagina
+    const shorter = searched.get(q.slice(0, n));
+    if (shorter && now - shorter.at < SEARCH_TTL_MS && shorter.results.length < SEARCH_LIMIT) {
+      return shorter.results.filter((p) => String(p.username).toLowerCase().startsWith(q));
+    }
+  }
+  return null;
+}
+
 /** Busca jugadores por username (prefijo) o por ID de Discord. Devuelve [{ userId, username }]. */
 export async function searchProfiles(query) {
-  return (await call(`/api/search?q=${encodeURIComponent(query)}`)).results;
+  const q = String(query).trim().replace(/^@/, "").toLowerCase();
+  const known = searchCached(q);
+  if (known) return known;
+  const results = (await call(`/api/search?q=${encodeURIComponent(q)}`)).results;
+  searched.set(q, { at: Date.now(), results });
+  return results;
 }
 
 /** Noticias vigentes: [{ id, kind, text, url, image, expire }]. No necesita sesion. */

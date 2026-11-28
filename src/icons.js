@@ -4,6 +4,12 @@
 const S = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor"';
 
+/** Puntos de una estrella de 5 puntas (radio exterior R, interior r). */
+const starPoints = (cx, cy, R, r) => Array.from({ length: 10 }, (_, i) => {
+  const angle = -Math.PI / 2 + (i * Math.PI) / 5, radius = i % 2 ? r : R;
+  return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)].map((n) => n.toFixed(2)).join(" ");
+});
+
 const ICONS = {
   apps: `<g ${F}><rect x="4" y="4" width="4" height="4"/><rect x="10" y="4" width="4" height="4"/><rect x="16" y="4" width="4" height="4"/>
     <rect x="4" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="16" y="10" width="4" height="4"/>
@@ -18,6 +24,14 @@ const ICONS = {
   strategy: `<g ${S}><path d="M4 4l5 5M9 4L4 9"/><circle cx="17.5" cy="18.5" r="2.7"/><path d="M12 6.5h2.5a3 3 0 0 1 3 3v3.3M15.5 10.8l2 2 2-2"/><path d="M4 18.5h5.5"/></g>`,
   assignment_ind: `<g ${S}><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><rect x="9" y="2" width="6" height="4" rx="1"/>
     <circle cx="12" cy="11" r="2.3"/><path d="M7.8 18c.6-2.1 2.4-3.2 4.2-3.2s3.6 1.1 4.2 3.2"/></g>`,
+  tactic: `<g ${S}><circle cx="5.5" cy="18.5" r="2.5"/><path d="M8 18.5h4a5 5 0 0 0 5-5V9.5"/><path d="M14.7 2.7l4.6 4.6M19.3 2.7l-4.6 4.6"/></g>`,
+  dashboard_customize: `<g ${S}><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M17 13.5v7M13.5 17h7"/></g>`,
+  search: `<g ${S}><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>`,
+  manage_history: `<g ${S}><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.2l2.8 1.8"/></g>`,
+  star: `<polygon ${S} points="${starPoints(12, 12.6, 9.4, 4).join(" ")}"/>`,
+  stars: `<path ${F} fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M${starPoints(12, 12.7, 6.4, 2.7).join(" L")}z"/>`,
+  lock_open: `<g ${S}><rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/></g>`,
+  breaking_news_alt_1: `<g ${S}><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 8v5"/></g><circle cx="12" cy="16.3" r="1.1" ${F}/>`,
 };
 
 /** Elemento <span class="ico"> con el icono dentro; el tamaño lo da el CSS (1em por defecto). */

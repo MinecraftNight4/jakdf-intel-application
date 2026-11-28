@@ -1,6 +1,7 @@
 // Piezas de interfaz reutilizables: barra de scroll siempre visible, texto que se desplaza,
 // tooltips (ratón y tacto), dialogos, avisos y copiar al portapapeles.
 import { h } from "./dom.js";
+import { icon } from "./icons.js";
 import { avatarUrl, displayName } from "./user.js";
 
 // ---------------- icono de personaje ----------------
@@ -103,12 +104,18 @@ export function hideTip() {
   if (tip) tip.hidden = true;
 }
 
-/** info = { title, sub?, line? } */
+/** info = { title, sub?, stars?: { have, max }, line? } */
 export function showTip(target, info) {
   const el = tipElement();
   el.replaceChildren(
     h("strong", {}, info.title),
     info.sub && h("small", {}, info.sub),
+    info.stars && h("span", { class: "stars", title: `${info.stars.have} dupes`, "aria-label": `${info.stars.have} dupes` },
+      ...Array.from({ length: info.stars.max }, (_, i) => {
+        const star = icon(i < info.stars.have ? "stars" : "star");
+        if (i < info.stars.have) star.classList.add("on");
+        return star;
+      })),
     info.line && h("span", {}, info.line));
   el.hidden = false;
   const rect = target.getBoundingClientRect();

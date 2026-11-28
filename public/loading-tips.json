@@ -1,0 +1,13 @@
+{
+  "_ayuda": "Mensajes de la pantalla de carga. Edita, añade o quita lineas de \"tips\"; cambian solos cada \"seconds\" segundos. Ordenalos como quieras: se muestran al azar.",
+  "seconds": 10,
+  "tips": [
+    "Cleaning up the Kaiju remains...",
+    "Convincing everyone that Kaiju No.8 doesn't exist...",
+    "Scanning dimensional rifts....",
+    "Does anyone read these loading messages?",
+    "Deploying units in affected areas...",
+    "Rescheduling the cadets' days off...",
+    "Investigating who created multiple accounts to support Narumi..."
+  ]
+}

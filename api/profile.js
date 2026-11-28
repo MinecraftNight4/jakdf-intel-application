@@ -20,6 +20,8 @@ export default async function handler(req, res) {
       if (wanted === me.id && updatedAt > 0 && normalizeUsername(me.username) && username !== normalizeUsername(me.username)) {
         try { await syncUsername(me.id, me.username); username = normalizeUsername(me.username); } catch (err) { console.error("username sync:", err); }
       }
+      // El perfil de otro jugador es publico y se puede guardar un minuto en el CDN; el tuyo nunca (acabas de editarlo).
+      res.setHeader("Cache-Control", wanted === me.id ? "private, no-store" : "public, s-maxage=60, stale-while-revalidate=60");
       return res.status(200).json({ userId: wanted, data, updatedAt, username });
     }
     if (req.method === "PUT") {

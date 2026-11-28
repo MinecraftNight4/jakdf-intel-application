@@ -35,6 +35,18 @@ export function clearSlot(d, slot) {
   return { ...d, slots };
 }
 
+/** Quita de la build las unidades que no estan en ``allowed`` (Set de uuid). Devuelve { draft, removed } (removed = visibles quitadas). */
+export function keepOnly(d, allowed) {
+  let removed = 0, changed = false;
+  const slots = d.slots.map((uuid, i) => {
+    if (!uuid || allowed.has(uuid)) return uuid;
+    changed = true;
+    if (i < d.count) removed++;
+    return 0;
+  });
+  return { draft: changed ? { ...d, slots } : d, removed };
+}
+
 export const clearAll = (d) => ({ ...d, slots: Array(MAX_SLOTS).fill(0) });
 
 /** Siguiente casilla visible vacia despues de ``from`` (dando la vuelta), o -1 si no queda ninguna. */
