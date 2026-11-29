@@ -35,7 +35,7 @@ export function sortRoster(list) {
   return [...list].sort((a, b) => cmp(a.name, b.name) || cmp(a.prefix, b.prefix) || a.uuid - b.uuid);
 }
 
-// ---- color del prefijo: segun el PRIMER tipo de daño de la unidad (tabla editable en public/prefix_colors.json)
+// ---- color del prefijo: segun el PRIMER elemento de la unidad (o, si no tiene, su primer tipo de daño) (tabla editable en public/prefix_colors.json)
 export const DEFAULT_DAMAGE_COLORS = {
   water: "#73716b", lightning: "#cdb800", wind: "#42932c", ice: "#29a4cd",
   fire: "#a52131", pierce: "#5d8299", blunt: "#8c5921", slash: "#73716b",
@@ -54,9 +54,9 @@ export async function loadPrefixColors() {
   } catch { /* se quedan los de siempre */ }
 }
 
-/** Color del prefijo de una unidad: el del primer tipo de daño conocido; si no tiene, ``fallback`` (o null). */
+/** Color del prefijo de una unidad: el del primer `element` conocido y, si no, el del primer `damage_type`; si no tiene, ``fallback`` (o null). */
 export function charColor(char, fallback = null) {
-  for (const kind of [...(char?.damage_type || []), ...(char?.element || [])]) {
+  for (const kind of [...(char?.element || []), ...(char?.damage_type || [])]) {
     const color = damageColors[String(kind).trim().toLowerCase()];
     if (color) return color;
   }

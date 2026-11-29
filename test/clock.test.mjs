@@ -14,7 +14,8 @@ assert.equal(nextReset(afterWeekly, 4, 1), Date.UTC(2026, 11, 6, 19, 0));
 // hora local (zona del proceso): mismo instante, formato "Dia HH:MM zona"
 assert.match(formatResetTime(nextReset(now, 4, 1), true), /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d:\d\d \S+$/);
 // colores: el PRIMER tipo conocido manda
-assert.equal(charColor({ damage_type: ["ice", "slash"] }), DEFAULT_DAMAGE_COLORS.ice);
-assert.equal(charColor({ damage_type: ["unknown", "Fire"] }), DEFAULT_DAMAGE_COLORS.fire);
+assert.equal(charColor({ element: ["fire"], damage_type: ["slash"] }), DEFAULT_DAMAGE_COLORS.fire);
+assert.equal(charColor({ element: [], damage_type: ["blunt", "slash"] }), DEFAULT_DAMAGE_COLORS.blunt);
+assert.equal(charColor({ damage_type: ["unknown", "Pierce"] }), DEFAULT_DAMAGE_COLORS.pierce);
 assert.equal(charColor({ damage_type: [] }, "#123456"), "#123456");
 console.log("clock/colors OK");

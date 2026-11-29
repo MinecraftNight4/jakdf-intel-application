@@ -122,7 +122,7 @@ Imita la del bot. Usa las fuentes y los iconos de personajes de `public/` y, opc
 ## v0.2.0 (cambios)
 
 - **Colores de prefijos**: `public/prefix_colors.json` (`damage_colors`: water, lightning, wind, ice, fire, pierce, blunt, slash).
-  El color sale del PRIMER tipo de `damage_type` de la unidad en `roster.json`. La fuente es `sys_save/profile/prefix_colors.json`
+  El color sale del PRIMER `element` de la unidad (o, si no tiene, su primer `damage_type`) en `roster.json`. La fuente es `sys_save/profile/prefix_colors.json`
   del bot (se crea sola con los valores por defecto); `npm run sync` lo copia aquí.
 - **Pantalla de error**: `src/screens/error.js` (también se muestra ante cualquier promesa rechazada sin atrapar).
 - **Reloj**: reinicio de actividad 04:00 JST, banner 12:00 JST, semanal los lunes 04:00 JST; tocar el cuadro alterna JST ↔ hora local.
