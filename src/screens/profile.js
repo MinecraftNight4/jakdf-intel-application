@@ -90,7 +90,7 @@ export async function profileEditScreen(app) {
 
   const message = h("span", { class: "hint" });
   const counter = h("span", { class: "hint" });
-  const save = h("button", { class: "btn green savebtn" }, icon("check_circle"), marquee("SAVE CHANGES"));
+  const save = h("button", { class: "savebtn" }, icon("check_circle"), marquee("SAVE CHANGES"));
   const sync = () => {
     save.disabled = !dirty();
     save.classList.toggle("pulse", dirty());              // parpadea mientras haya cambios sin guardar

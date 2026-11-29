@@ -228,8 +228,6 @@ body.dragging .mainpanel.drop-ok { outline: 3px dashed #fff; outline-offset: -6p
 .dialog input { background: #0a0d1a; color: #fff; border: 2px solid #4a5270; }
 .dialog input:focus { outline: none; border-color: #3fe0e0; }
 .dialog .actions { display: flex; gap: 12px; justify-content: center; margin-top: 4px; }
-.dialog .btn { position: relative; min-width: 110px; padding: 9px 26px; border: 0; background: linear-gradient(#2c3140, #1a1e2a); color: #fff; box-shadow: inset 3px 0 0 #fff, inset -3px 0 0 #fff; }
-.dialog .btn:hover:not(:disabled) { background: linear-gradient(#3a4054, #232837); }
 .dialog .btn:disabled { opacity: .5; }
 .sbar { display: flex; gap: 8px; align-items: stretch; }
 .sbar input { flex: 1 1 auto; min-width: 0; }
@@ -299,3 +297,84 @@ button > .mq { display: block; min-width: 0; max-width: 100%; }
   background: radial-gradient(ellipse at center, #248687 0%, #0b3a3a 55%, #000 100%); }
 .compact[hidden] { display: none; }
 .compact .brand { font-size: clamp(18px, min(11vw, 22vh), 64px); }
+
+/* ================= BOTONES ================= */
+/* CONCEPTO A (Squad Builder y dialogos): fondo #363b3b, borde #1d1d1d, barra de color a la izquierda (--c) y corte diagonal abajo-derecha. */
+.btn,
+.big,
+.mini,
+.sub .ptab,
+.dialog .btn {
+  --cut: 10px; --bar: var(--c, #fff);
+  position: relative; isolation: isolate; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px;
+  margin: 0; min-width: 0; min-height: 36px; padding: 8px 12px 8px 17px; border: 0; border-radius: 0; box-shadow: none;
+  background: #1d1d1d; color: #fff; font-size: 13px; line-height: 1.15; cursor: pointer; text-shadow: none; overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+.btn::before,
+.big::before,
+.mini::before,
+.sub .ptab::before,
+.dialog .btn::before {
+  content: ""; position: absolute; inset: 2px; z-index: -1; background: #363b3b;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut) + 1.17px), calc(100% - var(--cut) + 1.17px) 100%, 0 100%);
+}
+.btn::after,
+.big::after,
+.mini::after,
+.sub .ptab::after,
+.dialog .btn::after { content: ""; position: absolute; left: 2px; top: 2px; bottom: 2px; width: 5px; z-index: -1; background: var(--bar); }
+.btn:hover:not(:disabled)::before,
+.big:hover:not(:disabled)::before,
+.mini:hover:not(:disabled)::before,
+.sub .ptab:hover:not(:disabled)::before,
+.dialog .btn:hover:not(:disabled)::before { background: #444b4b; }
+.btn:active:not(:disabled)::before,
+.big:active:not(:disabled)::before,
+.mini:active:not(:disabled)::before,
+.sub .ptab:active:not(:disabled)::before,
+.dialog .btn:active:not(:disabled)::before { background: #2c3030; }
+.btn:disabled,
+.big:disabled,
+.mini:disabled,
+.sub .ptab:disabled,
+.dialog .btn:disabled { opacity: .4; cursor: default; }
+.btn.green { --c: var(--green); } .btn.blue { --c: #6aa5ff; }
+.btn.back { --c: #ff4b4b; background: #1d1d1d; border: 0; min-width: 44px; padding: 4px 8px 4px 14px; font-size: 18px; flex: none; }
+.big.yellow { --c: #ecd45c; } .big.green { --c: #4cec5c; } .big.sky { --c: #8fdcff; } .big.orange { --c: #f59468; }
+.big { flex: 1; min-height: 44px; }
+.big.small { flex: none; min-height: 36px; padding: 8px 14px 8px 17px; }
+.big .ico, .sub .ptab .ico { font-size: 20px; flex: none; }
+.mini { min-height: 26px; padding: 3px 10px 3px 14px; font-size: 12px; --cut: 7px; }
+.sub .ptab { min-height: 34px; padding: 6px 6px 6px 14px; font-size: 12px; }
+.sub .ptab.on { --c: #d9a6e3; color: #fff; background: #1d1d1d; }
+.sub .ptab.on::before { background: #4b5252; }
+.dialog .btn { min-width: 110px; padding: 9px 22px 9px 26px; }
+.dialog .sbtn { min-width: 0; width: 48px; padding: 0 0 0 5px; }
+.dialog .sbtn .ico { font-size: 26px; }
+
+/* CONCEPTO B (Profile): fondo #373a3c y esquinas blancas (--c); sin borde. */
+.abtn, .savebtn, .asearch, .ctl button {
+  --c: #fff; --bl: 9px; --bt: 2px;
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; color: #fff; cursor: pointer; text-shadow: none; clip-path: none;
+  background-color: #373a3c; background-repeat: no-repeat;
+  background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+                    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+  background-position: left 3px top 3px, left 3px top 3px, right 3px top 3px, right 3px top 3px, left 3px bottom 3px, left 3px bottom 3px, right 3px bottom 3px, right 3px bottom 3px;
+  background-size: var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl);
+}
+.abtn:hover:not(:disabled), .savebtn:hover:not(:disabled), .asearch:hover:not(:disabled), .ctl button:hover:not(:disabled) { background-color: #454a4d; }
+.abtn:disabled, .savebtn:disabled, .asearch:disabled, .ctl button:disabled { opacity: .4; cursor: default; }
+.asearch { width: min(72%, 260px); min-height: 38px; padding: 8px 14px; font-size: 13px; }
+/* 1:1: icono arriba, texto abajo */
+.abtn { flex: 1 1 0; max-width: 200px; flex-direction: column; gap: 4px; min-height: 68px; padding: 10px 10px; font-size: 12px; }
+.abtn .ico { font-size: 24px; }
+.abtn.use { --c: #1fe21f; } .abtn.edit { --c: #ff8c00; }
+.savebtn { min-height: 38px; padding: 8px 16px; font-size: 13px; }
+.savebtn .ico { font-size: 20px; }
+.savebtn.pulse:not(:disabled) { --c: #4cec5c; background-color: #2f4a35; color: #fff; animation: savepulse 1s ease-in-out infinite; }
+.ctl button { height: 34px; padding: 0 8px; font-size: 13px; }
+.ctl .own.on { --c: var(--accent); background-color: #3f5252; color: #fff; }
+.ctl .star { color: #8c9396; }
+.ctl .star.on { --c: #ffc400; color: #ffc400; background-color: #4a4630; }

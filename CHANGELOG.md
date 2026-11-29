@@ -3,6 +3,10 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.2.3
+- Botones nuevos en toda la Activity. Concepto A (Squad Builder, diálogos, botón atrás): fondo `#363b3b`, borde `#1d1d1d`, barra de color a la izquierda y corte diagonal abajo-derecha. Concepto B (Profile): fondo `#373a3c` con esquinas de color; variantes solo-icono, vertical 1:1 y horizontal.
+- El color de la barra/esquinas se cambia con la variable CSS `--c` (p. ej. SAVE CHANGES parpadea en verde, estrellas activas en dorado).
+
 ## 0.2.2
 - Cuadros de diálogo con marco estilo juego (esquinas cortadas, borde blanco, interior oscuro, marcas en los bordes, botones con barras laterales).
 - Búsqueda de perfiles (PROFILE y SQUAD BUILDER): ya no busca mientras escribes; solo al pulsar el botón de buscar (icono `person_search`) o Enter. En el Squad Builder la pestaña SEARCH abre el mismo diálogo.
