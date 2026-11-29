@@ -36,7 +36,10 @@ function build() {
   document.body.append(overlay);
 }
 
+let opened = false;                                  // la pantalla esta (o esta a punto de estar) visible
+
 function open() {
+  opened = true;
   clearTimeout(hideTimer);
   if (!overlay) build();
   overlay.hidden = false;
@@ -46,10 +49,11 @@ function open() {
   for (const child of document.body.children) {      // nada de lo de abajo se puede tocar ni enfocar
     if (child !== overlay && !child.inert && child.tagName !== "SCRIPT") { child.inert = true; blocked.push(child); }
   }
-  requestAnimationFrame(() => overlay.classList.add("show"));
+  requestAnimationFrame(() => { if (opened) overlay.classList.add("show"); });   // si se cerro antes del frame, no mostrarla
 }
 
 function close() {
+  opened = false;
   clearInterval(tipTimer);
   overlay.classList.remove("show");
   while (blocked.length) blocked.pop().inert = false;
@@ -72,7 +76,7 @@ export function startLoading({ delay = 140 } = {}) {
     pending = Math.max(0, pending - 1);
     if (pending === 0) {
       clearTimeout(showTimer);
-      if (overlay && overlay.classList.contains("show")) close();
+      if (opened) close();
     }
   };
 }
@@ -87,5 +91,5 @@ export async function withLoading(promise, options) {
 export function stopAllLoading() {
   pending = 0;
   clearTimeout(showTimer);
-  if (overlay && !overlay.hidden) close();
+  if (opened) close();
 }

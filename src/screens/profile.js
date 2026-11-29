@@ -3,7 +3,8 @@ import { saveProfile } from "../api.js";
 import { h, mount } from "../dom.js";
 import { openAccountSearch } from "../accountSearch.js";
 import { icon } from "../icons.js";
-import { withLoading } from "../loading.js";
+import { stopAllLoading, withLoading } from "../loading.js";
+import { errorScreen } from "./error.js";
 import { charColor, go, loadOwned, state, unitInfo } from "../state.js";
 import { attachTooltips, fitMarquees, header, marquee, scrollbox, unitIcon, userChip } from "../ui.js";
 import { avatarUrl } from "../user.js";
@@ -42,8 +43,8 @@ export async function profileScreen(app, opts = {}) {
   try {
     owned = await withLoading(loadOwned(id, true));
   } catch (err) {
-    return mount(app, h("div", { class: "screen" }, header(() => go("home"), "PROFILE"), h("p", { class: "error" }, err.message),
-      !mine && h("button", { class: "btn", onClick: () => go("profile") }, "Back to my profile")));
+    stopAllLoading();
+    return errorScreen(app, err, mine ? "Couldn't load your profile." : `Couldn't load the profile of ${state.names.get(id) || id}.`);
   }
   const name = mine ? state.user.username : state.names.get(id) || id;
   const changed = (state.meta.get(id) || {}).updatedAt || 0;
@@ -62,7 +63,7 @@ export async function profileScreen(app, opts = {}) {
 
   // ---- tarjeta de la cuenta (con el aspecto de una tarjeta de Discord)
   const top = mine
-    ? h("button", { class: "asearch", onClick: () => openAccountSearch((p) => go("profile", { userId: p.userId })) }, icon("search"), marquee("SEARCH"))
+    ? h("button", { class: "asearch", onClick: () => openAccountSearch((p) => { state.names.set(String(p.userId), p.username); go("profile", { userId: p.userId }); }) }, icon("search"), marquee("SEARCH"))
     : h("button", { class: "asearch", onClick: () => go("profile") }, marquee("CLOSE THIS PROFILE"));
   const card = h("section", { class: "acct", "aria-label": "Account" },
     top, h("hr", {}),

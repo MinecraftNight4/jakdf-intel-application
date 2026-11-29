@@ -5,6 +5,7 @@ import { login, sdk } from "./discord.js";
 import { autoFitButtons } from "./btnfit.js";
 import { h, mount } from "./dom.js";
 import { loadTips, startLoading, stopAllLoading } from "./loading.js";
+import { watchCompactMode } from "./compact.js";
 import { errorScreen } from "./screens/error.js";
 import { homeScreen } from "./screens/home.js";
 import { profileEditScreen, profileScreen } from "./screens/profile.js";
@@ -28,6 +29,12 @@ routes.squad = (opts) => squadScreen(app, opts);
 routes.error = (err) => errorScreen(app, err);
 
 // Cualquier fallo que nadie atrape tambien acaba en la pantalla de error (salvo avisos del navegador sin importancia).
+// Errores de script sin atrapar (no los de carga de imagenes/fuentes, que no llegan aqui con ``error``).
+window.addEventListener("error", (event) => {
+  if (!event.error || /ResizeObserver loop/i.test(String(event.message))) return;
+  stopAllLoading();
+  errorScreen(app, event.error);
+});
 window.addEventListener("unhandledrejection", (event) => { event.preventDefault(); stopAllLoading(); errorScreen(app, event.reason); });
 
 /** Build que trae el enlace "Load build through activity" del bot: ``custom_id`` (lo documentado por Discord) o ``?squadcode=``.
@@ -48,13 +55,18 @@ autoFitButtons();
 loadTips();
 
 (async () => {
+  let stage = "";                                              // que se estaba haciendo si algo falla
+  watchCompactMode();
   const stopLoading = startLoading({ delay: 0 });          // mientras Discord y el servidor responden
   try {
+    stage = "Couldn't sign in with Discord.";
     const session = await login();
     setToken(session.token);
     state.user = session.user;
+    stage = "Couldn't load the units list.";
     await loadPrefixColors();
     state.roster = sortRoster(await getRoster());
+    stage = "";
     state.byUuid = new Map(state.roster.map((c) => [c.uuid, c]));
     const linked = linkedBuild();
     if (linked) {
@@ -67,6 +79,6 @@ loadTips();
     stopLoading();
   } catch (err) {
     stopLoading();
-    errorScreen(app, err);
+    errorScreen(app, err, stage);
   }
 })();

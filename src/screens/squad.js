@@ -4,7 +4,8 @@ import { sdk } from "../discord.js";
 import { enableDrag } from "../drag.js";
 import { h, mount } from "../dom.js";
 import { icon } from "../icons.js";
-import { withLoading } from "../loading.js";
+import { stopAllLoading, withLoading } from "../loading.js";
+import { errorScreen } from "./error.js";
 import { squadImage } from "../shareImage.js";
 import { charName, go, loadOwned, state, unitInfo } from "../state.js";
 import * as S from "../squadState.js";
@@ -49,17 +50,17 @@ export async function squadScreen(app, opts = {}) {
     if (draft.mode !== "profile") return;
     try {
       owned = await withLoading(loadOwned(draft.accountId));
-    } catch {
-      toast("Couldn't load that profile: showing the whole roster");
-      commit({ ...draft, mode: "all", accountId: null });
-      return;
+    } catch (err) {
+      stopAllLoading();
+      errorScreen(app, err, `Couldn't load the profile used for this build (${state.names.get(String(draft.accountId)) || draft.accountId}).`);
+      return false;                                // la pantalla de error ya ocupa la app: no seguir dibujando el builder
     }
     if (!prune) return;
     const { draft: kept, removed } = S.keepOnly(draft, new Set(Object.keys(owned).map(Number)));
     if (kept !== draft) commit(kept);
     if (removed) toast(`${removed} unit${removed === 1 ? "" : "s"} removed: not in that roster`);
   }
-  await loadPool({ prune: opts.mode === "profile" });
+  if ((await loadPool({ prune: opts.mode === "profile" })) === false) return;
 
   const pool = () => (draft.mode === "profile" && owned ? state.roster.filter((c) => owned[c.uuid] !== undefined) : state.roster);
   const charOf = (uuid) => state.byUuid.get(uuid);
@@ -191,7 +192,7 @@ export async function squadScreen(app, opts = {}) {
     searching = false;
     if (draft.mode === mode && (draft.accountId ? String(draft.accountId) : null) === account) return paint();
     commit({ ...draft, mode, accountId: account });
-    await loadPool();
+    if ((await loadPool()) === false) return;
     paintRoster();
     paint();
   }
@@ -207,7 +208,7 @@ export async function squadScreen(app, opts = {}) {
     searching = false;
     state.names.set(String(userId), username);
     commit({ ...draft, mode: "profile", accountId: String(userId) });
-    await loadPool();
+    if ((await loadPool()) === false) return;
     paintRoster();
     paint();
   }
@@ -303,7 +304,7 @@ export async function squadScreen(app, opts = {}) {
     commit(next);
     noteBox.value = next.description;
     importInput.value = "";
-    await loadPool({ prune: false });
+    if ((await loadPool({ prune: false })) === false) return;
     paintRoster();
     paintNote();
     paint();
