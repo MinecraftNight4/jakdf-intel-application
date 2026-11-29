@@ -42,7 +42,7 @@ export function homeScreen(app) {
     scrollbox(h("div", { class: "tools" },
       tile("squad", "strategy", "SQUAD BUILDER", "squad"),
       tile("profile", "assignment_ind", "PROFILE", "profile")), "fill"),
-    h("footer", {}, `v${__APP_VERSION__}`, userChip(state.user))));
+    h("footer", {}, `v${__APP_VERSION__} · ${__APP_BUILD__}`, userChip(state.user))));
 
   // Las noticias llegan despues: si fallan o no hay ninguna vigente se queda el cuadro vacio (el diseño no salta).
   const showNews = (items) => {
