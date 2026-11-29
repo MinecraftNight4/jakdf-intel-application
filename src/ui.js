@@ -169,7 +169,9 @@ export function dialog(title, body, actions) {
     document.removeEventListener("keydown", onKey);
   };
   const overlay = h("div", { class: "overlay", onClick: (event) => { if (event.target === overlay) close(); } },
-    h("div", { class: "dialog" }, h("h2", {}, title), ...body, h("div", { class: "actions" }, ...actions(close))));
+    h("div", { class: "dialog", role: "dialog", "aria-label": title },
+      h("i", { class: "dc tl" }), h("i", { class: "dc tr" }), h("i", { class: "dc bl" }), h("i", { class: "dc br" }), h("i", { class: "dc ml" }), h("i", { class: "dc mr" }),
+      h("h2", {}, title), ...body, h("div", { class: "actions" }, ...actions(close))));
   document.addEventListener("keydown", onKey);
   document.body.append(overlay);
   return close;
