@@ -4,7 +4,7 @@ import { h, mount } from "../dom.js";
 import { openAccountSearch } from "../accountSearch.js";
 import { icon } from "../icons.js";
 import { withLoading } from "../loading.js";
-import { go, loadOwned, state, unitInfo } from "../state.js";
+import { charColor, go, loadOwned, state, unitInfo } from "../state.js";
 import { attachTooltips, fitMarquees, header, marquee, scrollbox, unitIcon, userChip } from "../ui.js";
 import { avatarUrl } from "../user.js";
 
@@ -89,9 +89,10 @@ export async function profileEditScreen(app) {
 
   const message = h("span", { class: "hint" });
   const counter = h("span", { class: "hint" });
-  const save = h("button", { class: "btn green" }, "Save");
+  const save = h("button", { class: "btn green savebtn" }, icon("check_circle"), marquee("SAVE CHANGES"));
   const sync = () => {
     save.disabled = !dirty();
+    save.classList.toggle("pulse", dirty());              // parpadea mientras haya cambios sin guardar
     counter.textContent = `${Object.keys(owned).length} / ${state.roster.length} unlocked`;
   };
 
@@ -119,7 +120,7 @@ export async function profileEditScreen(app) {
     const row = h("div", { class: "row", "data-name": `${char.prefix} ${char.name}`.toLowerCase() },
       h("div", { class: "cell" }, unitIcon(char)),
       h("div", { class: "info" },
-        marquee(h("small", {}, char.prefix), " ", h("strong", {}, char.name)),
+        marquee(h("small", { style: charColor(char) ? `color:${charColor(char)}` : null }, char.prefix), " ", h("strong", {}, char.name)),
         controls));
     paint();
     return row;
@@ -136,7 +137,7 @@ export async function profileEditScreen(app) {
 
   save.addEventListener("click", async () => {
     save.disabled = true;
-    message.textContent = "Guardando…";
+    message.textContent = "Saving…";
     try {
       await saveProfile(pack(owned));
       state.ownedBy.set(String(state.user.id), { ...owned });
@@ -150,8 +151,8 @@ export async function profileEditScreen(app) {
 
   mount(app, h("div", { class: "screen" },
     header(() => go("profile"), "EDIT PROFILE", userChip(state.user)),
-    filter, box,
-    h("div", { class: "bar" }, save, counter, message)));
+    h("div", { class: "bar savebar" }, save, counter, message),
+    filter, box));
   sync();
   fitMarquees(list);
 }

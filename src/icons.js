@@ -30,6 +30,7 @@ const ICONS = {
   manage_history: `<g ${S}><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.2l2.8 1.8"/></g>`,
   star: `<polygon ${S} points="${starPoints(12, 12.6, 9.4, 4).join(" ")}"/>`,
   stars: `<path ${F} fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M${starPoints(12, 12.7, 6.4, 2.7).join(" L")}z"/>`,
+  check_circle: `<g ${S}><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></g>`,
   lock_open: `<g ${S}><rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/></g>`,
   breaking_news_alt_1: `<g ${S}><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 8v5"/></g><circle cx="12" cy="16.3" r="1.1" ${F}/>`,
 };

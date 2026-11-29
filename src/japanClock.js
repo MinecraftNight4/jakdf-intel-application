@@ -32,7 +32,29 @@ export function tokyoNow(now) {
 }
 
 export const RESETS = [
-  { label: "Activity reset", hour: 4, weekday: null, at: "04:00 JST" },
-  { label: "Banner reset", hour: 0, weekday: null, at: "00:00 JST" },
-  { label: "Weekly reset", hour: 4, weekday: 0, at: "Sun 04:00 JST" },
+  { label: "Activity reset", hour: 4, weekday: null },
+  { label: "Banner reset", hour: 12, weekday: null },
+  { label: "Weekly reset", hour: 4, weekday: 1 },          // lunes
 ];
+
+/** Abreviatura de la zona horaria local ("ARG" para Argentina; el resto, la que de el navegador, p. ej. "GMT-5"). */
+export function localZoneName(date = new Date()) {
+  let zone = "";
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { /* sin Intl */ }
+  if (/^America\/(Argentina\/|Buenos_Aires)/.test(zone)) return "ARG";
+  try {
+    const part = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(date).find((p) => p.type === "timeZoneName");
+    if (part) return part.value;
+  } catch { /* sin Intl */ }
+  return "LOCAL";
+}
+
+/** "Mon 04:00 JST" (``local`` falso) o ese mismo instante en la hora del dispositivo, p. ej. "Mon 16:00 ARG". */
+export function formatResetTime(at, local = false) {
+  if (!local) {
+    const j = new Date(at + JST_MS);
+    return `${DAYS[j.getUTCDay()]} ${pad(j.getUTCHours())}:${pad(j.getUTCMinutes())} JST`;
+  }
+  const d = new Date(at);
+  return `${DAYS[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())} ${localZoneName(d)}`;
+}

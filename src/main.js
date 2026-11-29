@@ -4,11 +4,12 @@ import { getRoster, setToken } from "./api.js";
 import { login, sdk } from "./discord.js";
 import { autoFitButtons } from "./btnfit.js";
 import { h, mount } from "./dom.js";
-import { loadTips, startLoading } from "./loading.js";
+import { loadTips, startLoading, stopAllLoading } from "./loading.js";
+import { errorScreen } from "./screens/error.js";
 import { homeScreen } from "./screens/home.js";
 import { profileEditScreen, profileScreen } from "./screens/profile.js";
 import { squadScreen } from "./screens/squad.js";
-import { routes, sortRoster, state } from "./state.js";
+import { loadPrefixColors, routes, sortRoster, state } from "./state.js";
 import * as S from "./squadState.js";
 import { toast } from "./ui.js";
 import "./styles.css";
@@ -24,12 +25,23 @@ routes.home = () => homeScreen(app);
 routes.profile = (opts) => profileScreen(app, opts);
 routes.profileEdit = () => profileEditScreen(app);
 routes.squad = (opts) => squadScreen(app, opts);
+routes.error = (err) => errorScreen(app, err);
 
-/** Build que trae el enlace "Load build through activity" del bot: ``custom_id`` (lo documentado por Discord) o ``?squadcode=``. */
+// Cualquier fallo que nadie atrape tambien acaba en la pantalla de error (salvo avisos del navegador sin importancia).
+window.addEventListener("unhandledrejection", (event) => { event.preventDefault(); stopAllLoading(); errorScreen(app, event.reason); });
+
+/** Build que trae el enlace "Load build through activity" del bot: ``custom_id`` (lo documentado por Discord) o ``?squadcode=``.
+ *  Devuelve la build, ``null`` si no hay enlace de build, o ``false`` si hay un codigo con forma de squadcode que no se pudo leer.
+ *  Un valor que no parece un squadcode (Discord puede rellenar ``custom_id`` por su cuenta al abrir la Activity) se ignora. */
 function linkedBuild() {
-  const raw = sdk.customId || new URLSearchParams(location.search).get("squadcode");
-  if (!raw) return null;
-  try { return S.fromDecoded(decode(raw)); } catch { return false; }
+  const params = new URLSearchParams(location.search);
+  for (const raw of [sdk.customId, params.get("squadcode")]) {
+    if (!raw || typeof raw !== "string") continue;
+    try { return S.fromDecoded(decode(raw)); } catch { /* probar la siguiente fuente */ }
+    if (/^[A-Za-z0-9_-]{24,}$/.test(raw)) { console.warn("Squadcode no valido:", raw.slice(0, 40)); return false; }
+    console.info("custom_id ignorado (no es un squadcode):", String(raw).slice(0, 40));
+  }
+  return null;
 }
 
 autoFitButtons();
@@ -41,6 +53,7 @@ loadTips();
     const session = await login();
     setToken(session.token);
     state.user = session.user;
+    await loadPrefixColors();
     state.roster = sortRoster(await getRoster());
     state.byUuid = new Map(state.roster.map((c) => [c.uuid, c]));
     const linked = linkedBuild();
@@ -54,8 +67,6 @@ loadTips();
     stopLoading();
   } catch (err) {
     stopLoading();
-    console.error(err);
-    mount(app, h("p", { class: "error" }, `No se pudo iniciar: ${err.message}`),
-      h("p", { class: "hint" }, "Esta pagina solo funciona dentro de Discord (Activity)."));
+    errorScreen(app, err);
   }
 })();

@@ -35,12 +35,40 @@ export function sortRoster(list) {
   return [...list].sort((a, b) => cmp(a.name, b.name) || cmp(a.prefix, b.prefix) || a.uuid - b.uuid);
 }
 
+// ---- color del prefijo: segun el PRIMER tipo de daño de la unidad (tabla editable en public/prefix_colors.json)
+export const DEFAULT_DAMAGE_COLORS = {
+  water: "#73716b", lightning: "#cdb800", wind: "#42932c", ice: "#29a4cd",
+  fire: "#a52131", pierce: "#5d8299", blunt: "#8c5921", slash: "#73716b",
+};
+let damageColors = { ...DEFAULT_DAMAGE_COLORS };
+
+/** Lee /prefix_colors.json ({ "damage_colors": { "fire": "#a52131", ... } }). Si falta o esta roto se usan los de siempre. */
+export async function loadPrefixColors() {
+  try {
+    const reply = await fetch("/prefix_colors.json");
+    const json = await reply.json();
+    const custom = json && typeof json.damage_colors === "object" ? json.damage_colors : {};
+    for (const [kind, color] of Object.entries(custom)) {
+      if (/^#[0-9a-f]{3,8}$/i.test(String(color).trim())) damageColors[String(kind).trim().toLowerCase()] = String(color).trim();
+    }
+  } catch { /* se quedan los de siempre */ }
+}
+
+/** Color del prefijo de una unidad: el del primer tipo de daño conocido; si no tiene, ``fallback`` (o null). */
+export function charColor(char, fallback = null) {
+  for (const kind of [...(char?.damage_type || []), ...(char?.element || [])]) {
+    const color = damageColors[String(kind).trim().toLowerCase()];
+    if (color) return color;
+  }
+  return fallback;
+}
+
 export const charName = (char) => `${char.prefix} ${char.name}`.trim();
 
 /** Datos del tooltip. ``owned`` = mapa de la cuenta, o null si no hay cuenta de referencia. */
 export function unitInfo(char, owned) {
   if (!char) return null;
-  const info = { title: char.name, sub: char.prefix };
+  const info = { title: char.name, sub: char.prefix, subColor: charColor(char) };
   if (owned) {
     const dupes = owned[char.uuid];
     if (dupes === undefined) info.line = "Not unlocked";

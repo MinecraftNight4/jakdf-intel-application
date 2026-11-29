@@ -82,3 +82,10 @@ export async function withLoading(promise, options) {
   const stop = startLoading(options);
   try { return await promise; } finally { stop(); }
 }
+
+/** Quita la pantalla de carga pase lo que pase (para mostrar un error). */
+export function stopAllLoading() {
+  pending = 0;
+  clearTimeout(showTimer);
+  if (overlay && !overlay.hidden) close();
+}

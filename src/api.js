@@ -19,7 +19,7 @@ export const saveProfile = (data) => call("/api/profile", { method: "PUT", body:
 
 export async function getRoster() {
   const reply = await fetch("/roster.json");
-  if (!reply.ok) throw new Error("No se encontro roster.json (ejecuta `npm run sync` y sube los cambios)");
+  if (!reply.ok) throw new Error("roster.json not found (run `npm run sync` and commit the changes)");
   return (await reply.json()).characters;
 }
 

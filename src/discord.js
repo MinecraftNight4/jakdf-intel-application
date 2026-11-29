@@ -18,9 +18,9 @@ export async function login() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code }),
   });
-  if (!reply.ok) throw new Error("No se pudo iniciar sesion (el servidor rechazo el codigo)");
+  if (!reply.ok) throw new Error("Could not sign in (the server rejected the Discord code)");
   const { access_token } = await reply.json();
   const auth = await sdk.commands.authenticate({ access_token });
-  if (!auth) throw new Error("Discord rechazo la autenticacion");
+  if (!auth) throw new Error("Discord rejected the authentication");
   return { token: access_token, user: auth.user };
 }

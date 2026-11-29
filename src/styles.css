@@ -254,3 +254,17 @@ button > .mq { display: block; min-width: 0; max-width: 100%; }
 .ltip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; width: max-content; max-width: min(94vw, 900px); text-align: center; color: #fff; font-size: clamp(14px, 3.6vw, 22px); line-height: 1.25; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
 
 .loading[hidden], .tip[hidden] { display: none; }
+
+/* ---------- editor de perfil: boton de guardar arriba y parpadeante ---------- */
+.savebar { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.savebtn { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.savebtn .ico { font-size: 20px; }
+.savebtn.pulse:not(:disabled) { background: var(--green); color: #000; animation: savepulse 1s ease-in-out infinite; }
+@keyframes savepulse { 0%, 100% { box-shadow: 0 0 0 0 #4cec5c00; filter: brightness(1); } 50% { box-shadow: 0 0 14px 4px #4cec5cbb; filter: brightness(1.3); } }
+@media (prefers-reduced-motion: reduce) { .savebtn.pulse { animation: none; box-shadow: 0 0 12px 3px #4cec5c; } }
+
+/* ---------- pantalla de error ---------- */
+.errscreen { align-items: center; justify-content: flex-start; gap: 14px; overflow: auto; }
+.errtaunt { margin: 6px 0 0; text-align: center; color: #ff3b1f; font-family: "Bungee", sans-serif; font-weight: 400; font-size: clamp(16px, 4.6vw, 26px); line-height: 1.25; white-space: pre-line; text-shadow: 0 2px 0 #0008; }
+.errbox { width: min(100%, 720px); flex: 1 1 auto; min-height: 90px; max-height: 50dvh; overflow: auto; padding: 10px 12px; border: 3px solid #000; background: #031414cc; color: #ffb3a8; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; word-break: break-word; user-select: text; }
+.errclose { flex: none; min-width: 160px; padding: 8px 22px; font-size: 16px; }

@@ -118,3 +118,11 @@ Imita la del bot. Usa las fuentes y los iconos de personajes de `public/` y, opc
   Comprueba tras desplegar que funciona: `curl -sI -H "Authorization: Bearer x" "https://TU-APP/api/search?q=ali"` dos veces y mira
   `x-vercel-cache` (`MISS` la primera, `HIT` la segunda). Si siempre sale `MISS`/`BYPASS`, la cabecera `Authorization`
   impide cachear; la caché del navegador (120 s, mínimo 3 letras, 600 ms de espera) sigue reduciendo las lecturas.
+
+## v0.2.0 (cambios)
+
+- **Colores de prefijos**: `public/prefix_colors.json` (`damage_colors`: water, lightning, wind, ice, fire, pierce, blunt, slash).
+  El color sale del PRIMER tipo de `damage_type` de la unidad en `roster.json`. La fuente es `sys_save/profile/prefix_colors.json`
+  del bot (se crea sola con los valores por defecto); `npm run sync` lo copia aquí.
+- **Pantalla de error**: `src/screens/error.js` (también se muestra ante cualquier promesa rechazada sin atrapar).
+- **Reloj**: reinicio de actividad 04:00 JST, banner 12:00 JST, semanal los lunes 04:00 JST; tocar el cuadro alterna JST ↔ hora local.

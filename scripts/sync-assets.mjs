@@ -27,6 +27,9 @@ const characters = roster.characters.map((c) => ({
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "roster.json"), JSON.stringify({ characters }));
 console.log(`roster.json: ${characters.length} personajes`);
+// Colores de los prefijos (tipo de daño -> color): el archivo del bot es la fuente; si no existe se queda el de public/.
+const colorsFile = join(bot, "prefix_colors.json");
+if (existsSync(colorsFile)) { copyFileSync(colorsFile, join(out, "prefix_colors.json")); console.log("prefix_colors.json copiado"); }
 
 const copyAll = (from, to, ext) => {
   if (!existsSync(from)) return 0;

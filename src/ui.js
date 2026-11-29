@@ -70,18 +70,27 @@ export function marquee(...children) {
 }
 
 /** Mide los textos largos y activa la animacion solo en los que no caben. Llamar tras insertarlos en la pagina. */
+function fitBox(box) {
+  const inner = box.firstElementChild;
+  if (!inner) return;
+  const over = inner.scrollWidth - box.clientWidth;
+  if (box.clientWidth > 0 && over > 2) {
+    box.style.setProperty("--mq-shift", `-${over + 6}px`);
+    box.style.setProperty("--mq-time", `${Math.max(4, (over + 6) / 28)}s`);
+    box.classList.add("run");
+  } else {
+    box.classList.remove("run");
+  }
+}
+
+// Se vuelve a medir sola cuando el cuadro cambia de tamaño (p. ej. una pestaña oculta que se muestra, o una ventana que se redimensiona).
+const marqueeWatcher = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => { for (const e of entries) fitBox(e.target.closest(".mq") || e.target); }) : null;
+
 export function fitMarquees(root = document) {
   requestAnimationFrame(() => {
     for (const box of root.querySelectorAll(".mq")) {
-      const inner = box.firstElementChild;
-      const over = inner.scrollWidth - box.clientWidth;
-      if (box.clientWidth > 0 && over > 2) {
-        box.style.setProperty("--mq-shift", `-${over + 6}px`);
-        box.style.setProperty("--mq-time", `${Math.max(4, (over + 6) / 28)}s`);
-        box.classList.add("run");
-      } else {
-        box.classList.remove("run");
-      }
+      fitBox(box);
+      if (marqueeWatcher) { marqueeWatcher.observe(box); if (box.firstElementChild) marqueeWatcher.observe(box.firstElementChild); }
     }
   });
 }
@@ -107,16 +116,16 @@ export function hideTip() {
 /** info = { title, sub?, stars?: { have, max }, line? } */
 export function showTip(target, info) {
   const el = tipElement();
-  el.replaceChildren(
+  el.replaceChildren(...[
     h("strong", {}, info.title),
-    info.sub && h("small", {}, info.sub),
+    info.sub && h("small", { style: info.subColor ? `color:${info.subColor}` : null }, info.sub),
     info.stars && h("span", { class: "stars", title: `${info.stars.have} dupes`, "aria-label": `${info.stars.have} dupes` },
       ...Array.from({ length: info.stars.max }, (_, i) => {
         const star = icon(i < info.stars.have ? "stars" : "star");
         if (i < info.stars.have) star.classList.add("on");
         return star;
       })),
-    info.line && h("span", {}, info.line));
+    info.line && h("span", {}, info.line)].filter(Boolean));   // replaceChildren(undefined) escribiria el texto "undefined"
   el.hidden = false;
   const rect = target.getBoundingClientRect();
   const box = el.getBoundingClientRect();

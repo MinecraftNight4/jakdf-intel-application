@@ -1,6 +1,7 @@
 // Imagen de la build con el mismo aspecto que la que dibuja el bot (cogs/squad/share_template.typ):
 // barra de titulo, nota, y tarjetas de 4 en fila con los iconos "∞" / "&" entre ellas. Medidas en px a 1x; se dibuja a 2x.
 import { prefixColor } from "./md5.js";
+import { charColor } from "./state.js";
 
 export const EMPTY_NAME = "—";
 const CELL = 150, SEP = 52, GAP = 10, PAD = 12, INNER = CELL - 16, NAME_H = 46;
@@ -120,7 +121,7 @@ export async function squadImage({ slots, title, description, byUuid, scale = 2,
     const prefixLines = char && char.prefix ? wrap(ctx, char.prefix, INNER - 10, 2) : [];
     ctx.font = `12px ${BODY_FONT}`;
     const nameLines = wrap(ctx, char ? char.name : (uuid ? `Unknown #${uuid}` : EMPTY_NAME), INNER - 10, prefixLines.length > 1 ? 1 : 2);
-    const lines = [...prefixLines.map((t) => ({ t, size: 9.5, h: 12, color: prefixColor(char.prefix) })),
+    const lines = [...prefixLines.map((t) => ({ t, size: 9.5, h: 12, color: charColor(char, prefixColor(char.prefix)) })),
       ...nameLines.map((t) => ({ t, size: 12, h: 15, color: "#fff" }))];
     let ty = ny + (NAME_H - lines.reduce((sum, l) => sum + l.h, 0)) / 2;
     for (const l of lines) {
