@@ -74,7 +74,6 @@ h1 { font-family: "Bungee", sans-serif; font-weight: 400; margin: 0; flex: 1; mi
 .tile { min-width: 0; aspect-ratio: 1 / .85; border: 0; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; font-size: clamp(13px, 3.8vw, 18px); text-align: center; }
 .tile .ico { font-size: clamp(36px, 11vw, 60px); }
 .tile .mq { max-width: 100%; }
-.tile.squad { background: #3a8512; } .tile.profile { background: #20cdc0; }
 footer { flex: none; display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
 
 /* ---------- iconos ---------- */
@@ -184,8 +183,7 @@ body.dragging .mainpanel.drop-ok { outline: 3px dashed #fff; outline-offset: -6p
 .big { flex: 1; min-width: 0; min-height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; line-height: 1.15; padding: 6px 4px; border: 0; box-shadow: inset 0 0 0 3px #0006; color: #000; cursor: pointer; }
 .big .ico { font-size: 26px; }
 .big:disabled { opacity: .45; cursor: default; }
-.big.yellow { background: #ecd45c; } .big.green { background: #4cec5c; } .big.sky { background: #8fdcff; } .big.orange { background: #f59468; }
-.big.small { flex: none; min-height: 0; flex-direction: row; padding: 6px 12px; }
+
 .importrow { display: flex; gap: 6px; margin-top: 18px; }
 .importrow input.code { flex: 1; min-width: 0; width: auto; background: #cdb8ad; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
 .pane.share .hint, .pane.share .error { margin: 0; }
@@ -259,8 +257,6 @@ button > .mq { display: block; min-width: 0; max-width: 100%; }
 .abtns { display: flex; justify-content: center; gap: 8px; width: 100%; }
 .abtn { flex: 1 1 0; min-width: 0; max-width: 200px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; border: 4px solid; color: #fff; font-size: 12px; cursor: pointer; }
 .abtn .ico { font-size: 18px; }
-.abtn.use { background: #12c912; border-color: #1fe21f; }
-.abtn.edit { background: #ff8c00; border-color: #ffe600; }
 @media (min-width: 760px) {
   .prof { grid-template-columns: minmax(300px, 44%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "grid acct"; }
   .prof .pback { grid-area: grid; align-self: start; margin: 10px; z-index: 2; }
@@ -378,3 +374,32 @@ button > .mq { display: block; min-width: 0; max-width: 100%; }
 .ctl .own.on { --c: var(--accent); background-color: #3f5252; color: #fff; }
 .ctl .star { color: #8c9396; }
 .ctl .star.on { --c: #ffc400; color: #ffc400; background-color: #4a4630; }
+
+/* Concepto B tambien en: botones cuadrados del Squad Builder (.big) y la lista de herramientas del menu (.tile) */
+.big, .tile {
+  --c: #fff; --bl: 9px; --bt: 2px;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; color: #fff; cursor: pointer; text-shadow: none; clip-path: none; overflow: hidden; isolation: auto;
+  background-color: #373a3c; background-repeat: no-repeat;
+  background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+                    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+  background-position: left 3px top 3px, left 3px top 3px, right 3px top 3px, right 3px top 3px, left 3px bottom 3px, left 3px bottom 3px, right 3px bottom 3px, right 3px bottom 3px;
+  background-size: var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl);
+}
+.big::before, .big::after { content: none; }
+.big:hover:not(:disabled), .tile:hover { background-color: #454a4d; }
+.big { flex: 1; min-height: 78px; padding: 10px 8px; font-size: 12px; }
+.big .ico { font-size: 26px; }
+.big.small { flex: none; min-height: 0; flex-direction: row; padding: 8px 16px; }
+.big.yellow { --c: #ecd45c; } .big.green { --c: #4cec5c; } .big.sky { --c: #8fdcff; } .big.orange { --c: #f59468; }
+.tile { --bl: 18px; --bt: 3px; background-color: #373a3c; }
+.tile.squad { --c: #4cc41a; } .tile.profile { --c: #20cdc0; }
+/* boton atras: cuadrado, concepto B con esquinas rojas */
+.btn.back { --c: #ff4b4b; --bl: 9px; --bt: 2px; clip-path: none; isolation: auto; overflow: visible; min-width: 44px; min-height: 40px; padding: 4px 10px; border: 0; background-color: #373a3c;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+                    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+  background-position: left 3px top 3px, left 3px top 3px, right 3px top 3px, right 3px top 3px, left 3px bottom 3px, left 3px bottom 3px, right 3px bottom 3px, right 3px bottom 3px;
+  background-size: var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl), var(--bl) var(--bt), var(--bt) var(--bl); }
+.btn.back::before, .btn.back::after { content: none; }
+.btn.back:hover { background-color: #454a4d; }

@@ -3,6 +3,9 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.2.4
+- Concepto B (cuadrado) también en: botones de compartir/copiar/importar del Squad Builder, la lista de herramientas del menú principal (SQUAD BUILDER / PROFILE) y el botón atrás.
+
 ## 0.2.3
 - Botones nuevos en toda la Activity. Concepto A (Squad Builder, diálogos, botón atrás): fondo `#363b3b`, borde `#1d1d1d`, barra de color a la izquierda y corte diagonal abajo-derecha. Concepto B (Profile): fondo `#373a3c` con esquinas de color; variantes solo-icono, vertical 1:1 y horizontal.
 - El color de la barra/esquinas se cambia con la variable CSS `--c` (p. ej. SAVE CHANGES parpadea en verde, estrellas activas en dorado).
