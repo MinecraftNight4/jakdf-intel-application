@@ -99,7 +99,7 @@ export async function squadScreen(app, opts = {}) {
   const imgBtn = document.documentElement.dataset.platform === "mobile" ? null : bigButton("sky", "document_share", "SHARE SQUAD IMAGE", () => shareImage());
   const importInput = h("input", { class: "code", type: "text", placeholder: "Paste a squadcode…", spellcheck: "false", autocomplete: "off",
     onKeydown: (e) => { if (e.key === "Enter") importCode(); } });
-  const importBtn = h("button", { class: "big orange small", onClick: () => importCode() }, "IMPORT");
+  const importBtn = h("button", { class: "btn orange", onClick: () => importCode() }, "IMPORT");
   const hintShare = h("p", { class: "hint" });
   const sharePane = h("div", { class: "pane share" },
     h("div", { class: "bigs" }, codeBtn, cmdBtn, imgBtn), hintShare,

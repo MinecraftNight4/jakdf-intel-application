@@ -3,6 +3,10 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.2.5
+- Botón atrás e IMPORT vuelven al estilo "style" (esquina inferior derecha recortada).
+- Todos los cuadros de texto: borde gris y azul al seleccionarlos.
+
 ## 0.2.4
 - Concepto B (cuadrado) también en: botones de compartir/copiar/importar del Squad Builder, la lista de herramientas del menú principal (SQUAD BUILDER / PROFILE) y el botón atrás.
 
