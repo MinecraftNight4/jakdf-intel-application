@@ -3,6 +3,14 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.4.0
+- CALENDAR rediseñado: filtros Events / Gachas / Upcoming (verde `#00ff40` activo, `#2c4532` apagado), selector de 3 semanas (semana del año, se mueve con el scroll, límites: 1 semana antes de la actual y 1 después de lo último listado) y botón Refresh (máx. 1 por minuto).
+- Pop-ups con logo (o icono de imagen rota si no hay), fechas largas ("Friday, December 4 2026 00:00") con temporizador y el formato nuevo para Gachas y Eventos.
+- Gachas con dos finales: la parte que se desvanece (después de `banner_end` / `event_end`) va más transparente con un separador.
+- Upcoming: marcas del roadmap (`last.json → calendar.future`) como círculos; desaparecen al cumplirse la fecha.
+- Corregido el pequeño desfase entre la regla de días y las líneas de la cuadrícula.
+- Botón "Clear cache" en la ventana de créditos; el botón de versión ahora es de estilo "square".
+
 ## 0.3.0
 - Nueva pantalla **CALENDAR** (estilo ZZZ): 6 semanas con días, barras de color por evento/gacha, línea roja con la fecha y hora actuales y filtros SHOW ALL / GACHAS / EVENTS. Fechas en tu zona horaria.
 - La versión del menú principal es ahora un botón cuadrado: abre los créditos y el changelog (texto arrastrable).

@@ -50,3 +50,4 @@ export async function fetchRoster() {
 export const fetchCalendar = () => getJson("date.json");
 export const fetchCredit = () => getText("app_credit.txt");
 export const fetchChangelog = () => getText("app_changelog.txt");
+export const fetchLast = () => getJson("last.json");

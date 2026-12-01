@@ -30,22 +30,50 @@ export const fraction = (ms, from, to) => Math.min(1, Math.max(0, (ms - from) / 
 
 const sec = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) * 1000 : 0);
 
-/** date.json (``{calendar:{gacha:[],event:[]}}``) -> barras ``{id, kind, name, start, end, ext, units, text}`` (ms; 0 = sin dato). */
-export function normalize(json, now = Date.now()) {
+const logoUri = (b64) => (b64 ? (String(b64).startsWith("data:") ? b64 : `data:image/webp;base64,${b64}`) : "");
+
+/**
+ * date.json (``{calendar:{gacha:[],event:[]}}``) -> barras en ms (0 = sin dato):
+ * ``{id, kind, name, start, end, ext, bannerEnd, eventEnd, storeEnd, units, gear, text, logo}``.
+ * ``logos`` = {uuid: base64} de last.json, por si date.json no trae el logo de ese UUID.
+ */
+export function normalize(json, now = Date.now(), logos = {}) {
   const cal = json?.calendar && !Array.isArray(json.calendar) ? json.calendar : json || {};
   const items = [];
   for (const g of cal.gacha || []) {
-    const end = Math.max(sec(g.banner_end), sec(g.event_end));
-    const store = sec(g.store_end);
-    if (!end && !store) continue;
-    items.push({ id: String(g.read_uuid), kind: "gacha", name: g.read_name || "GACHA", start: sec(g.banner_start),
-      end: end || store, ext: store > end && end ? store : 0, units: g.list_unit || [], text: "" });
+    const bannerEnd = sec(g.banner_end), eventEnd = sec(g.event_end), store = sec(g.store_end);
+    // Dos finales: sin event_end la linea llega a store_end y el separador es banner_end; con event_end llega a banner_end y el separador es event_end.
+    const end = eventEnd ? bannerEnd || eventEnd : store || bannerEnd;
+    const sep = eventEnd ? eventEnd : bannerEnd;
+    if (!end) continue;
+    const id = String(g.read_uuid);
+    items.push({ id, kind: "gacha", name: g.read_name || "GACHA", start: sec(g.banner_start), end,
+      sep: sep && sep < end ? sep : 0, bannerEnd, eventEnd, storeEnd: store, units: g.list_unit || [], gear: g.list_gear || [], text: "",
+      logo: logoUri(g.article_logo || logos[id]) });
   }
   for (const e of cal.event || []) {
-    items.push({ id: String(e.article_uuid), kind: "event", name: e.article_name || "EVENT", start: sec(e.start_date),
-      end: e.expire_date > 0 ? sec(e.expire_date) : 0, ext: 0, units: [], text: e.extra_text || "" });
+    const id = String(e.article_uuid);
+    items.push({ id, kind: "event", name: e.article_name || "EVENT", start: sec(e.start_date),
+      end: e.expire_date > 0 ? sec(e.expire_date) : 0, sep: 0, bannerEnd: 0, eventEnd: 0, storeEnd: 0, units: [], gear: [], text: e.extra_text || "",
+      logo: logoUri(e.article_logo || logos[id]) });
   }
   return items.filter((i) => !i.end || i.end > now).sort((a, b) => (a.start || 0) - (b.start || 0) || (a.end || Infinity) - (b.end || Infinity));
+}
+
+/** last.json -> {logos: {uuid: base64}, future: [{id, uuid, ts, text, logo}]} (solo marcas que aun no llegaron). */
+export function readLast(json, now = Date.now()) {
+  const logos = {};
+  for (const entry of Object.values(json?.news_list || {})) if (entry?.entry && entry.article_logo) logos[String(entry.entry)] = entry.article_logo;
+  const raw = json?.calendar?.future;
+  const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  const future = [];
+  for (const f of list) {
+    for (const d of f.display_list || []) {
+      const ts = sec(d.timestamp);
+      if (ts > now) future.push({ id: `${f.article_uuid}:${ts}`, uuid: String(f.article_uuid), ts, text: String(d.text || ""), logo: logoUri(f.article_logo) });
+    }
+  }
+  return { logos, future: future.sort((a, b) => a.ts - b.ts) };
 }
 
 /** Color estable por barra: depende del id y de la fecha de fin (como pidio el usuario: unix + id de la noticia). */
@@ -56,17 +84,36 @@ export function barColor(item) {
   return `hsl(${hue} 62% ${item.kind === "gacha" ? 52 : 46}%)`;
 }
 
-/** Posicion de una barra dentro de la ventana: {left, width} en 0..1, o null si queda fuera. Sin inicio -> desde el borde izquierdo; sin fin -> hasta el derecho. */
+/** Posicion de una barra dentro de la ventana: {left, width, sepAt} (0..1; ``sepAt`` = donde empieza la parte que se desvanece, 0..1 dentro de la barra) o null si queda fuera. */
 export function barSpan(item, from, to) {
   const s = item.start || from, e = item.end || to;
-  const last = item.ext || e;
-  if (last <= from || s >= to) return null;
-  const left = fraction(s, from, to);
-  return { left, width: Math.max(0.004, fraction(e, from, to) - left), extWidth: item.ext ? fraction(item.ext, from, to) - fraction(e, from, to) : 0,
-    openStart: !item.start, openEnd: !item.end };
+  if (e <= from || s >= to) return null;
+  const left = fraction(s, from, to), right = fraction(e, from, to);
+  const sepAt = item.sep && item.sep > s && item.sep < e ? (fraction(item.sep, from, to) - left) / Math.max(right - left, 1e-9) : 0;
+  return { left, width: Math.max(0.004, right - left), sepAt: sepAt > 0 && sepAt < 1 ? sepAt : 0, openStart: !item.start, openEnd: !item.end };
 }
 
-export const KINDS = { all: () => true, gacha: (i) => i.kind === "gacha", event: (i) => i.kind === "event" };
+/** Cuantas semanas hay que dibujar: desde 1 semana antes de la actual hasta 1 semana despues de lo ultimo listado (max 12). */
+export function weekCount(now, ms = [], max = 12) {
+  const first = weekStart(now) - 7 * DAY_MS;
+  const last = Math.max(weekStart(now) + 7 * DAY_MS, ...ms.filter(Boolean).map((m) => weekStart(m) + 7 * DAY_MS));
+  return Math.min(max, Math.max(3, Math.round((last - first) / (7 * DAY_MS)) + 1));
+}
+
+/** Semana ISO del anio (1..53). */
+export function isoWeek(ms) {
+  const d = new Date(ms); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const week1 = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d - week1) / DAY_MS - 3 + ((week1.getDay() + 6) % 7)) / 7);
+}
+
+/** Los 3 botones de semana (indices) segun la semana que se esta viendo; nunca salen del rango. */
+export function visibleWeeks(center, total, size = 3) {
+  const n = Math.min(size, total);
+  const first = Math.min(Math.max(center - Math.floor(n / 2), 0), total - n);
+  return Array.from({ length: n }, (_, i) => first + i);
+}
 
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 export const dayLabel = (ms) => DAYS[(new Date(ms).getDay() + 6) % 7];
@@ -74,3 +121,19 @@ const p2 = (n) => String(n).padStart(2, "0");
 export const fmtDate = (ms) => { const d = new Date(ms); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}`; };
 export const fmtTime = (ms) => { const d = new Date(ms); return `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
 export const fmtFull = (ms) => `${fmtDate(ms)}/${new Date(ms).getFullYear()} ${dayLabel(ms)} ${fmtTime(ms)}`;
+
+/** "Friday, December 4 2026 00:00" en la zona horaria del usuario. */
+export function fmtLong(ms) {
+  const d = new Date(ms);
+  const head = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  return `${head} ${d.getFullYear()} ${fmtTime(ms)}`;
+}
+
+/** "in 2d 3h 5m" / "2d 3h ago" / "now". */
+export function timerText(ms, now = Date.now()) {
+  const diff = Math.abs(ms - now), mins = Math.floor(diff / 60_000);
+  if (mins < 1) return "now";
+  const d = Math.floor(mins / 1440), hh = Math.floor((mins % 1440) / 60), m = mins % 60;
+  const body = [d && `${d}d`, (d || hh) && `${hh}h`, !d && `${m}m`].filter(Boolean).join(" ");
+  return ms >= now ? `in ${body}` : `${body} ago`;
+}

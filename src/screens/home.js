@@ -44,7 +44,7 @@ export function homeScreen(app) {
       tile("squad", "strategy", "SQUAD BUILDER", "squad"),
       tile("profile", "assignment_ind", "PROFILE", "profile"),
       tile("calendar", "calendar_month", "CALENDAR", "calendar")), "fill"),
-    h("footer", {}, h("button", { class: "big small credit", title: "Credits and changelog", onClick: openCredits }, `v${__APP_VERSION__} · ${__APP_BUILD__}`), userChip(state.user))));
+    h("footer", {}, h("button", { class: "abtn credit", title: "Credits and changelog", onClick: openCredits }, `v${__APP_VERSION__} · ${__APP_BUILD__}`), userChip(state.user))));
 
   // Las noticias llegan despues: si fallan o no hay ninguna vigente se queda el cuadro vacio (el diseño no salta).
   const showNews = (items) => {

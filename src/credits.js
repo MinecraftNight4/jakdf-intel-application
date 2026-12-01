@@ -43,6 +43,14 @@ export function dragScrollBox(children, cls = "") {
   return box;
 }
 
+/** Borra lo guardado en el navegador (almacenamiento local, Cache Storage) y recarga la Activity con datos frescos. */
+export async function clearCache() {
+  try { localStorage.clear(); } catch { /* sin acceso */ }
+  try { sessionStorage.clear(); } catch { /* sin acceso */ }
+  try { for (const key of await caches.keys()) await caches.delete(key); } catch { /* sin Cache Storage */ }
+  location.reload();
+}
+
 export function openCredits() {
   const credit = h("div", { class: "credit" }, h("p", { class: "hint" }, "Loading…"));
   const log = dragScrollBox([h("p", { class: "hint" }, "Loading…")], "changelog");
@@ -51,5 +59,7 @@ export function openCredits() {
   fill(credit, fetchCredit, renderText);
   const logFill = (nodes) => { log.replaceChildren(...nodes); };
   fetchChangelog().then((t) => logFill(renderText(t))).catch(() => logFill([h("p", { class: "hint" }, "Not available right now.")]));
-  dialog("CREDITS", [credit, h("h3", { class: "chead" }, "CHANGELOG"), log], (close) => [h("button", { class: "btn", onClick: close }, "Close")]);
+  dialog("CREDITS", [credit, h("h3", { class: "chead" }, "CHANGELOG"), log], (close) => [
+    h("button", { class: "btn", onClick: clearCache }, "Clear cache"),
+    h("button", { class: "btn", onClick: close }, "Close")]);
 }

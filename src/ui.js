@@ -163,16 +163,16 @@ export function attachTooltips(root, describe, { touch = true } = {}) {
 
 // ---------------- dialogo ----------------
 /** ``actions(close)`` devuelve los botones. Devuelve la funcion para cerrarlo. */
-export function dialog(title, body, actions) {
+export function dialog(title, body, actions, opts = {}) {
   const onKey = (event) => { if (event.key === "Escape") close(); };
   const close = () => {
     overlay.remove();
     document.removeEventListener("keydown", onKey);
   };
   const overlay = h("div", { class: "overlay", onClick: (event) => { if (event.target === overlay) close(); } },
-    h("div", { class: "dialog", role: "dialog", "aria-label": title },
+    h("div", { class: `dialog${opts.cls ? ` ${opts.cls}` : ""}`, role: "dialog", "aria-label": title },
       h("i", { class: "dc tl" }), h("i", { class: "dc tr" }), h("i", { class: "dc bl" }), h("i", { class: "dc br" }), h("i", { class: "dc ml" }), h("i", { class: "dc mr" }),
-      h("h2", {}, title), ...body, h("div", { class: "actions" }, ...actions(close))));
+      opts.head || null, h("h2", {}, title), ...body, h("div", { class: "actions" }, ...actions(close))));
   document.addEventListener("keydown", onKey);
   document.body.append(overlay);
   return close;
