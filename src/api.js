@@ -17,11 +17,7 @@ async function call(path, options = {}) {
 export const getProfile = (userId) => call(`/api/profile${userId ? `?user=${encodeURIComponent(userId)}` : ""}`);
 export const saveProfile = (data) => call("/api/profile", { method: "PUT", body: JSON.stringify({ data }) });
 
-export async function getRoster() {
-  const reply = await fetch("/roster.json");
-  if (!reply.ok) throw new Error("roster.json not found (run `npm run sync` and commit the changes)");
-  return (await reply.json()).characters;
-}
+export { fetchRoster as getRoster } from "./remote.js";
 
 /** Sube una imagen PNG (Blob) y devuelve su URL efimera del CDN de Discord (para openShareMomentDialog). */
 export async function uploadShareImage(blob) {

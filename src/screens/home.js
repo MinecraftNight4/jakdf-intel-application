@@ -1,4 +1,5 @@
 import { getNews } from "../api.js";
+import { openCredits } from "../credits.js";
 import { h, mount } from "../dom.js";
 import { icon } from "../icons.js";
 import { RESETS, formatCountdown, formatResetTime, nextReset, tokyoNow } from "../japanClock.js";
@@ -41,8 +42,9 @@ export function homeScreen(app) {
     h("div", { class: "top" }, newsSlot, japanBox()),
     scrollbox(h("div", { class: "tools" },
       tile("squad", "strategy", "SQUAD BUILDER", "squad"),
-      tile("profile", "assignment_ind", "PROFILE", "profile")), "fill"),
-    h("footer", {}, `v${__APP_VERSION__} · ${__APP_BUILD__}`, userChip(state.user))));
+      tile("profile", "assignment_ind", "PROFILE", "profile"),
+      tile("calendar", "calendar_month", "CALENDAR", "calendar")), "fill"),
+    h("footer", {}, h("button", { class: "big small credit", title: "Credits and changelog", onClick: openCredits }, `v${__APP_VERSION__} · ${__APP_BUILD__}`), userChip(state.user))));
 
   // Las noticias llegan despues: si fallan o no hay ninguna vigente se queda el cuadro vacio (el diseño no salta).
   const showNews = (items) => {

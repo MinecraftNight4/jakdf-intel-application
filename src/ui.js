@@ -2,12 +2,13 @@
 // tooltips (ratón y tacto), dialogos, avisos y copiar al portapapeles.
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
+import { unitImageUrl } from "./remote.js";
 import { avatarUrl, displayName } from "./user.js";
 
 // ---------------- icono de personaje ----------------
 export function unitIcon(char) {
   const fallback = h("span", { class: "fallback" }, char.name.slice(0, 2));
-  const img = h("img", { src: `/characters/${char.uuid}.png`, alt: "", loading: "lazy", draggable: "false" });
+  const img = h("img", { src: unitImageUrl(char.uuid), alt: "", loading: "lazy", draggable: "false" });
   img.addEventListener("error", () => img.replaceWith(fallback));
   return img;
 }

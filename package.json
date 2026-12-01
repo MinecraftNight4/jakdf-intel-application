@@ -1,14 +1,14 @@
 {
   "name": "kaiju-squad-activity",
   "private": true,
-  "version": "0.2.5",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "sync": "node scripts/sync-assets.mjs",
-    "test": "node test/codec.test.mjs && node test/squadstate.test.mjs && node test/clock.test.mjs"
+    "test": "node test/codec.test.mjs && node test/squadstate.test.mjs && node test/clock.test.mjs && node test/calendar.test.mjs"
   },
   "dependencies": {
     "@discord/embedded-app-sdk": "latest",

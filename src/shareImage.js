@@ -1,6 +1,7 @@
 // Imagen de la build con el mismo aspecto que la que dibuja el bot (cogs/squad/share_template.typ):
 // barra de titulo, nota, y tarjetas de 4 en fila con los iconos "∞" / "&" entre ellas. Medidas en px a 1x; se dibuja a 2x.
 import { prefixColor } from "./md5.js";
+import { unitImageUrl } from "./remote.js";
 import { charColor } from "./state.js";
 
 export const EMPTY_NAME = "—";
@@ -12,6 +13,7 @@ const TITLE_FONT = '"Bungee", "DejaVu Sans", sans-serif', BODY_FONT = '"Gothic",
 
 const loadImage = (src) => new Promise((resolve) => {
   const img = new Image();
+  img.crossOrigin = "anonymous";
   img.onload = () => resolve(img);
   img.onerror = () => resolve(null);
   img.src = src;
@@ -77,7 +79,7 @@ export async function squadImage({ slots, title, description, byUuid, scale = 2,
 
   const [duo, amp, ...icons] = await Promise.all([
     loadImage(`${base}/icon/duo.png`), loadImage(`${base}/icon/and.png`),
-    ...slots.map((uuid) => (uuid ? loadImage(`${base}/characters/${uuid}.png`) : null)),
+    ...slots.map((uuid) => (uuid ? loadImage(unitImageUrl(uuid)) : null)),
   ]);
 
   const canvas = document.createElement("canvas");

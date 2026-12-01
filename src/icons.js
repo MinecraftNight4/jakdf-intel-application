@@ -33,6 +33,7 @@ const ICONS = {
   person_search: `<g ${S}><circle cx="9" cy="7.5" r="3.3"/><path d="M3 19c0-3.2 2.7-5.4 6-5.4"/><circle cx="16" cy="15.5" r="3.6"/><path d="M18.7 18.2l2.8 2.8"/></g>`,
   check_circle: `<g ${S}><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></g>`,
   lock_open: `<g ${S}><rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/></g>`,
+  calendar_month: `<g ${S}><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g><g ${F}><rect x="7" y="13" width="2.4" height="2.4"/><rect x="10.8" y="13" width="2.4" height="2.4"/><rect x="14.6" y="13" width="2.4" height="2.4"/><rect x="7" y="16.6" width="2.4" height="2.4"/><rect x="10.8" y="16.6" width="2.4" height="2.4"/></g>`,
   breaking_news_alt_1: `<g ${S}><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 8v5"/></g><circle cx="12" cy="16.3" r="1.1" ${F}/>`,
 };
 

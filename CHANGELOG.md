@@ -3,6 +3,12 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.3.0
+- Nueva pantalla **CALENDAR** (estilo ZZZ): 6 semanas con días, barras de color por evento/gacha, línea roja con la fecha y hora actuales y filtros SHOW ALL / GACHAS / EVENTS. Fechas en tu zona horaria.
+- La versión del menú principal es ahora un botón cuadrado: abre los créditos y el changelog (texto arrastrable).
+- Unidades e iconos se leen de `jakdf-backup-data` (ya no se guardan en `public/`). Requiere los URL Mappings `/gh` y `/cdn` (ver SETUP.md).
+- Con `referrer_id` en el enlace (comando `/profile` del bot) la Activity abre directamente PROFILE (el del jugador indicado).
+
 ## 0.2.5
 - Botón atrás e IMPORT vuelven al estilo "style" (esquina inferior derecha recortada).
 - Todos los cuadros de texto: borde gris y azul al seleccionarlos.

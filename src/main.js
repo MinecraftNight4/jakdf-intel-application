@@ -6,6 +6,7 @@ import { autoFitButtons } from "./btnfit.js";
 import { h, mount } from "./dom.js";
 import { loadTips, startLoading, stopAllLoading } from "./loading.js";
 import { watchCompactMode } from "./compact.js";
+import { calendarScreen } from "./screens/calendar.js";
 import { errorScreen } from "./screens/error.js";
 import { homeScreen } from "./screens/home.js";
 import { profileEditScreen, profileScreen } from "./screens/profile.js";
@@ -25,6 +26,7 @@ const app = document.getElementById("app");
 routes.home = () => homeScreen(app);
 routes.profile = (opts) => profileScreen(app, opts);
 routes.profileEdit = () => profileEditScreen(app);
+routes.calendar = () => calendarScreen(app);
 routes.squad = (opts) => squadScreen(app, opts);
 routes.error = (err) => errorScreen(app, err);
 
@@ -51,6 +53,12 @@ function linkedBuild() {
   return null;
 }
 
+/** ID de Discord del enlace ``?referrer_id=`` (el SDK lo expone como ``referrerId``; se mira tambien la URL). Solo cifras. */
+function referrerId() {
+  const raw = sdk.referrerId ?? new URLSearchParams(location.search).get("referrer_id");
+  return raw && /^\d{5,25}$/.test(String(raw)) ? String(raw) : null;
+}
+
 autoFitButtons();
 loadTips();
 
@@ -69,9 +77,13 @@ loadTips();
     stage = "";
     state.byUuid = new Map(state.roster.map((c) => [c.uuid, c]));
     const linked = linkedBuild();
+    const referrer = referrerId();
     if (linked) {
       state.draft = linked;
       await routes.squad();
+    } else if (referrer) {
+      // Enlace de /profile: abre el perfil del jugador indicado (el tuyo si es tu propio ID).
+      await routes.profile(String(referrer) === String(state.user.id) ? {} : { userId: String(referrer) });
     } else {
       routes.home();
       if (linked === false) toast("That build link isn't valid");

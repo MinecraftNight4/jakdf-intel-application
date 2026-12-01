@@ -1,6 +1,6 @@
 # Activity de Discord: puesta en marcha (paso a paso)
 
-Este es un repositorio **independiente** del bot. Lo unico que toma del bot es la lista de personajes, los iconos y las fuentes (`npm run sync`).
+Este es un repositorio **independiente** del bot. Lo unico que toma del bot son las fuentes y los colores de prefijos (`npm run sync`). La lista de unidades, sus iconos, el calendario, los créditos y el changelog se leen del repositorio `jakdf-backup-data`.
 
 Una Activity es una página web que Discord muestra dentro de un iframe. Este repositorio contiene:
 
@@ -9,7 +9,7 @@ Una Activity es una página web que Discord muestra dentro de un iframe. Este re
 | `src/`, `index.html` | La página (lo que ve el usuario) |
 | `api/` | 2 funciones de servidor: `token.js` (login) y `profile.js` (leer/guardar perfiles en Turso) |
 | `shared/` | Los codecs (perfil y squadcode) en JavaScript, idénticos a los de Python |
-| `public/` | Lista de personajes, iconos y fuentes copiados del bot (`npm run sync`) |
+| `public/` | Fuentes y colores de prefijos copiados del bot (`npm run sync`) |
 | `test/vectors.json` | Codigos generados por Python para comprobar que los codecs coinciden (se regenera desde el repo del bot) |
 
 ## 0. Requisitos
@@ -21,11 +21,18 @@ Con el repo del bot clonado en una carpeta vecina (por ejemplo `../intel-jakdf-s
 ```
 npm install
 npm test                                  # debe decir "OK: ... iguales a Python"
-npm run sync -- ../intel-jakdf-service    # copia roster.json, iconos y fuentes a public/
+npm run sync -- ../intel-jakdf-service    # copia fuentes y prefix_colors.json a public/
 ```
 Haz commit de **todo**, incluido `package-lock.json` y `public/` (pero no `.env` ni `node_modules`, ya están ignorados) y súbelo a tu repo nuevo de GitHub.
 
-**Cuando cambie el roster o los iconos del bot**, repite `npm run sync -- <ruta>` y haz commit.
+**Datos remotos (URL Mappings, obligatorio):** Discord bloquea dominios externos dentro de la Activity. En el Developer Portal → tu aplicación → Activities → **URL Mappings** añade:
+
+| Prefix | Target |
+|---|---|
+| `/gh` | `raw.githubusercontent.com` |
+| `/cdn` | `cdn.jsdelivr.net` |
+
+La Activity pide `/.proxy/gh/...` (roster, date.json, créditos, changelog) y `/.proxy/cdn/...` (iconos de unidades). Sin esto verás el error "Couldn't load the units list".
 **Cuando cambie un formato de codigo del bot** (perfil o squadcode), ejecuta en el repo del bot `python tools/gen_codec_vectors.py <ruta>/test/vectors.json` y corre `npm test` aqui: si falla, los codecs de `shared/` hay que actualizarlos.
 
 ## 2. Discord Developer Portal  (https://discord.com/developers/applications)
@@ -70,8 +77,8 @@ Prueba esto: PROFILE → *Edit my profile* → marca unos personajes → *Save*.
 - **Pantalla en blanco**: revisa que el Target del URL Mapping no tenga `https://` ni `/` al final.
 - **"Discord rechazó el código"**: Client ID/Secret mal copiados en Vercel (¿redesplegaste después de cambiarlos?).
 - **"La base de datos no responde"**: URL/token de Turso, o cuota agotada.
-- **"No se encontró roster.json"**: falta ejecutar `npm run sync -- <ruta al bot>` y subir `public/`.
-- **Sin iconos**: genera los iconos (`tools/icongen.py` en el repo del bot) y vuelve a ejecutar `npm run sync -- <ruta al bot>`.
+- **"Couldn't load the units list"**: faltan los URL Mappings `/gh` y `/cdn` (ver arriba) o el repositorio `jakdf-backup-data` no es público.
+- **Sin iconos de unidades**: revisa el mapping `/cdn` → `cdn.jsdelivr.net` (jsDelivr puede tardar unos minutos en ver un commit nuevo).
 
 ## Seguridad (lo importante)
 - El navegador **nunca** ve el Client Secret ni los tokens de Turso: solo existen en las variables de Vercel.
@@ -122,7 +129,7 @@ Imita la del bot. Usa las fuentes y los iconos de personajes de `public/` y, opc
 ## v0.2.0 (cambios)
 
 - **Colores de prefijos**: `public/prefix_colors.json` (`damage_colors`: water, lightning, wind, ice, fire, pierce, blunt, slash).
-  El color sale del PRIMER `element` de la unidad (o, si no tiene, su primer `damage_type`) en `roster.json`. La fuente es `sys_save/profile/prefix_colors.json`
+  El color sale del PRIMER `element` de la unidad (o, si no tiene, su primer `damage_type`) en `roster_unit.json`. La fuente es `sys_save/profile/prefix_colors.json`
   del bot (se crea sola con los valores por defecto); `npm run sync` lo copia aquí.
 - **Pantalla de error**: `src/screens/error.js` (también se muestra ante cualquier promesa rechazada sin atrapar).
 - **Reloj**: reinicio de actividad 04:00 JST, banner 12:00 JST, semanal los lunes 04:00 JST; tocar el cuadro alterna JST ↔ hora local.
