@@ -484,7 +484,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 /* ================= IMAGEN AMPLIADA ================= */
 .lightbox { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #000d; }
 .lightbox img { max-width: 94vw; max-height: 86dvh; object-fit: contain; background: #000; box-shadow: 0 0 0 3px #fff; }
-.lightbox .lbx { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 3px solid #fff; background: #e02424; color: #fff; font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.lightbox .lbx { min-width: 44px; border-color: #fff; background: #e02424; margin-left: 6px; }
 .lightbox .lbx:hover { background: #ff3b3b; }
 
 /* ================= BORRAR PERFIL ================= */

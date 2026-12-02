@@ -290,9 +290,11 @@ export function zoomImage(src) {
 
   const button = (text, title, onClick) => h("button", { class: "lbtn", title, "aria-label": title, onClick: (event) => { event.stopPropagation(); onClick(); } }, text);
   const bar = h("div", { class: "lbbar", onClick: (event) => event.stopPropagation() },
-    button("−", "Zoom out", () => zoomAt(1 / 1.4, 0, 0)), label, button("+", "Zoom in", () => zoomAt(1.4, 0, 0)), button("1:1", "Reset zoom", reset));
+    button("−", "Zoom out", () => zoomAt(1 / 1.4, 0, 0)), label, button("+", "Zoom in", () => zoomAt(1.4, 0, 0)), button("1:1", "Reset zoom", reset),
+    h("button", { class: "lbtn lbx", title: "Close", "aria-label": "Close", onClick: (event) => { event.stopPropagation(); close(); } }, "✕"));
   const box = h("div", { class: "lightbox", onClick: (event) => { if (event.target !== img && !moved) close(); } },
-    img, h("button", { class: "lbx", title: "Close", "aria-label": "Close", onClick: close }, "✕"), bar);
+    img, bar);
+  box.addEventListener("pointerdown", (event) => { if (event.target === box) moved = false; });   // un gesto anterior no debe bloquear el cierre
   box.addEventListener("wheel", (event) => { event.preventDefault(); zoomAt(event.deltaY < 0 ? 1.2 : 1 / 1.2, ...centre(event)); }, { passive: false });
   document.addEventListener("keydown", onKey, true);
   document.body.append(box);

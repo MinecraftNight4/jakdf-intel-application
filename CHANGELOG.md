@@ -4,6 +4,7 @@ El pie del menu principal muestra `v<version> · <build>`: la version sube con c
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
 ## 0.4.2
+- Imagen ampliada: el botón de cerrar (✕ rojo) pasa a la barra de zoom (antes arriba a la izquierda no era pulsable en móvil). Tocar una zona libre cierra la imagen aunque se haya arrastrado o hecho zoom antes.
 - Squad Builder: nueva pestaña **X8 UNITS** (cuadrícula de 4×2). Al cambiar entre X4/X8/X16 se conservan las unidades ya elegidas.
 - Los códigos de squad de 8 casillas usan la versión de cabecera 2 (el bot `/squad` y la Activity actualizados los leen y escriben; versiones anteriores no).
 
