@@ -4,7 +4,7 @@ El pie del menu principal muestra `v<version> · <build>`: la version sube con c
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
 ## 0.4.1
-- Barras de desplazamiento 3 veces más gruesas.
+- Barras de desplazamiento más gruesas y con el diseño de la del Squad Builder (pista oscura con borde y barra cian centrada con marco negro).
 - Gachas: nueva entrada "Featured characters" y personajes/armas listados uno por línea ("- texto").
 - Los pop-ups nunca superan el alto de la pantalla: el contenido se desplaza por dentro y los botones quedan dentro del cuadro.
 - Barras de desplazamiento del calendario y de los pop-ups con el nuevo diseño (pista negra, barra fina cian).
