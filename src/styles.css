@@ -208,7 +208,7 @@ body.dragging .mainpanel.drop-ok { outline: 3px dashed #fff; outline-offset: -6p
 .tip .stars { display: flex; gap: 2px; margin-top: 2px; font-size: 17px; color: #7b8794; } .tip .stars .on { color: #ffc400; }
 .overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: #000a; }
 /* Cuadros de dialogo con marco estilo juego: esquinas cortadas, borde blanco, interior oscuro y marcas en los bordes. */
-.dialog { --cut: 18px; position: relative; isolation: isolate; width: min(92vw, 480px); max-height: 92dvh; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 30px 30px 24px; color: #fff; filter: drop-shadow(0 10px 28px #000c); }
+.dialog { --cut: 18px; position: relative; isolation: isolate; width: min(92vw, 480px); max-height: 92dvh; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 30px 30px 24px; color: #fff; filter: drop-shadow(0 10px 28px #000c); }
 .dialog::before, .dialog::after { content: ""; position: absolute; z-index: -1; }
 .dialog::before { inset: 0; background: #f1f3f8; clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); }
 .dialog::after { inset: 3px; --in: calc(var(--cut) - 2px);
@@ -416,7 +416,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .cal .abtn.wk.view { --c: #3fe0e0; }
 .cal .abtn.wk.now b { color: #ffef00; }
 .cal .abtn.wk.now small { color: #c4c03d; opacity: 1; }
-.cal .cscroll { flex: 1; min-height: 0; overflow: auto; border: 3px solid #000; background: #031414cc; position: relative; scrollbar-width: thin; }
+.cal .cscroll { flex: 1; min-height: 0; overflow: auto; border: 3px solid #000; background: #031414cc; position: relative; }
 .cal .cgrid { position: relative; min-height: 100%; padding-bottom: 14px; }
 .cal .cruler { position: sticky; top: 0; z-index: 6; height: 44px; background: #0b2b2b; border-bottom: 2px solid #000; }
 .cal .cday { position: absolute; top: 0; bottom: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3px; border-left: 1px solid #ffffff22; font-size: 12px; line-height: 1.1; }
@@ -464,3 +464,23 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .dialog .xlink { color: #8fdcff; text-decoration: underline; cursor: pointer; }
 .dialog .dragbox { max-height: 34dvh; overflow-y: auto; padding: 8px 10px; background: #0a0d1a; border: 2px solid #4a5270; cursor: grab; user-select: none; touch-action: pan-y; font-size: 13px; }
 .dialog .dragbox.grab { cursor: grabbing; }
+
+/* ================= BARRAS DE DESPLAZAMIENTO (calendario y pop-ups): pista negra, barra fina cian ================= */
+.cal .cscroll::-webkit-scrollbar, .dscroll::-webkit-scrollbar, .dragbox::-webkit-scrollbar { width: 6px; height: 6px; background: #000; }
+.cal .cscroll::-webkit-scrollbar-track, .dscroll::-webkit-scrollbar-track, .dragbox::-webkit-scrollbar-track { background: #000; }
+.cal .cscroll::-webkit-scrollbar-corner { background: #000; }
+.cal .cscroll::-webkit-scrollbar-thumb:horizontal, .dscroll::-webkit-scrollbar-thumb:horizontal { background: #3fe0e0; border-bottom: 3px solid #000; background-clip: padding-box; border-radius: 0; }
+.cal .cscroll::-webkit-scrollbar-thumb:vertical, .dscroll::-webkit-scrollbar-thumb:vertical, .dragbox::-webkit-scrollbar-thumb:vertical { background: #3fe0e0; border-right: 3px solid #000; background-clip: padding-box; border-radius: 0; }
+.cal .cscroll::-webkit-scrollbar-button, .dscroll::-webkit-scrollbar-button, .dragbox::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports not selector(::-webkit-scrollbar) { .cal .cscroll, .dscroll, .dragbox { scrollbar-width: thin; scrollbar-color: #3fe0e0 #000; } }
+
+/* ================= POP-UP: el contenido se desplaza por dentro y los botones quedan dentro del cuadro ================= */
+.dscroll { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 10px; margin-right: -10px; overscroll-behavior: contain; }
+.dialog .actions { flex: none; }
+.dlogo.zoom { cursor: zoom-in; }
+
+/* ================= IMAGEN AMPLIADA ================= */
+.lightbox { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #000d; }
+.lightbox img { max-width: 94vw; max-height: 86dvh; object-fit: contain; background: #000; box-shadow: 0 0 0 3px #fff; }
+.lightbox .lbx { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 3px solid #fff; background: #e02424; color: #fff; font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.lightbox .lbx:hover { background: #ff3b3b; }

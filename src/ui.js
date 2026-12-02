@@ -172,7 +172,7 @@ export function dialog(title, body, actions, opts = {}) {
   const overlay = h("div", { class: "overlay", onClick: (event) => { if (event.target === overlay) close(); } },
     h("div", { class: `dialog${opts.cls ? ` ${opts.cls}` : ""}`, role: "dialog", "aria-label": title },
       h("i", { class: "dc tl" }), h("i", { class: "dc tr" }), h("i", { class: "dc bl" }), h("i", { class: "dc br" }), h("i", { class: "dc ml" }), h("i", { class: "dc mr" }),
-      opts.head || null, h("h2", {}, title), ...body, h("div", { class: "actions" }, ...actions(close))));
+      h("div", { class: "dscroll" }, opts.head || null, h("h2", {}, title), ...body), h("div", { class: "actions" }, ...actions(close))));
   document.addEventListener("keydown", onKey);
   document.body.append(overlay);
   return close;
@@ -221,4 +221,17 @@ export function userChip(user) {
 /** Cabecera: boton de volver, titulo y (opcional) algo a la derecha. */
 export function header(onBack, title, right = null) {
   return h("header", {}, onBack && h("button", { class: "btn back", onClick: onBack, title: "Back" }, "←"), h("h1", {}, title), right);
+}
+
+/** Imagen ampliada: se cierra tocando fuera de la imagen, con la X roja o con Escape. */
+export function zoomImage(src) {
+  const close = () => { box.remove(); document.removeEventListener("keydown", onKey, true); };
+  const onKey = (event) => { if (event.key === "Escape") { event.stopImmediatePropagation(); close(); } };
+  const box = h("div", { class: "lightbox", onClick: (event) => { if (event.target !== img) close(); } },
+    h("img", { src, alt: "" }),
+    h("button", { class: "lbx", title: "Close", "aria-label": "Close", onClick: close }, "✕"));
+  const img = box.firstChild;
+  document.addEventListener("keydown", onKey, true);
+  document.body.append(box);
+  return close;
 }

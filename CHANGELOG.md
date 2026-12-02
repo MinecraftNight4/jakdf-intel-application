@@ -3,6 +3,13 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.4.1
+- Gachas: nueva entrada "Featured characters" y personajes/armas listados uno por línea ("- texto").
+- Los pop-ups nunca superan el alto de la pantalla: el contenido se desplaza por dentro y los botones quedan dentro del cuadro.
+- Barras de desplazamiento del calendario y de los pop-ups con el nuevo diseño (pista negra, barra fina cian).
+- Las imágenes de los pop-ups se amplían al pulsarlas (se cierran tocando fuera o con la X roja).
+- Selector de semanas: al abrir queda centrada la semana actual; izquierda/derecha van a la semana anterior/siguiente y, si es el tope, quedan seleccionadas.
+
 ## 0.4.0
 - CALENDAR rediseñado: filtros Events / Gachas / Upcoming (verde `#00ff40` activo, `#2c4532` apagado), selector de 3 semanas (semana del año, se mueve con el scroll, límites: 1 semana antes de la actual y 1 después de lo último listado) y botón Refresh (máx. 1 por minuto).
 - Pop-ups con logo (o icono de imagen rota si no hay), fechas largas ("Friday, December 4 2026 00:00") con temporizador y el formato nuevo para Gachas y Eventos.
