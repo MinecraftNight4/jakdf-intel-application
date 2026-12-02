@@ -1,12 +1,12 @@
 import { MAX_DUPES, pack } from "../../shared/profileCodec.js";
-import { saveProfile } from "../api.js";
+import { deleteProfile, saveProfile } from "../api.js";
 import { h, mount } from "../dom.js";
 import { openAccountSearch } from "../accountSearch.js";
 import { icon } from "../icons.js";
 import { stopAllLoading, withLoading } from "../loading.js";
 import { errorScreen } from "./error.js";
 import { charColor, go, loadOwned, state, unitInfo } from "../state.js";
-import { attachTooltips, fitMarquees, header, marquee, scrollbox, unitIcon, userChip } from "../ui.js";
+import { attachTooltips, dialog, fitMarquees, header, marquee, scrollbox, toast, unitIcon, userChip } from "../ui.js";
 import { avatarUrl } from "../user.js";
 
 const plural = (n) => `${n} dupe${n === 1 ? "" : "s"}`;
@@ -72,7 +72,8 @@ export async function profileScreen(app, opts = {}) {
     h("div", { class: "awhen" }, icon("manage_history"), h("span", {}, `Last change made ${timeAgo(changed)}`)),
     h("div", { class: "abtns" },
       h("button", { class: "abtn use", onClick: () => go("squad", { mode: "profile", accountId: id }) }, icon("tactic"), marquee("USE THIS ROSTER")),
-      mine && h("button", { class: "abtn edit", onClick: () => go("profileEdit") }, icon("dashboard_customize"), marquee("EDIT UNITS"))));
+      mine && h("button", { class: "abtn edit", onClick: () => go("profileEdit") }, icon("dashboard_customize"), marquee("EDIT UNITS")),
+      mine && h("button", { class: "abtn del", onClick: () => confirmDelete(), title: "Delete my profile" }, icon("delete_forever"), marquee("DELETE"))));
 
   mount(app, h("div", { class: "screen prof" },
     h("button", { class: "btn back pback", onClick: () => go("home"), title: "Back" }, "←"),
@@ -156,4 +157,45 @@ export async function profileEditScreen(app) {
     filter, box));
   sync();
   fitMarquees(list);
+}
+
+
+// ---------------------------------------------------------------- borrar perfil (con CAPTCHA)
+const CAPTCHA_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";       // sin 0/O/1/I para no confundir
+export function makeCaptcha(length = 8, random = (n) => crypto.getRandomValues(new Uint32Array(n))) {
+  return Array.from(random(length), (n) => CAPTCHA_CHARS[n % CAPTCHA_CHARS.length]).join("");
+}
+
+function confirmDelete() {
+  const captcha = makeCaptcha();
+  const input = h("input", { class: "captcha-in", type: "text", maxlength: "8", spellcheck: "false", autocomplete: "off", autocapitalize: "characters", placeholder: "Type the CAPTCHA" });
+  const proceed = h("button", { class: "btn" }, "Proceed");
+  proceed.disabled = true;
+  const status = h("p", { class: "hint dstatus" });
+  input.addEventListener("input", () => { proceed.disabled = input.value.trim().toUpperCase() !== captcha; });
+  dialog("YOU ARE ABOUT TO DELETE YOUR PROFILE!", [
+    h("p", {}, "This will permanently delete all data associated with your Discord profile and prevent it from being found by the search system in both Activity and the Discord Bot."),
+    h("p", {}, "ℹ️ Deletion from both sides may take up to 48 hours for the database to synchronize the data."),
+    h("p", {}, "If you wish to proceed, enter this CAPTCHA and click \"Proceed\"."),
+    h("div", { class: "captcha", "aria-label": "CAPTCHA" }, captcha),
+    input, status,
+  ], (close) => [
+    h("button", { class: "btn", onClick: close }, "Wait, no!"),
+    Object.assign(proceed, { onclick: async () => {
+      if (input.value.trim().toUpperCase() !== captcha) return;
+      proceed.disabled = true; input.disabled = true; status.textContent = "Deleting…";
+      try {
+        await deleteProfile();
+        state.ownedBy.delete(String(state.user.id));
+        state.meta.delete(String(state.user.id));
+        close();
+        go("home");
+        toast("Your profile was deleted");
+      } catch (err) {
+        status.textContent = `Couldn't delete: ${err.message}`;
+        input.disabled = false; proceed.disabled = false;
+      }
+    } }),
+  ]);
+  input.focus();
 }

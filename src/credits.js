@@ -1,8 +1,12 @@
 // Ventana de creditos y cambios (textos de app_credit.txt y app_changelog.txt del repositorio de respaldo).
 import { h } from "./dom.js";
 import { sdk } from "./discord.js";
-import { fetchChangelog, fetchCredit } from "./remote.js";
-import { dialog } from "./ui.js";
+import { bustImages, fetchChangelog, fetchCredit } from "./remote.js";
+import { getRoster } from "./api.js";
+import { startLoading } from "./loading.js";
+import { errorScreen } from "./screens/error.js";
+import { go, loadPrefixColors, sortRoster, state } from "./state.js";
+import { dialog, toast } from "./ui.js";
 
 /** Markdown muy simple -> nodos: "# titulo", "- item", [texto](url) y lineas normales. */
 export function renderText(text) {
@@ -43,12 +47,25 @@ export function dragScrollBox(children, cls = "") {
   return box;
 }
 
-/** Borra lo guardado en el navegador (almacenamiento local, Cache Storage) y recarga la Activity con datos frescos. */
+/** Vacia lo guardado en el navegador y vuelve a pedir los datos SIN recargar la pagina (recargar el iframe de Discord deja la Activity cargando para siempre). */
 export async function clearCache() {
-  try { localStorage.clear(); } catch { /* sin acceso */ }
-  try { sessionStorage.clear(); } catch { /* sin acceso */ }
-  try { for (const key of await caches.keys()) await caches.delete(key); } catch { /* sin Cache Storage */ }
-  location.reload();
+  const stop = startLoading({ delay: 0 });
+  try {
+    try { localStorage.clear(); } catch { /* sin acceso */ }
+    try { sessionStorage.clear(); } catch { /* sin acceso */ }
+    try { for (const key of await caches.keys()) await caches.delete(key); } catch { /* sin Cache Storage */ }
+    state.ownedBy.clear(); state.names.clear(); state.meta.clear();
+    bustImages();
+    state.roster = sortRoster(await getRoster());
+    state.byUuid = new Map(state.roster.map((c) => [c.uuid, c]));
+    await loadPrefixColors();
+    stop();
+    go("home");
+    toast("Cache cleared");
+  } catch (err) {
+    stop();
+    errorScreen(document.getElementById("app"), err, "Couldn't refresh the data.");
+  }
 }
 
 export function openCredits() {
@@ -60,6 +77,6 @@ export function openCredits() {
   const logFill = (nodes) => { log.replaceChildren(...nodes); };
   fetchChangelog().then((t) => logFill(renderText(t))).catch(() => logFill([h("p", { class: "hint" }, "Not available right now.")]));
   dialog("CREDITS", [credit, h("h3", { class: "chead" }, "CHANGELOG"), log], (close) => [
-    h("button", { class: "btn", onClick: clearCache }, "Clear cache"),
+    h("button", { class: "btn", onClick: () => { close(); clearCache(); } }, "Clear cache"),
     h("button", { class: "btn", onClick: close }, "Close")]);
 }

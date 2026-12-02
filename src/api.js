@@ -15,6 +15,7 @@ async function call(path, options = {}) {
 
 /** { userId, data, updatedAt, username }. Sin argumento: tu propio perfil. */
 export const getProfile = (userId) => call(`/api/profile${userId ? `?user=${encodeURIComponent(userId)}` : ""}`);
+export const deleteProfile = () => call("/api/profile", { method: "DELETE" });
 export const saveProfile = (data) => call("/api/profile", { method: "PUT", body: JSON.stringify({ data }) });
 
 export { fetchRoster as getRoster } from "./remote.js";

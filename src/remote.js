@@ -20,7 +20,9 @@ export function remote(url, inside = inDiscord()) {
   } catch { return url; }
 }
 
-export const unitImageUrl = (uuid) => remote(`${CDN}/roster_unit/${encodeURIComponent(uuid)}.png`);
+let imageVersion = 0;                                   // sube al vaciar la cache: las imagenes se piden de nuevo (?v=N)
+export const bustImages = () => { imageVersion = Date.now(); };
+export const unitImageUrl = (uuid) => remote(`${CDN}/roster_unit/${encodeURIComponent(uuid)}.png${imageVersion ? `?v=${imageVersion}` : ""}`);
 
 async function getJson(path) {
   const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });

@@ -1,6 +1,7 @@
 // GET /api/profile            -> tu perfil
 // GET /api/profile?user=<id>  -> el perfil de otro usuario (los perfiles son publicos)
 // PUT /api/profile { data }   -> guarda TU perfil (el usuario y su username salen del token, nunca del cuerpo)
+// DELETE /api/profile         -> borra TU perfil (la fila entera: datos y username; ya no sale en la busqueda)
 import { requireUser } from "./_lib/auth.js";
 import { normalizeUsername, readProfile, syncUsername, writeProfile } from "./_lib/db.js";
 import { pack, unpack } from "../shared/profileCodec.js";
@@ -37,7 +38,12 @@ export default async function handler(req, res) {
       await writeProfile(me.id, data, me.username);
       return res.status(200).json({ ok: true, data });
     }
-    res.setHeader("Allow", "GET, PUT");
+    if (req.method === "DELETE") {
+      lastWrite.delete(me.id);
+      await writeProfile(me.id, "", null);          // texto vacio = borra la fila
+      return res.status(200).json({ ok: true });
+    }
+    res.setHeader("Allow", "GET, PUT, DELETE");
     return res.status(405).json({ error: "Method not allowed" });
   } catch (err) {
     console.error("profile api:", err);

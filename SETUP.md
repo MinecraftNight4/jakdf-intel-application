@@ -133,3 +133,13 @@ Imita la del bot. Usa las fuentes y los iconos de personajes de `public/` y, opc
   del bot (se crea sola con los valores por defecto); `npm run sync` lo copia aquí.
 - **Pantalla de error**: `src/screens/error.js` (también se muestra ante cualquier promesa rechazada sin atrapar).
 - **Reloj**: reinicio de actividad 04:00 JST, banner 12:00 JST, semanal los lunes 04:00 JST; tocar el cuadro alterna JST ↔ hora local.
+
+
+## Verificación de la app en Discord: Terms of Service y Privacy Policy
+
+Las dos páginas ya van incluidas en `public/` y Vercel las sirve en la raíz de tu dominio:
+
+- `https://TU-DOMINIO.vercel.app/terms.html` → campo **Terms of Service URL**
+- `https://TU-DOMINIO.vercel.app/privacy.html` → campo **Privacy Policy URL**
+
+Se pegan en el Developer Portal → tu aplicación → **General Information**. Revisa que el texto coincida con lo que hace tu app (datos que guardas, contacto) antes de verificar.
