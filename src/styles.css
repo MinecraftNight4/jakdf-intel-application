@@ -466,16 +466,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .dialog .dragbox.grab { cursor: grabbing; }
 
 /* ================= BARRAS DE DESPLAZAMIENTO (calendario y pop-ups): pista negra, barra fina cian ================= */
-.cal .cscroll::-webkit-scrollbar, .dscroll::-webkit-scrollbar, .dragbox::-webkit-scrollbar { width: 6px; height: 6px; background: #000; }
+.cal .cscroll::-webkit-scrollbar, .dscroll::-webkit-scrollbar, .dragbox::-webkit-scrollbar { width: 18px; height: 18px; background: #000; }
 .cal .cscroll::-webkit-scrollbar-track, .dscroll::-webkit-scrollbar-track, .dragbox::-webkit-scrollbar-track { background: #000; }
 .cal .cscroll::-webkit-scrollbar-corner { background: #000; }
-.cal .cscroll::-webkit-scrollbar-thumb:horizontal, .dscroll::-webkit-scrollbar-thumb:horizontal { background: #3fe0e0; border-bottom: 3px solid #000; background-clip: padding-box; border-radius: 0; }
-.cal .cscroll::-webkit-scrollbar-thumb:vertical, .dscroll::-webkit-scrollbar-thumb:vertical, .dragbox::-webkit-scrollbar-thumb:vertical { background: #3fe0e0; border-right: 3px solid #000; background-clip: padding-box; border-radius: 0; }
+.cal .cscroll::-webkit-scrollbar-thumb:horizontal, .dscroll::-webkit-scrollbar-thumb:horizontal { background: #3fe0e0; border-bottom: 9px solid #000; background-clip: padding-box; border-radius: 0; }
+.cal .cscroll::-webkit-scrollbar-thumb:vertical, .dscroll::-webkit-scrollbar-thumb:vertical, .dragbox::-webkit-scrollbar-thumb:vertical { background: #3fe0e0; border-right: 9px solid #000; background-clip: padding-box; border-radius: 0; }
 .cal .cscroll::-webkit-scrollbar-button, .dscroll::-webkit-scrollbar-button, .dragbox::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 @supports not selector(::-webkit-scrollbar) { .cal .cscroll, .dscroll, .dragbox { scrollbar-width: thin; scrollbar-color: #3fe0e0 #000; } }
 
 /* ================= POP-UP: el contenido se desplaza por dentro y los botones quedan dentro del cuadro ================= */
-.dscroll { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 10px; margin-right: -10px; overscroll-behavior: contain; }
+.dscroll { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 14px; margin-right: -14px; overscroll-behavior: contain; }
 .dialog .actions { flex: none; }
 .dlogo.zoom { cursor: zoom-in; }
 
