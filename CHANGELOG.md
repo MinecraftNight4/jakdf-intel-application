@@ -4,6 +4,7 @@ El pie del menu principal muestra `v<version> · <build>`: la version sube con c
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
 ## 0.4.1
+- La imagen ampliada tiene zoom: rueda del ratón, pellizco, doble clic/toque, botones − / + / 1:1 y arrastre para moverla (también teclas + − 0).
 - PROFILE: nuevo botón DELETE (al lado de EDIT UNITS) con ventana de confirmación y CAPTCHA de 8 caracteres; borra tu perfil de la base de datos (`DELETE /api/profile`).
 - Páginas públicas `privacy.html` (Política de Privacidad) y `terms.html` (Términos de Servicio) para la verificación de la app en Discord.
 - "Clear cache" ya no recarga la página (dejaba la Activity cargando para siempre): vacía la caché, vuelve a pedir los datos y regresa al menú.

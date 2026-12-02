@@ -223,14 +223,77 @@ export function header(onBack, title, right = null) {
   return h("header", {}, onBack && h("button", { class: "btn back", onClick: onBack, title: "Back" }, "←"), h("h1", {}, title), right);
 }
 
-/** Imagen ampliada: se cierra tocando fuera de la imagen, con la X roja o con Escape. */
+export const ZOOM_MIN = 1, ZOOM_MAX = 8;
+export const clampZoom = (value) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value));
+
+/**
+ * Imagen ampliada con zoom: rueda del raton, pellizco con dos dedos, doble toque/clic, botones + / - / 1:1 y arrastre para moverla.
+ * Se cierra tocando fuera de la imagen, con la X roja o con Escape.
+ */
 export function zoomImage(src) {
+  let scale = 1, tx = 0, ty = 0;
   const close = () => { box.remove(); document.removeEventListener("keydown", onKey, true); };
-  const onKey = (event) => { if (event.key === "Escape") { event.stopImmediatePropagation(); close(); } };
-  const box = h("div", { class: "lightbox", onClick: (event) => { if (event.target !== img) close(); } },
-    h("img", { src, alt: "" }),
-    h("button", { class: "lbx", title: "Close", "aria-label": "Close", onClick: close }, "✕"));
-  const img = box.firstChild;
+  const onKey = (event) => {
+    if (event.key === "Escape") { event.stopImmediatePropagation(); close(); }
+    else if (event.key === "+" || event.key === "=") zoomAt(1.4, 0, 0);
+    else if (event.key === "-") zoomAt(1 / 1.4, 0, 0);
+    else if (event.key === "0") reset();
+  };
+  const img = h("img", { src, alt: "", draggable: "false" });
+  const label = h("span", { class: "lbz" }, "100%");
+
+  function apply() {
+    const w = (img.offsetWidth * scale) / 2, hh = (img.offsetHeight * scale) / 2;      // la imagen no se puede sacar de la pantalla
+    const maxX = Math.max(0, w + box.clientWidth / 2 - 80), maxY = Math.max(0, hh + box.clientHeight / 2 - 80);   // siempre queda un trozo visible
+    tx = Math.min(maxX, Math.max(-maxX, tx)); ty = Math.min(maxY, Math.max(-maxY, ty));
+    if (scale === 1) { tx = 0; ty = 0; }
+    img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    img.classList.toggle("zoomed", scale > 1);
+    label.textContent = `${Math.round(scale * 100)}%`;
+  }
+  /** Cambia el zoom por ``factor`` manteniendo fijo el punto (cx, cy) (relativo al centro de la pantalla). */
+  function zoomAt(factor, cx, cy) {
+    const next = clampZoom(scale * factor), ratio = next / scale;
+    tx = cx - (cx - tx) * ratio; ty = cy - (cy - ty) * ratio; scale = next;
+    apply();
+  }
+  const reset = () => { scale = 1; tx = 0; ty = 0; apply(); };
+  const centre = (event) => { const r = box.getBoundingClientRect(); return [event.clientX - r.left - r.width / 2, event.clientY - r.top - r.height / 2]; };
+
+  // ---- gestos ----
+  const pointers = new Map();
+  let pinch = 0, moved = false;
+  img.addEventListener("pointerdown", (event) => {
+    img.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, [event.clientX, event.clientY]);
+    moved = false;
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  });
+  img.addEventListener("pointermove", (event) => {
+    const last = pointers.get(event.pointerId);
+    if (!last) return;
+    if (pointers.size === 2) {
+      pointers.set(event.pointerId, [event.clientX, event.clientY]);
+      const [a, b] = [...pointers.values()], distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const r = box.getBoundingClientRect();
+      if (pinch) zoomAt(distance / pinch, (a[0] + b[0]) / 2 - r.left - r.width / 2, (a[1] + b[1]) / 2 - r.top - r.height / 2);
+      pinch = distance; moved = true;
+    } else if (scale > 1) {
+      tx += event.clientX - last[0]; ty += event.clientY - last[1];
+      pointers.set(event.pointerId, [event.clientX, event.clientY]);
+      moved = true; apply();
+    }
+  });
+  const release = (event) => { pointers.delete(event.pointerId); pinch = 0; };
+  img.addEventListener("pointerup", release); img.addEventListener("pointercancel", release);
+  img.addEventListener("dblclick", (event) => { if (scale > 1) reset(); else zoomAt(2.5, ...centre(event)); });
+
+  const button = (text, title, onClick) => h("button", { class: "lbtn", title, "aria-label": title, onClick: (event) => { event.stopPropagation(); onClick(); } }, text);
+  const bar = h("div", { class: "lbbar", onClick: (event) => event.stopPropagation() },
+    button("−", "Zoom out", () => zoomAt(1 / 1.4, 0, 0)), label, button("+", "Zoom in", () => zoomAt(1.4, 0, 0)), button("1:1", "Reset zoom", reset));
+  const box = h("div", { class: "lightbox", onClick: (event) => { if (event.target !== img && !moved) close(); } },
+    img, h("button", { class: "lbx", title: "Close", "aria-label": "Close", onClick: close }, "✕"), bar);
+  box.addEventListener("wheel", (event) => { event.preventDefault(); zoomAt(event.deltaY < 0 ? 1.2 : 1 / 1.2, ...centre(event)); }, { passive: false });
   document.addEventListener("keydown", onKey, true);
   document.body.append(box);
   return close;
