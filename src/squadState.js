@@ -5,7 +5,7 @@ import { MAX_DESCRIPTION, MAX_NEWLINES, SLOT_COUNTS, encode } from "../shared/sq
 export const MAX_SLOTS = 16;
 
 export const emptyDraft = (count = 4) => ({
-  count,                               // 4 o 16 casillas visibles
+  count,                               // 4, 8 o 16 casillas visibles
   slots: Array(MAX_SLOTS).fill(0),     // uuid por casilla, 0 = vacia
   description: "",
   mode: "all",                         // "all" = todo el roster | "profile" = solo lo de una cuenta
@@ -17,7 +17,7 @@ export const filledCount = (d) => visibleSlots(d).filter(Boolean).length;
 export const isComplete = (d) => filledCount(d) === d.count;
 
 export function setCount(d, count) {
-  if (!SLOT_COUNTS.includes(count)) throw new Error("a build has 4 or 16 slots");
+  if (!SLOT_COUNTS.includes(count)) throw new Error("a build has 4, 8 or 16 slots");
   return { ...d, count };
 }
 

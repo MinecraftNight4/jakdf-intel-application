@@ -173,6 +173,54 @@
    ],
    "description": "wide uuid + acentos: áéíóú ñ ✓",
    "code": "GgAAAAAAAAAqASwAAgADAAQAMXjaASYA2f93aWRlIHV1aWQgKyBhY2VudG9zOiDDocOpw63Ds8O6IMOxIOKckzQSEitTGA"
+  },
+  {
+   "creator": "987654321098765432",
+   "account": null,
+   "slots": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "description": "",
+   "code": "IA202l9J-LR4AQIDBAUGBwi_3Q"
+  },
+  {
+   "creator": "987654321098765432",
+   "account": "123456789012345678",
+   "slots": [
+    1,
+    300,
+    3,
+    0,
+    5,
+    6,
+    7,
+    8
+   ],
+   "description": "Plan A\nmeleé",
+   "code": "Lg202l9J-LR4AbabS6Yw804AAQEsAAMAAAAFAAYABwAIABV42gvIScxTcOTKTc1JPbwSAB6nBQZNSA"
+  },
+  {
+   "creator": "987654321098765432",
+   "account": null,
+   "slots": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "description": "x",
+   "code": "KA202l9J-LR4AAAAAAAAAAAACXjaqwAAAHkAeate"
   }
  ]
 }

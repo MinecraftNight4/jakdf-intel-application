@@ -67,7 +67,7 @@ export async function squadScreen(app, opts = {}) {
   const code = () => S.toCode(draft, state.user.id);
 
   // ---------------------------------------------------------------- panel de la grilla
-  const countTabs = tabBar([["4", "X4 UNITS"], ["16", "X16 UNITS"]], (n) => { commit(S.setCount(draft, Number(n))); paint(); });
+  const countTabs = tabBar([["4", "X4 UNITS"], ["8", "X8 UNITS"], ["16", "X16 UNITS"]], (n) => { commit(S.setCount(draft, Number(n))); paint(); });
   const slotsBox = h("div", { class: "slots" });
   const filledText = h("span", { class: "hint" });
   const resetBtn = h("button", { class: "mini", onClick: () => { commit(S.clearAll(draft)); paint(); } }, "Reset");

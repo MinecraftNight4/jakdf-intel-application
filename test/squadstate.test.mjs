@@ -66,3 +66,14 @@ console.log("OK: logica del editor de builds");
   e = S.emptyDraft(16); e = S.placeAt(e, 15, 7); assert.equal(e.slots[15], 7);
 }
 console.log("squadstate v2 OK");
+
+// 8 casillas: se conservan al cambiar entre 4, 8 y 16 y el codigo ida y vuelta
+{
+  let e = S.setCount(S.emptyDraft(4), 8);
+  assert.equal(e.count, 8); assert.equal(S.visibleSlots(e).length, 8);
+  e = S.assign(e, 7, 42);
+  assert.equal(S.visibleSlots(S.setCount(e, 16))[7], 42);
+  assert.equal(S.visibleSlots(S.setCount(e, 4)).length, 4);
+  assert.equal(S.isComplete(e), false);
+  assert.throws(() => S.setCount(e, 6));
+}

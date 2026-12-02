@@ -60,7 +60,7 @@ function drawCover(ctx, img, x, y, w, h) {
 }
 
 /**
- * ``slots``: uuid por casilla (0 = vacia), 4 o 16. ``byUuid``: Map uuid -> { name, prefix }.
+ * ``slots``: uuid por casilla (0 = vacia), 4, 8 o 16. ``byUuid``: Map uuid -> { name, prefix }.
  * ``base``: carpeta de los recursos (iconos en ``/characters/{uuid}.png``, separadores en ``/icon/duo.png`` y ``/icon/and.png``).
  */
 export async function squadImage({ slots, title, description, byUuid, scale = 2, base = "" }) {

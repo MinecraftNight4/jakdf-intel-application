@@ -149,6 +149,7 @@ textarea.note { resize: none; min-height: 90px; }
 
 .slots { display: grid; gap: 8px; grid-template-columns: repeat(4, var(--slot)); }
 .slots.n4 { --slot: min(19vw, 84px); }
+.slots.n8 { --slot: min(17vw, 12dvh, 80px); gap: 7px; }
 .slots.n16 { --slot: min(13vw, 8.6dvh, 70px); gap: 6px; }
 .slot { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: var(--g-slot); color: #8fa3b0; font: inherit; font-size: 16px; cursor: pointer; overflow: hidden; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
 .slot img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
@@ -198,6 +199,7 @@ body.dragging .mainpanel.drop-ok { outline: 3px dashed #fff; outline-offset: -6p
   .squad-body { flex-direction: row; gap: 14px; align-items: stretch; }
   .gridpanel { width: min(42%, 400px); align-self: flex-start; }
   .slots.n4 { --slot: min(8vw, 84px); }
+  .slots.n8 { --slot: min(7.2vw, 14dvh, 82px); }
   .slots.n16 { --slot: min(6.5vw, 11dvh, 78px); }
   .grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
 }

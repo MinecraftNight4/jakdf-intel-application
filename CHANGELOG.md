@@ -3,6 +3,10 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.4.2
+- Squad Builder: nueva pestaña **X8 UNITS** (cuadrícula de 4×2). Al cambiar entre X4/X8/X16 se conservan las unidades ya elegidas.
+- Los códigos de squad de 8 casillas usan la versión de cabecera 2 (el bot `/squad` y la Activity actualizados los leen y escriben; versiones anteriores no).
+
 ## 0.4.1
 - La imagen ampliada tiene zoom: rueda del ratón, pellizco, doble clic/toque, botones − / + / 1:1 y arrastre para moverla (también teclas + − 0).
 - PROFILE: nuevo botón DELETE (al lado de EDIT UNITS) con ventana de confirmación y CAPTCHA de 8 caracteres; borra tu perfil de la base de datos (`DELETE /api/profile`).
