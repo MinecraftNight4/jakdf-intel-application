@@ -32,7 +32,7 @@ Haz commit de **todo**, incluido `package-lock.json` y `public/` (pero no `.env`
 | `/gh` | `raw.githubusercontent.com` |
 | `/cdn` | `cdn.jsdelivr.net` |
 
-La Activity pide `/.proxy/gh/...` (roster, date.json, créditos, changelog) y `/.proxy/cdn/...` (iconos de unidades). Sin esto verás el error "Couldn't load the units list".
+La Activity pide `/.proxy/gh/...` (manifiestos `manifest/manifest_character.json`, `manifest_weapon.json`, `manifest_unipart.json`, date.json, last.json, créditos, changelog) y `/.proxy/cdn/...` (iconos `asset/character|weapon|unipart/{uuid}.png`). Sin esto verás el error "Couldn't load the units list".
 **Cuando cambie un formato de codigo del bot** (perfil o squadcode), ejecuta en el repo del bot `python tools/gen_codec_vectors.py <ruta>/test/vectors.json` y corre `npm test` aqui: si falla, los codecs de `shared/` hay que actualizarlos.
 
 ## 2. Discord Developer Portal  (https://discord.com/developers/applications)
@@ -129,7 +129,7 @@ Imita la del bot. Usa las fuentes y los iconos de personajes de `public/` y, opc
 ## v0.2.0 (cambios)
 
 - **Colores de prefijos**: `public/prefix_colors.json` (`damage_colors`: water, lightning, wind, ice, fire, pierce, blunt, slash).
-  El color sale del PRIMER `element` de la unidad (o, si no tiene, su primer `damage_type`) en `roster_unit.json`. La fuente es `sys_save/profile/prefix_colors.json`
+  El color sale del PRIMER `element` de la unidad (o, si no tiene, su primer `damage_type`) en `manifest/manifest_character.json` (`comb_damg_elem` / `comb_damg_type`). La fuente es `sys_save/profile/prefix_colors.json`
   del bot (se crea sola con los valores por defecto); `npm run sync` lo copia aquí.
 - **Pantalla de error**: `src/screens/error.js` (también se muestra ante cualquier promesa rechazada sin atrapar).
 - **Reloj**: reinicio de actividad 04:00 JST, banner 12:00 JST, semanal los lunes 04:00 JST; tocar el cuadro alterna JST ↔ hora local.

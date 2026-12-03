@@ -1,0 +1,854 @@
+{
+  "characters": [
+    {
+      "char_name_full": "The Man Who Became a Kaiju Kafka Hibino",
+      "char_name_base": "Kafka Hibino",
+      "char_name_pref": "The Man Who Became a Kaiju",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0011605.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10011605
+    },
+    {
+      "char_name_full": "The Man Who Became a Reindeer Kafka Hibino",
+      "char_name_base": "Kafka Hibino",
+      "char_name_pref": "The Man Who Became a Reindeer",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0011610.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10011610
+    },
+    {
+      "char_name_full": "Fortitude 9.8 Kaiju No. 8",
+      "char_name_base": "Kaiju No. 8",
+      "char_name_pref": "Fortitude 9.8",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0020010.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10020010
+    },
+    {
+      "char_name_full": "Scorching Variant Kaiju No. 8",
+      "char_name_base": "Kaiju No. 8",
+      "char_name_pref": "Scorching Variant",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0020015.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10020015
+    },
+    {
+      "char_name_full": "Strike from the Kaiju Dimension Kaiju No. 8",
+      "char_name_base": "Kaiju No. 8",
+      "char_name_pref": "Strike from the Kaiju Dimension",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0020020.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [
+        "lightning"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10020020
+    },
+    {
+      "char_name_full": "Signs of Awakening Reno Ichikawa",
+      "char_name_base": "Reno Ichikawa",
+      "char_name_pref": "Signs of Awakening",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0030105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10030105
+    },
+    {
+      "char_name_full": "The Compatible User Reno Ichikawa",
+      "char_name_base": "Reno Ichikawa",
+      "char_name_pref": "The Compatible User",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0030110.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "ice"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10030110
+    },
+    {
+      "char_name_full": "The Reigning King of Kaiju Reno Ichikawa",
+      "char_name_base": "Reno Ichikawa",
+      "char_name_pref": "The Reigning King of Kaiju",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0030115.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "ice"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10030115
+    },
+    {
+      "char_name_full": "Guiding Light of the Future Kikoru Shinomiya",
+      "char_name_base": "Kikoru Shinomiya",
+      "char_name_pref": "Guiding Light of the Future",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0040205.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10040205
+    },
+    {
+      "char_name_full": "The Mission to Be Perfect Kikoru Shinomiya",
+      "char_name_base": "Kikoru Shinomiya",
+      "char_name_pref": "The Mission to Be Perfect",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0040210.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10040210
+    },
+    {
+      "char_name_full": "Full-Power Christmas Kikoru Shinomiya",
+      "char_name_base": "Kikoru Shinomiya",
+      "char_name_pref": "Full-Power Christmas",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0040215.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10040215
+    },
+    {
+      "char_name_full": "Waterside Respite Kikoru Shinomiya",
+      "char_name_base": "Kikoru Shinomiya",
+      "char_name_pref": "Waterside Respite",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0040220.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "water"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10040220
+    },
+    {
+      "char_name_full": "The Valkyrie's Successor Kikoru Shinomiya",
+      "char_name_base": "Kikoru Shinomiya",
+      "char_name_pref": "The Valkyrie's Successor",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0040225.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "wind"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10040225
+    },
+    {
+      "char_name_full": "The Inherited Will Kikoru Shinomiya",
+      "char_name_base": "Kikoru Shinomiya",
+      "char_name_pref": "The Inherited Will",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0040705.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10040705
+    },
+    {
+      "char_name_full": "Evolving Talent Kikoru Shinomiya",
+      "char_name_base": "Kikoru Shinomiya",
+      "char_name_pref": "Evolving Talent",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0040905.png",
+      "comb_damg_type": [
+        "slash",
+        "blunt"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10040905
+    },
+    {
+      "char_name_full": "Aiming for Greater Heights Mina Ashiro",
+      "char_name_base": "Mina Ashiro",
+      "char_name_pref": "Aiming for Greater Heights",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0050105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10050105
+    },
+    {
+      "char_name_full": "Dazzling Splash Mina Ashiro",
+      "char_name_base": "Mina Ashiro",
+      "char_name_pref": "Dazzling Splash",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0050110.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "water"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10050110
+    },
+    {
+      "char_name_full": "Off the Scale Mina Ashiro",
+      "char_name_base": "Mina Ashiro",
+      "char_name_pref": "Off the Scale",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0050305.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10050305
+    },
+    {
+      "char_name_full": "Superb Combination Mina Ashiro",
+      "char_name_base": "Mina Ashiro",
+      "char_name_pref": "Superb Combination",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0050310.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10050310
+    },
+    {
+      "char_name_full": "Ax Technique Proficiency Soshiro Hoshina",
+      "char_name_base": "Soshiro Hoshina",
+      "char_name_pref": "Ax Technique Proficiency",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0060205.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10060205
+    },
+    {
+      "char_name_full": "Hoshina-Style Sword-Slay Technique Soshiro Hoshina",
+      "char_name_base": "Soshiro Hoshina",
+      "char_name_pref": "Hoshina-Style Sword-Slay Technique",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0060405.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10060405
+    },
+    {
+      "char_name_full": "Blade Specialist Soshiro Hoshina",
+      "char_name_base": "Soshiro Hoshina",
+      "char_name_pref": "Blade Specialist",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0060410.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10060410
+    },
+    {
+      "char_name_full": "United Front Soshiro Hoshina",
+      "char_name_base": "Soshiro Hoshina",
+      "char_name_pref": "United Front",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0060415.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10060415
+    },
+    {
+      "char_name_full": "New Possibilities Soshiro Hoshina",
+      "char_name_base": "Soshiro Hoshina",
+      "char_name_pref": "New Possibilities",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0060420.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "wind"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10060420
+    },
+    {
+      "char_name_full": "Twin Swords Jiangshi Soshiro Hoshina",
+      "char_name_base": "Soshiro Hoshina",
+      "char_name_pref": "Twin Swords Jiangshi",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0061705.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "ice"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10061705
+    },
+    {
+      "char_name_full": "Japan's Strongest Combatant Gen Narumi",
+      "char_name_base": "Gen Narumi",
+      "char_name_pref": "Japan's Strongest Combatant",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0070505.png",
+      "comb_damg_type": [
+        "slash",
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10070505
+    },
+    {
+      "char_name_full": "Future Sight Gen Narumi",
+      "char_name_base": "Gen Narumi",
+      "char_name_pref": "Future Sight",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0070510.png",
+      "comb_damg_type": [
+        "slash",
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10070510
+    },
+    {
+      "char_name_full": "Japan's Strongest Santa Gen Narumi",
+      "char_name_base": "Gen Narumi",
+      "char_name_pref": "Japan's Strongest Santa",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0070515.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "ice"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10070515
+    },
+    {
+      "char_name_full": "Sky-Piercing Bolt Gen Narumi",
+      "char_name_base": "Gen Narumi",
+      "char_name_pref": "Sky-Piercing Bolt",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0070520.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "lightning"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10070520
+    },
+    {
+      "char_name_full": "The Trending Vampire Gen Narumi",
+      "char_name_base": "Gen Narumi",
+      "char_name_pref": "The Trending Vampire",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0070525.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10070525
+    },
+    {
+      "char_name_full": "The Unbreakable Iron Wall Isao Shinomiya",
+      "char_name_base": "Isao Shinomiya",
+      "char_name_pref": "The Unbreakable Iron Wall",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0080705.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10080705
+    },
+    {
+      "char_name_full": "Aspiration and Honor Rin Shinonome",
+      "char_name_base": "Rin Shinonome",
+      "char_name_pref": "Aspiration and Honor",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0090605.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10090605
+    },
+    {
+      "char_name_full": "Cross-Forged Refinement Rin Shinonome",
+      "char_name_base": "Rin Shinonome",
+      "char_name_pref": "Cross-Forged Refinement",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0090610.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10090610
+    },
+    {
+      "char_name_full": "Latent Talent Iharu Furuhashi",
+      "char_name_base": "Iharu Furuhashi",
+      "char_name_pref": "Latent Talent",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0100105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "lightning"
+      ],
+      "entry_tier": 4,
+      "entry_uuid": 10100105
+    },
+    {
+      "char_name_full": "Flash-Fierce Talent Iharu Furuhashi",
+      "char_name_base": "Iharu Furuhashi",
+      "char_name_pref": "Flash-Fierce Talent",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0101905.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "lightning"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10101905
+    },
+    {
+      "char_name_full": "Heart of Compassion Akari Minase",
+      "char_name_base": "Akari Minase",
+      "char_name_pref": "Heart of Compassion",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0110105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10110105
+    },
+    {
+      "char_name_full": "Festive Christmas Akari Minase",
+      "char_name_base": "Akari Minase",
+      "char_name_pref": "Festive Christmas",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0110110.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10110110
+    },
+    {
+      "char_name_full": "Synchro Aptitude Akari Minase",
+      "char_name_base": "Akari Minase",
+      "char_name_pref": "Synchro Aptitude",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0110115.png",
+      "comb_damg_type": [
+        "slash",
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10110115
+    },
+    {
+      "char_name_full": "The Keen-Eyed Platoon Leader Tae Nakanoshima",
+      "char_name_base": "Tae Nakanoshima",
+      "char_name_pref": "The Keen-Eyed Platoon Leader",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0120105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 4,
+      "entry_uuid": 10120105
+    },
+    {
+      "char_name_full": "The Promising Rising Star Aoi Kaguragi",
+      "char_name_base": "Aoi Kaguragi",
+      "char_name_pref": "The Promising Rising Star",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0130105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "wind"
+      ],
+      "entry_tier": 4,
+      "entry_uuid": 10130105
+    },
+    {
+      "char_name_full": "Fruits of Diligence Aoi Kaguragi",
+      "char_name_base": "Aoi Kaguragi",
+      "char_name_pref": "Fruits of Diligence",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0131505.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10131505
+    },
+    {
+      "char_name_full": "The Clean-Cut Elite Haruichi Izumo",
+      "char_name_base": "Haruichi Izumo",
+      "char_name_pref": "The Clean-Cut Elite",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0140105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10140105
+    },
+    {
+      "char_name_full": "Calculated Choice Haruichi Izumo",
+      "char_name_base": "Haruichi Izumo",
+      "char_name_pref": "Calculated Choice",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0141105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10141105
+    },
+    {
+      "char_name_full": "Right-Hand Man of the Strongest Eiji Hasegawa",
+      "char_name_base": "Eiji Hasegawa",
+      "char_name_pref": "Right-Hand Man of the Strongest",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0151005.png",
+      "comb_damg_type": [
+        "blunt",
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10151005
+    },
+    {
+      "char_name_full": "Passion and Responsibility Ryo Ikaruga",
+      "char_name_base": "Ryo Ikaruga",
+      "char_name_pref": "Passion and Responsibility",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0160105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10160105
+    },
+    {
+      "char_name_full": "Calm and Quiet Keiji Itami",
+      "char_name_base": "Keiji Itami",
+      "char_name_pref": "Calm and Quiet",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0170105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 4,
+      "entry_uuid": 10170105
+    },
+    {
+      "char_name_full": "First Division's Feral Force Kota Tachibana",
+      "char_name_base": "Kota Tachibana",
+      "char_name_pref": "First Division's Feral Force",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0180105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "ice"
+      ],
+      "entry_tier": 4,
+      "entry_uuid": 10180105
+    },
+    {
+      "char_name_full": "Dimensionally Distorted Destiny Sagan Shinomiya",
+      "char_name_base": "Sagan Shinomiya",
+      "char_name_pref": "Dimensionally Distorted Destiny",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0190805.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10190805
+    },
+    {
+      "char_name_full": "The Resurgent Commander Sagan Shinomiya",
+      "char_name_base": "Sagan Shinomiya",
+      "char_name_pref": "The Resurgent Commander",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0190810.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10190810
+    },
+    {
+      "char_name_full": "Over Limit Sagan Shinomiya",
+      "char_name_base": "Sagan Shinomiya",
+      "char_name_pref": "Over Limit",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0191305.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10191305
+    },
+    {
+      "char_name_full": "The All-Rounder Chester Lochburn",
+      "char_name_base": "Chester Lochburn",
+      "char_name_pref": "The All-Rounder",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0210105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10210105
+    },
+    {
+      "char_name_full": "The Valkyrie Hikari Shinomiya",
+      "char_name_base": "Hikari Shinomiya",
+      "char_name_pref": "The Valkyrie",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0221305.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "wind"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10221305
+    },
+    {
+      "char_name_full": "Negotiator of Wit and Charm Wang Meixing",
+      "char_name_base": "Wang Meixing",
+      "char_name_pref": "Negotiator of Wit and Charm",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0230105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "lightning"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10230105
+    },
+    {
+      "char_name_full": "Pumpkin Star Wang Meixing",
+      "char_name_base": "Wang Meixing",
+      "char_name_pref": "Pumpkin Star",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0231605.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [
+        "wind"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10231605
+    },
+    {
+      "char_name_full": "Keystone of Western Japan Soichiro Hoshina",
+      "char_name_base": "Soichiro Hoshina",
+      "char_name_pref": "Keystone of Western Japan",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0240105.png",
+      "comb_damg_type": [
+        "slash",
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10240105
+    },
+    {
+      "char_name_full": "Unbridled Curiosity Suited",
+      "char_name_base": "Suited",
+      "char_name_pref": "Unbridled Curiosity",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0251505.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10251505
+    },
+    {
+      "char_name_full": "Surging Swimsuit Power Suited",
+      "char_name_base": "Suited",
+      "char_name_pref": "Surging Swimsuit Power",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0251510.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [
+        "water"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10251510
+    },
+    {
+      "char_name_full": "Unorthodox Pursuit Suited",
+      "char_name_base": "Suited",
+      "char_name_pref": "Unorthodox Pursuit",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0251515.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [
+        "lightning"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10251515
+    },
+    {
+      "char_name_full": "Grit and Duty Jura Igarashi",
+      "char_name_base": "Jura Igarashi",
+      "char_name_pref": "Grit and Duty",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0261705.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10261705
+    },
+    {
+      "char_name_full": "Sincerity and Potential Hakua Igarashi",
+      "char_name_base": "Hakua Igarashi",
+      "char_name_pref": "Sincerity and Potential",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0270105.png",
+      "comb_damg_type": [
+        "pierce"
+      ],
+      "comb_damg_elem": [
+        "fire"
+      ],
+      "entry_tier": 4,
+      "entry_uuid": 10270105
+    },
+    {
+      "char_name_full": "The Weapon Unsealed Zoee Wanderfalke",
+      "char_name_base": "Zoee Wanderfalke",
+      "char_name_pref": "The Weapon Unsealed",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0281805.png",
+      "comb_damg_type": [
+        "slash",
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10281805
+    },
+    {
+      "char_name_full": "Red Christmas Zoee Wanderfalke",
+      "char_name_base": "Zoee Wanderfalke",
+      "char_name_pref": "Red Christmas",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0281810.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "ice"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10281810
+    },
+    {
+      "char_name_full": "Captain of the Fourth Division Jugo Ogata",
+      "char_name_base": "Jugo Ogata",
+      "char_name_pref": "Captain of the Fourth Division",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0291905.png",
+      "comb_damg_type": [
+        "blunt",
+        "pierce"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10291905
+    },
+    {
+      "char_name_full": "Prime Fist Isao Shinomiya",
+      "char_name_base": "Isao Shinomiya",
+      "char_name_pref": "Prime Fist",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0300705.png",
+      "comb_damg_type": [
+        "blunt"
+      ],
+      "comb_damg_elem": [],
+      "entry_tier": 5,
+      "entry_uuid": 10300705
+    },
+    {
+      "char_name_full": "The Cerulean Frost Kaiju No. 8 Reno Ichikawa",
+      "char_name_base": "Reno Ichikawa",
+      "char_name_pref": "The Cerulean Frost Kaiju No. 8",
+      "icon_data_file": "read_character/Sprite/tex_ui_icn_s_cha_0330005.png",
+      "comb_damg_type": [
+        "slash"
+      ],
+      "comb_damg_elem": [
+        "ice"
+      ],
+      "entry_tier": 5,
+      "entry_uuid": 10330005
+    }
+  ]
+}

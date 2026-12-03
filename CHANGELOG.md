@@ -3,6 +3,10 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.0
+- **Nuevos datos del juego**: la lista de personajes se lee de `manifest/manifest_character.json` (UUID de 8 dígitos) y los iconos de `asset/character/{uuid}.png`. También se leen `manifest_weapon.json` y `manifest_unipart.json` (`asset/weapon|unipart/`), de momento sin pantalla propia.
+- Los **perfiles** pasan a un formato nuevo (versión 2) que admite UUID grandes y los **códigos de squad** a la versión 3 (UUID de 4 bytes; son más largos). Los formatos antiguos ya no se leen: los datos guardados se pasan antes con `migrate_profiles.py` (en el bot).
+
 ## 0.4.2
 - Imagen ampliada: el botón de cerrar (✕ rojo) pasa a la barra de zoom (antes arriba a la izquierda no era pulsable en móvil). Tocar una zona libre cierra la imagen aunque se haya arrastrado o hecho zoom antes.
 - Squad Builder: nueva pestaña **X8 UNITS** (cuadrícula de 4×2). Al cambiar entre X4/X8/X16 se conservan las unidades ya elegidas.

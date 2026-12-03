@@ -1,17 +1,18 @@
 // Codigo de una build (/squad share y /squad editor). Mismo formato que cogs/squad/codec.py.
-// Bytes: [cabecera][creador: 8][cuenta de referencia: 8, opcional][uuid de cada casilla: 1 o 2 bytes]
+// Bytes: [cabecera][creador: 8][cuenta de referencia: 8, opcional][uuid de cada casilla: 4 bytes]
 //        [largo: 2 + descripcion comprimida con zlib, opcional][crc: 2]  -> base64url sin '='
+//   cabecera (version 3) = 3<<4 | casillas (bits 0-1: 0 = 4, 1 = 8, 2 = 16) | 4 si usa la cuenta de otro | 8 si tiene descripcion
 //
 // La compresion zlib no esta incluida: hay que llamar a ``configureZlib`` una vez
 // (en el navegador con fflate, en Node con el modulo zlib).
 import { fromB64url, toB64url } from "./b64.js";
 
-export const VERSION = 1;
-export const VERSION_X8 = 2;          // los codigos de 8 casillas llevan version 2 (la cabecera no tiene bits libres); los de 4 y 16 no cambian
+export const VERSION = 3;             // formato actual (uuid de 4 bytes)
+const COUNT_CODE = { 4: 0, 8: 1, 16: 2 };
 export const MAX_DESCRIPTION = 240;
 export const MAX_NEWLINES = 10;
 export const SLOT_COUNTS = [4, 8, 16];
-const F_WIDE16 = 1, F_WIDE_UUID = 2, F_ACCOUNT = 4, F_DESC = 8;
+const F_ACCOUNT = 4, F_DESC = 8;
 
 let zlib = null;
 /** @param {{deflate:(b:Uint8Array)=>Uint8Array, inflate:(b:Uint8Array)=>Uint8Array}} impl */
@@ -83,12 +84,11 @@ function concat(parts) {
 export function encode(creatorId, slots, accountId = null, description = "") {
   if (!SLOT_COUNTS.includes(slots.length)) throw new Error("a build has 4, 8 or 16 slots");
   const desc = fitDescription(description);
-  const wide = slots.some((u) => u > 255);
-  const flags = ((slots.length === 8 ? VERSION_X8 : VERSION) << 4) | (slots.length === 16 ? F_WIDE16 : 0) | (wide ? F_WIDE_UUID : 0)
-    | (accountId ? F_ACCOUNT : 0) | (desc ? F_DESC : 0);
+  if (slots.some((u) => !Number.isInteger(u) || u < 0 || u > 0xffffffff)) throw new Error("invalid uuid in a build");
+  const flags = (VERSION << 4) | COUNT_CODE[slots.length] | (accountId ? F_ACCOUNT : 0) | (desc ? F_DESC : 0);
   const parts = [Uint8Array.of(flags), bigToBytes(creatorId, 8)];
   if (accountId) parts.push(bigToBytes(accountId, 8));
-  for (const u of slots) parts.push(bigToBytes(u, wide ? 2 : 1));
+  for (const u of slots) parts.push(bigToBytes(u, 4));
   if (desc) {
     if (!zlib) throw new Error("falta configureZlib()");
     const packed = zlib.deflate(new TextEncoder().encode(desc));
@@ -109,12 +109,12 @@ export function decode(code) {
   } catch {
     throw new CodeError("that doesn't look like a squad code");
   }
-  if (raw.length < 13 || ![VERSION, VERSION_X8].includes(raw[0] >> 4)) throw new CodeError("that doesn't look like a squad code");
+  if (raw.length < 13 || raw[0] >> 4 !== VERSION) throw new CodeError("that doesn't look like a squad code");
   const body = raw.slice(0, -2);
   if (checksum(body) !== Number(bytesToBig(raw.slice(-2)))) throw damaged;
   const flags = raw[0];
-  const count = raw[0] >> 4 === VERSION_X8 ? 8 : flags & F_WIDE16 ? 16 : 4;
-  const width = flags & F_WIDE_UUID ? 2 : 1;
+  const count = [4, 8, 16][flags & 3], width = 4;
+  if (!count) throw new CodeError("that doesn't look like a squad code");
   let pos = 1;
   const creatorId = bytesToBig(body.slice(pos, pos + 8)).toString();
   pos += 8;

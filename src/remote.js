@@ -22,7 +22,11 @@ export function remote(url, inside = inDiscord()) {
 
 let imageVersion = 0;                                   // sube al vaciar la cache: las imagenes se piden de nuevo (?v=N)
 export const bustImages = () => { imageVersion = Date.now(); };
-export const unitImageUrl = (uuid) => remote(`${CDN}/roster_unit/${encodeURIComponent(uuid)}.png${imageVersion ? `?v=${imageVersion}` : ""}`);
+/** Icono de un personaje (``character``), arma (``weapon``) o uniparte (``unipart``): ``asset/<tipo>/<entry_uuid>.png``. */
+export const assetUrl = (kind, uuid) => remote(`${CDN}/asset/${kind}/${encodeURIComponent(uuid)}.png${imageVersion ? `?v=${imageVersion}` : ""}`);
+export const unitImageUrl = (uuid) => assetUrl("character", uuid);
+export const weaponImageUrl = (uuid) => assetUrl("weapon", uuid);
+export const unipartImageUrl = (uuid) => assetUrl("unipart", uuid);
 
 async function getJson(path) {
   const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });
@@ -35,20 +39,34 @@ async function getText(path) {
   return reply.text();
 }
 
-/** Lista de unidades: [{ uuid, name, prefix, rarity, role, damage_type, element }]. */
-export async function fetchRoster() {
-  const json = await getJson("roster_unit.json");
-  const list = Array.isArray(json) ? json : json.characters || json.units || [];
+/** Personajes (``manifest/manifest_character.json``): [{ uuid, name, prefix, rarity, damage_type, element }].
+ *  name = char_name_base (Kafka Hibino), prefix = char_name_pref (The Man Who Became a Kaiju). */
+export function parseCharacters(json) {
+  const list = json?.characters || [];
   return list.map((c) => ({
-    uuid: c.uuid,
-    name: c.full_name ?? c.name ?? "",
-    prefix: c.prev_name ?? c.prefix ?? "",
-    rarity: c.rarity ?? null,
-    role: c.role ?? null,
-    damage_type: c.damage_type ?? [],
-    element: c.element ?? [],
-  }));
+    uuid: c.entry_uuid,
+    name: c.char_name_base ?? "",
+    prefix: c.char_name_pref ?? "",
+    rarity: c.entry_tier ?? null,
+    damage_type: c.comb_damg_type ?? [],
+    element: c.comb_damg_elem ?? [],
+  })).filter((c) => Number.isInteger(c.uuid));
 }
+/** Armas (``manifest_weapon.json``): [{ uuid, name, base, type, tier }]. */
+export function parseWeapons(json) {
+  const list = json?.weapons || [];
+  return list.map((w) => ({ uuid: w.entry_uuid, name: w.gear_name_full ?? "", base: w.gear_name_base ?? "", type: w.gear_name_type ?? "", tier: w.entry_tier ?? null }))
+    .filter((w) => Number.isInteger(w.uuid));
+}
+/** Uniparts (``manifest_unipart.json``): [{ uuid, name, base, type, tier }]. */
+export function parseUniparts(json) {
+  const list = Array.isArray(json) ? json : [];
+  return list.map((p) => ({ uuid: p.entry_uuid, name: p.part_name_full ?? "", base: p.part_name_base ?? "", type: p.part_name_pref ?? "", tier: p.entry_tier ?? null }))
+    .filter((p) => Number.isInteger(p.uuid));
+}
+export const fetchRoster = async () => parseCharacters(await getJson("manifest/manifest_character.json"));
+export const fetchWeapons = async () => parseWeapons(await getJson("manifest/manifest_weapon.json"));
+export const fetchUniparts = async () => parseUniparts(await getJson("manifest/manifest_unipart.json"));
 export const fetchCalendar = () => getJson("date.json");
 export const fetchCredit = () => getText("app_credit.txt");
 export const fetchChangelog = () => getText("app_changelog.txt");

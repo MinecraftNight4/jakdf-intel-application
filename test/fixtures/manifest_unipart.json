@@ -1,0 +1,146 @@
+[
+  {
+    "part_name_full": "[Lizard-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Lizard-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06010.png",
+    "entry_tier": 5,
+    "entry_uuid": 601300
+  },
+  {
+    "part_name_full": "[Spider-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Spider-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06020.png",
+    "entry_tier": 5,
+    "entry_uuid": 602300
+  },
+  {
+    "part_name_full": "[Bovine-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Bovine-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06030.png",
+    "entry_tier": 5,
+    "entry_uuid": 603300
+  },
+  {
+    "part_name_full": "[Wyvern-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Wyvern-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06040.png",
+    "entry_tier": 5,
+    "entry_uuid": 604300
+  },
+  {
+    "part_name_full": "[Ant-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Ant-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06050.png",
+    "entry_tier": 5,
+    "entry_uuid": 605300
+  },
+  {
+    "part_name_full": "[Fungal-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Fungal-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06070.png",
+    "entry_tier": 5,
+    "entry_uuid": 606300
+  },
+  {
+    "part_name_full": "[Armored-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Armored-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06080.png",
+    "entry_tier": 5,
+    "entry_uuid": 607300
+  },
+  {
+    "part_name_full": "[Caudata-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Caudata-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06060.png",
+    "entry_tier": 5,
+    "entry_uuid": 608300
+  },
+  {
+    "part_name_full": "[Fungal-Type Kaiju β] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Fungal-Type Kaiju β]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06090.png",
+    "entry_tier": 5,
+    "entry_uuid": 609300
+  },
+  {
+    "part_name_full": "[Wyvern-Type Kaiju β] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Wyvern-Type Kaiju β]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06100.png",
+    "entry_tier": 5,
+    "entry_uuid": 610300
+  },
+  {
+    "part_name_full": "[Paraves-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Paraves-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06110.png",
+    "entry_tier": 5,
+    "entry_uuid": 611300
+  },
+  {
+    "part_name_full": "[Lizard-Type Kaiju β] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Lizard-Type Kaiju β]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06120.png",
+    "entry_tier": 5,
+    "entry_uuid": 612300
+  },
+  {
+    "part_name_full": "[Wolf-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Wolf-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06130.png",
+    "entry_tier": 5,
+    "entry_uuid": 613300
+  },
+  {
+    "part_name_full": "[Plant-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Plant-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06140.png",
+    "entry_tier": 5,
+    "entry_uuid": 614300
+  },
+  {
+    "part_name_full": "[Caudata-Type Kaiju β] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Caudata-Type Kaiju β]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06150.png",
+    "entry_tier": 5,
+    "entry_uuid": 615300
+  },
+  {
+    "part_name_full": "[Mole-Type Kaiju α] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Mole-Type Kaiju α]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06160.png",
+    "entry_tier": 5,
+    "entry_uuid": 616300
+  },
+  {
+    "part_name_full": "[Ant-Type Kaiju β] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Ant-Type Kaiju β]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06170.png",
+    "entry_tier": 5,
+    "entry_uuid": 617300
+  },
+  {
+    "part_name_full": "[Spider-Type Kaiju β] Unimaterial",
+    "part_name_base": "Unimaterial",
+    "part_name_pref": "[Spider-Type Kaiju β]",
+    "icon_data_file": "read_items/Sprite/tex_ui_icn_item_06180.png",
+    "entry_tier": 5,
+    "entry_uuid": 618300
+  }
+]
