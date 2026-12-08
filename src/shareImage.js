@@ -9,7 +9,7 @@ const CELL = 150, SEP = 52, GAP = 10, PAD = 12, INNER = CELL - 16, NAME_H = 46;
 const CARD_H = 8 + INNER + 6 + NAME_H + 8;
 const WIDTH = PAD * 2 + CELL * 4 + SEP * 3;
 const DUO = 47.6, AMP = 33.6;
-const TITLE_FONT = '"Bungee", "DejaVu Sans", sans-serif', BODY_FONT = '"Gothic", "DejaVu Sans", sans-serif';
+const TITLE_FONT = '"Roboto Mono", "DejaVu Sans Mono", monospace', BODY_FONT = TITLE_FONT;   // fuente unica; el titulo va en negrita
 
 const loadImage = (src) => new Promise((resolve) => {
   const img = new Image();
@@ -64,10 +64,10 @@ function drawCover(ctx, img, x, y, w, h) {
  * ``base``: carpeta de los recursos (iconos en ``/characters/{uuid}.png``, separadores en ``/icon/duo.png`` y ``/icon/and.png``).
  */
 export async function squadImage({ slots, title, description, byUuid, scale = 2, base = "" }) {
-  try { await Promise.all([document.fonts.load(`15px ${TITLE_FONT}`), document.fonts.load(`12px ${BODY_FONT}`)]); } catch { /* fuente de respaldo */ }
+  try { await Promise.all([document.fonts.load(`700 15px ${TITLE_FONT}`), document.fonts.load(`12px ${BODY_FONT}`)]); } catch { /* fuente de respaldo */ }
   const measure = document.createElement("canvas").getContext("2d");
 
-  measure.font = `15px ${TITLE_FONT}`;
+  measure.font = `700 15px ${TITLE_FONT}`;
   const titleLines = wrap(measure, title, WIDTH - 24);
   const titleH = 24 + titleLines.length * 19;
   measure.font = `12px ${BODY_FONT}`;
@@ -90,7 +90,7 @@ export async function squadImage({ slots, title, description, byUuid, scale = 2,
   ctx.textBaseline = "middle"; ctx.textAlign = "center";
 
   ctx.fillStyle = "#43d7d7"; ctx.fillRect(0, 0, WIDTH, titleH);
-  ctx.fillStyle = "#f3feff"; ctx.font = `15px ${TITLE_FONT}`;
+  ctx.fillStyle = "#f3feff"; ctx.font = `700 15px ${TITLE_FONT}`;
   titleLines.forEach((line, i) => ctx.fillText(line, WIDTH / 2, 12 + 9.5 + i * 19));
   if (noteLines.length) {
     ctx.fillStyle = "#0a3535"; ctx.fillRect(0, titleH, WIDTH, noteH);
@@ -136,7 +136,7 @@ export async function squadImage({ slots, title, description, byUuid, scale = 2,
       const cx = x + CELL + SEP / 2, cy = y + CELL / 2;
       const img = col === 1 ? amp : duo, w = col === 1 ? AMP : DUO;
       if (img) ctx.drawImage(img, cx - w / 2, cy - (w * img.height) / img.width / 2, w, (w * img.height) / img.width);
-      else { ctx.fillStyle = "#fff"; ctx.font = `16px ${TITLE_FONT}`; ctx.fillText(col === 1 ? "&" : "~", cx, cy); }
+      else { ctx.fillStyle = "#fff"; ctx.font = `700 16px ${TITLE_FONT}`; ctx.fillText(col === 1 ? "&" : "~", cx, cy); }
     }
   });
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));

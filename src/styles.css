@@ -1,10 +1,8 @@
-@font-face { font-family: "Bungee"; src: url("/fonts/bungee-regular.ttf"); font-display: swap; }
-@font-face { font-family: "Gothic"; src: url("/fonts/gothic-regular.ttf"); font-display: swap; }
 @font-face { font-family: "Roboto Mono"; src: url("/fonts/roboto-mono-variable.ttf"); font-weight: 100 700; font-display: swap; }
 @font-face { font-family: "Stalinist One"; src: url("/fonts/stalinist-one-regular.ttf"); font-display: swap; }
 
 :root {
-  --ui: "Roboto Mono", ui-monospace, Consolas, monospace;   /* fuente de TODO el proyecto, salvo titulo, logo y letra de rango (Bungee / .brand / .rletter) */ --bg: #071f1f; --panel: #0a3535; --accent: #43d7d7; --text: #d6fffe; --muted: #7fb6b5; --green: #6fdc2d; --red: #ff4b4b; --blue: #3b82f6; }
+  --ui: "Roboto Mono", ui-monospace, Consolas, monospace;   /* fuente de TODO el proyecto, salvo titulo, logo y letra de rango (solo .brand y .rletter usan Stalinist One) */ --bg: #071f1f; --panel: #0a3535; --accent: #43d7d7; --text: #d6fffe; --muted: #7fb6b5; --green: #6fdc2d; --red: #ff4b4b; --blue: #3b82f6; }
 * { box-sizing: border-box; }
 /* Fondo de la Activity: degradado vertical + la cuadricula muy tenue por encima (solo un matiz, sin competir con el contenido). */
 :root { --bg-top: #248687; --bg-bottom: #000000; --bg-tile: 48px; --bg-grid-opacity: .07; }
@@ -39,8 +37,8 @@ h1 { font-family: var(--ui); font-weight: 700; margin: 0; flex: 1; min-width: 0;
 @media (max-width: 460px) { .user span { display: none; } }
 
 /* ---------- inicio ---------- */
-.brand, .brand * { font-family: "Stalinist One", "Bungee", sans-serif; font-weight: 400; }
-.brand { flex: none; margin: 0; text-align: center; font-family: "Stalinist One", "Bungee", sans-serif; font-weight: 400; color: var(--accent); line-height: 1.05; font-size: clamp(26px, 8.5vw, 46px); letter-spacing: 2px; text-shadow: 0 3px 0 #0007; }
+.brand, .brand * { font-family: "Stalinist One", sans-serif; font-weight: 400; }
+.brand { flex: none; margin: 0; text-align: center; font-family: "Stalinist One", sans-serif; font-weight: 400; color: var(--accent); line-height: 1.05; font-size: clamp(26px, 8.5vw, 46px); letter-spacing: 2px; text-shadow: 0 3px 0 #0007; }
 .brand small { display: block; font-size: .5em; letter-spacing: 6px; margin-top: .2em; }
 .top { flex: none; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .top { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; } }
@@ -226,7 +224,7 @@ body.dragging .mainpanel.drop-ok { outline: 3px dashed #fff; outline-offset: -6p
 .dc.br { bottom: 7px; right: 30px; width: 44px; height: 3px; }
 .dc.ml { left: 7px; top: 34%; width: 3px; height: 38px; }
 .dc.mr { right: 7px; bottom: 34%; width: 3px; height: 38px; }
-.dialog h2 { margin: 0; text-align: center; font-family: "Bungee", sans-serif; font-weight: 400; font-size: 18px; letter-spacing: .5px; }
+.dialog h2 { margin: 0; text-align: center; font-family: var(--ui); font-weight: 700; font-size: 18px; letter-spacing: .5px; }
 .dialog .hint { text-align: center; color: #c9d0e4; }
 .dialog input { background: #0a0d1a; color: #fff; border: 2px solid #4a5270; }
 .dialog input:focus { outline: none; border-color: #3fe0e0; }
@@ -241,7 +239,7 @@ body.dragging .mainpanel.drop-ok { outline: 3px dashed #fff; outline-offset: -6p
 .toast { position: fixed; left: 50%; bottom: 18px; z-index: 80; transform: translateX(-50%); padding: 8px 14px; background: #000e; border: 2px solid var(--green); opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; }
 
-/* ---------- textos de botones: Bungee, con texto deslizante cuando no caben ---------- */
+/* ---------- textos de botones: con texto deslizante cuando no caben ---------- */
 button:not(.dot):not(.nav):not(.card):not(.res), input, select, textarea { font-family: var(--ui); }
 button > .mq { display: block; min-width: 0; max-width: 100%; }
 .mq { overflow: hidden; white-space: nowrap; }
@@ -289,7 +287,7 @@ button > .mq { display: block; min-width: 0; max-width: 100%; }
 
 /* ---------- pantalla de error ---------- */
 .errscreen { align-items: center; justify-content: flex-start; gap: 14px; overflow: auto; }
-.errtaunt { margin: 6px 0 0; text-align: center; color: #ff3b1f; font-family: "Bungee", sans-serif; font-weight: 400; font-size: clamp(16px, 4.6vw, 26px); line-height: 1.25; white-space: pre-line; text-shadow: 0 2px 0 #0008; }
+.errtaunt { margin: 6px 0 0; text-align: center; color: #ff3b1f; font-family: var(--ui); font-weight: 700; font-size: clamp(16px, 4.6vw, 26px); line-height: 1.25; white-space: pre-line; text-shadow: 0 2px 0 #0008; }
 .errbox { width: min(100%, 720px); flex: 1 1 auto; min-height: 90px; max-height: 50dvh; overflow: auto; padding: 10px 12px; border: 3px solid #000; background: #031414cc; color: #ffb3a8; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; white-space: pre-wrap; word-break: break-word; user-select: text; }
 .errclose { flex: none; min-width: 160px; padding: 8px 22px; font-size: 20px; }
 
@@ -522,7 +520,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .rbar { display: flex; align-items: center; gap: 8px; }
 .rtrack { flex: 1; min-width: 0; height: 12px; background: #0c1c1c; border: 2px solid #000; }
 .rtrack i { display: block; height: 100%; background: #3fe0e0; }
-.rletter { font-family: "Stalinist One", "Bungee", sans-serif; font-weight: 400; flex: none; font-size: 26px; line-height: 1; min-width: 46px; padding-right: 4px; text-align: center; text-shadow: 0 2px 0 #000; }
+.rletter { font-family: "Stalinist One", sans-serif; font-weight: 400; flex: none; font-size: 26px; line-height: 1; min-width: 46px; padding-right: 4px; text-align: center; text-shadow: 0 2px 0 #000; }
 .abtn.reveal, .abtn.build, .abtn.claim { --c: #3fe0e0; align-self: stretch; max-width: none; min-height: 40px; line-height: 1.2; font-size: 14px; }
 .abtn.claim { min-height: 44px; font-size: 15px; --c: #4cec5c; }
 .pgrid .cell { border: 3px solid #e0891c; cursor: pointer; }
