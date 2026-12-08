@@ -54,7 +54,7 @@ export async function clearCache() {
     try { localStorage.clear(); } catch { /* sin acceso */ }
     try { sessionStorage.clear(); } catch { /* sin acceso */ }
     try { for (const key of await caches.keys()) await caches.delete(key); } catch { /* sin Cache Storage */ }
-    state.ownedBy.clear(); state.names.clear(); state.meta.clear();
+    state.ownedBy.clear(); state.profiles.clear(); state.names.clear(); state.meta.clear();
     bustImages();
     state.roster = sortRoster(await getRoster());
     state.byUuid = new Map(state.roster.map((c) => [c.uuid, c]));

@@ -1,6 +1,7 @@
 import { unzlibSync, zlibSync } from "fflate";
 import { configureZlib, decode } from "../shared/squadCodec.js";
 import { getRoster, setToken } from "./api.js";
+import { fetchUniparts, fetchWeapons } from "./remote.js";
 import { login, sdk } from "./discord.js";
 import { autoFitButtons } from "./btnfit.js";
 import { h, mount } from "./dom.js";
@@ -74,6 +75,12 @@ loadTips();
     stage = "Couldn't load the units list.";
     await loadPrefixColors();
     state.roster = sortRoster(await getRoster());
+    stage = "Couldn't load the weapons and uniparts.";
+    const [weapons, uniparts, calc] = await Promise.all([fetchWeapons(), fetchUniparts(), fetch("/calc.json").then((r) => r.json())]);
+    state.weapons = weapons.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+    state.weaponByUuid = new Map(state.weapons.map((w) => [w.uuid, w]));
+    state.unipart = new Map(uniparts.map((u) => [u.uuid, u]));
+    state.calc = calc;
     stage = "";
     state.byUuid = new Map(state.roster.map((c) => [c.uuid, c]));
     const linked = linkedBuild();
@@ -82,8 +89,9 @@ loadTips();
       state.draft = linked;
       await routes.squad();
     } else if (referrer) {
-      // Enlace de /profile: abre el perfil del jugador indicado (el tuyo si es tu propio ID).
-      await routes.profile(String(referrer) === String(state.user.id) ? {} : { userId: String(referrer) });
+      // Enlace de /profile: abre el perfil del jugador indicado. Si el enlace es el de TU propio ID, no se abre ningun perfil: menu principal.
+      if (String(referrer) === String(state.user.id)) routes.home();
+      else await routes.profile({ userId: String(referrer) });
     } else {
       routes.home();
       if (linked === false) toast("That build link isn't valid");

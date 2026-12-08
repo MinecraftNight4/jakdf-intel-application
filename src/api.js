@@ -13,10 +13,10 @@ async function call(path, options = {}) {
   return reply.json();
 }
 
-/** { userId, data, updatedAt, username }. Sin argumento: tu propio perfil. */
+/** { userId, unit, gear, save, join, edit, username }. Sin argumento: tu propio perfil. */
 export const getProfile = (userId) => call(`/api/profile${userId ? `?user=${encodeURIComponent(userId)}` : ""}`);
 export const deleteProfile = () => call("/api/profile", { method: "DELETE" });
-export const saveProfile = (data) => call("/api/profile", { method: "PUT", body: JSON.stringify({ data }) });
+export const saveProfile = ({ unit, gear, save }) => call("/api/profile", { method: "PUT", body: JSON.stringify({ unit, gear, save }) });
 
 export { fetchRoster as getRoster } from "./remote.js";
 

@@ -143,3 +143,8 @@ Las dos páginas ya van incluidas en `public/` y Vercel las sirve en la raíz de
 - `https://TU-DOMINIO.vercel.app/privacy.html` → campo **Privacy Policy URL**
 
 Se pegan en el Developer Portal → tu aplicación → **General Information**. Revisa que el texto coincida con lo que hace tu app (datos que guardas, contacto) antes de verificar.
+
+
+## Esquema de la base y datos de cálculo (0.6.0)
+- Tabla `profiles(user_id, username, data_unit, data_gear, data_save, calendar_join, calendar_edit)`. Si tu Turso tiene la tabla vieja (`data`, `updated_at`), ejecuta ANTES `python migrate_profiles.py --apply` desde el bot (con bot y Activity apagados); la Activity devuelve un error claro mientras siga el formato viejo.
+- `public/calc.json` (stats de armas, personajes y Unipart) se genera con `python scripts/build_calc.py` a partir de `manifest_core.json` y `manifest_profile_rank.json` del repo de datos. Vuelve a generarlo cuando el juego añada datos y despliega.

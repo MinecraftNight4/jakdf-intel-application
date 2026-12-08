@@ -1,4 +1,4 @@
-import { MAX_DUPES, unpack } from "../shared/profileCodec.js";
+import { MAX_DUPES, unpackGear, unpackSave, unpackUnits } from "../shared/profileCodec.js";
 import { getProfile } from "./api.js";
 import { emptyDraft } from "./squadState.js";
 
@@ -6,7 +6,12 @@ export const state = {
   user: null,
   roster: [],
   byUuid: new Map(),
-  ownedBy: new Map(),            // id de usuario (texto) -> { uuid: dupes }
+  weapons: [],                   // armas (manifest_weapon.json), orden alfabetico
+  weaponByUuid: new Map(),
+  unipart: new Map(),            // uuid del material -> { uuid, name, ... } (manifest_unipart.json)
+  calc: null,                    // datos de public/calc.json (stats)
+  profiles: new Map(),           // id de usuario (texto) -> { units, gear, save, join, edit } ya leidos
+  ownedBy: new Map(),            // id de usuario (texto) -> { uuid: dupes } (lo que usa el editor de squads)
   names: new Map(),              // id de usuario (texto) -> username (para mostrar "@nombre")
   meta: new Map(),               // id de usuario (texto) -> { updatedAt } del ultimo perfil cargado
   draft: emptyDraft(4),          // la build en curso: sobrevive mientras la Activity sigue abierta
@@ -16,17 +21,25 @@ export const state = {
 export const routes = {};
 export const go = (name, ...args) => routes[name](...args);
 
-/** Personajes de un usuario ({uuid: dupes}). Sin id: el tuyo. Se pide una vez; ``force`` vuelve a pedirlo. */
-export async function loadOwned(userId, force = false) {
+/** Perfil completo de un usuario: { units: {uuid: {dupes, potential}}, gear: {uuid: {level, stage, amp, dupes}}, save: {...}, join, edit }.
+ *  Sin id: el tuyo. Se pide una vez; ``force`` vuelve a pedirlo. */
+export async function loadProfile(userId, force = false) {
   const id = String(userId ?? state.user.id);
-  if (!force && state.ownedBy.has(id)) return state.ownedBy.get(id);
+  if (!force && state.profiles.has(id)) return state.profiles.get(id);
   // Tu propio perfil se pide sin id: asi nunca sale de una copia en cache del CDN (los de otros jugadores si pueden).
-  const profile = await getProfile(id === String(state.user.id) ? undefined : id);
-  const owned = unpack(profile.data);
-  if (profile.username) state.names.set(id, profile.username);
-  state.meta.set(id, { updatedAt: Number(profile.updatedAt) || 0 });
-  state.ownedBy.set(id, owned);
-  return owned;
+  const raw = await getProfile(id === String(state.user.id) ? undefined : id);
+  const profile = { units: unpackUnits(raw.unit), gear: unpackGear(raw.gear), save: unpackSave(raw.save), join: Number(raw.join) || 0, edit: Number(raw.edit) || 0 };
+  if (raw.username) state.names.set(id, raw.username);
+  state.meta.set(id, { updatedAt: profile.edit });
+  state.profiles.set(id, profile);
+  state.ownedBy.set(id, Object.fromEntries(Object.entries(profile.units).map(([uuid, u]) => [uuid, u.dupes])));
+  return profile;
+}
+
+/** Personajes de un usuario ({uuid: dupes}). Sin id: el tuyo. */
+export async function loadOwned(userId, force = false) {
+  await loadProfile(userId, force);
+  return state.ownedBy.get(String(userId ?? state.user.id));
 }
 
 /** Orden alfabetico por nombre (y luego por prefijo): asi se listan todas las cuadriculas. */

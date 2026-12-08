@@ -12,16 +12,32 @@ squad.configureZlib({
 });
 const vectors = JSON.parse(readFileSync(new URL("./vectors.json", import.meta.url), "utf8"));
 
-for (const { owned, text } of vectors.profiles) {
-  const expected = Object.fromEntries(Object.entries(owned).map(([k, v]) => [Number(k), v]));
-  assert.deepEqual(profile.unpack(text), expected, `unpack ${text}`);
-  assert.equal(profile.pack(expected), text, `pack ${text}`);
+for (const { data, text } of vectors.units) {                      // data_unit: igual que Python
+  const expected = Object.fromEntries(Object.entries(data).map(([k, [dupes, potential]]) => [k, { dupes, potential }]));
+  assert.deepEqual(profile.unpackUnits(text), expected, `unpack ${text}`);
+  assert.equal(profile.packUnits(expected), text, `pack ${text}`);
 }
-for (const bad of ["!!!", "AAAA", "Zm9v", "AQ" + "A".repeat(600), "AgGB", "AgA", "Ag" + "A".repeat(20000)]) assert.throws(() => profile.unpack(bad), bad.slice(0, 8));
-assert.equal(profile.pack({ 3: 99, 2: -4 }), profile.pack({ 3: 6, 2: 0 }));       // se recorta a 0..6
-assert.throws(() => profile.pack({ 0: 1 }));
-assert.throws(() => profile.pack({ [2 ** 31]: 1 }));
-assert.equal(profile.pack({ 5: 0, 10011605: 2 }), profile.pack({ 10011605: 2, 5: 0 }));       // el orden de las claves no importa
+for (const { data, text } of vectors.gear) {                       // data_gear
+  const expected = Object.fromEntries(Object.entries(data).map(([k, [level, stage, amp, dupes]]) => [k, { level, stage, amp, dupes }]));
+  assert.deepEqual(profile.unpackGear(text), expected, `unpack ${text}`);
+  assert.equal(profile.packGear(expected), text, `pack ${text}`);
+}
+const save = { 10011605: { weapon: 716002, groups: [
+  { series: 101, pieces: [{ def: 104, rarity: 4, vi: 0 }, { def: 203, rarity: 4, vi: 3 }, { def: 303, rarity: 5, vi: 4 }] },
+  profile.emptyGroup(), { series: 114, pieces: [{ def: 301, rarity: 3, vi: 2 }, null, null] }] } };
+assert.deepEqual(profile.unpackSave(profile.packSave(save)), save);                           // data_save (ida y vuelta)
+assert.equal(profile.packSave(save), "AdWH4wTi2Stl6QTMNbBKAAAAAHKuIgAA");                      // y el mismo texto que Python valida (count_save == 1)
+assert.equal(profile.packSave({}), "");
+assert.ok(profile.isEmptyBuild(profile.emptyBuild()) && !profile.isEmptyBuild(save[10011605]));
+for (const bad of ["!!!", "AAAA", "Zm9v", "AgGB", "AgA", "AQGB", "Ag" + "A".repeat(20000)]) {
+  assert.throws(() => profile.unpackUnits(bad), bad.slice(0, 8));
+  assert.throws(() => profile.unpackGear(bad), bad.slice(0, 8));
+  assert.throws(() => profile.unpackSave(bad), bad.slice(0, 8));
+}
+assert.equal(profile.packUnits({ 3: { dupes: 99, potential: 99 } }), profile.packUnits({ 3: { dupes: 6, potential: 5 } }));   // se recorta
+assert.throws(() => profile.packUnits({ 0: { dupes: 1 } }));
+assert.throws(() => profile.packUnits({ [2 ** 31]: { dupes: 1 } }));
+assert.equal(profile.packUnits({ 5: { dupes: 0 }, 10011605: { dupes: 2 } }), profile.packUnits({ 10011605: { dupes: 2 }, 5: { dupes: 0 } }));
 
 for (const b of vectors.builds) {
   const got = squad.decode(b.code);
@@ -31,11 +47,11 @@ for (const b of vectors.builds) {
   assert.deepEqual(squad.decode(again), got);
   assert.deepEqual(squad.decode(`  squadcode:\`${b.code}\`\n`), got);              // como lo pega la gente
 }
-for (const old of ["EAAAAAAAAAABAQIDBO05", "AQE"]) assert.throws(() => (old === "AQE" ? profile.unpack(old) : squad.decode(old)), old);   // formatos viejos: ya no se leen
+assert.throws(() => squad.decode("EAAAAAAAAAABAQIDBO05"), squad.CodeError);                    // formato viejo: ya no se lee
 const good = vectors.builds[0].code;
 assert.throws(() => squad.decode(good.slice(0, -3)), squad.CodeError);
 assert.throws(() => squad.decode(good.slice(0, 10) + (good[10] === "A" ? "B" : "A") + good.slice(11)), squad.CodeError);
 assert.throws(() => squad.decode("hola"), squad.CodeError);
 assert.equal(squad.fitDescription("a\n".repeat(14)).split("\n").length, 11);
 
-console.log(`OK: ${vectors.profiles.length} perfiles y ${vectors.builds.length} builds iguales a Python`);
+console.log(`OK: ${vectors.units.length} unit / ${vectors.gear.length} gear y ${vectors.builds.length} builds iguales a Python`);

@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Genera public/calc.json: los datos MINIMOS para calcular stats en la Activity (el manifest_core.json pesa 5 MB).
+
+Uso:  python scripts/build_calc.py <manifest_core.json> <manifest_profile_rank.json> [salida=public/calc.json]
+Vuelve a ejecutarlo cuando el juego cambie (arma/personaje/unipart nuevos o cambios de stats). Solo biblioteca estandar.
+Nivel 100 y nivel maximo 6 son fijos (como en manifest_profile_rank.json): el perfil no guarda nivel de personaje.
+"""
+import json
+import sys
+
+STATS = ("Hp", "Attack", "Defense")
+
+
+def main(core_path, rank_path, out_path="public/calc.json"):
+    core = json.load(open(core_path, encoding="utf-8"))
+    T, C = core["tables"], core["characters"]
+    rank = json.load(open(rank_path, encoding="utf-8"))["characters"]
+    sb = {x["Id"]: x for x in T["StatusBonusTable"]}
+    tiers = sorted(((int(x["LevelLimitBreak"]), int(x["MaxLevel"])) for x in T["CharacterLevelLimitTable"]))
+
+    def bonus(ids, idx=0):
+        out = []
+        for i in ids:
+            b = sb[i]
+            vals = b["Values"]
+            out.append([b["StatusType"], b["AttackAttribute"], vals[min(idx, len(vals) - 1)] / 100])
+        return out
+
+    chars = {}
+    for cid, c in C.items():
+        lbs = sorted(c["limitBreaks"], key=lambda r: r["LevelLimitBreak"])[:6]
+        add = [sum(r["StatusAddition"][k] for r in lbs) for k in STATS]
+        chars[cid] = {
+            "t": c["combat"]["weaponTypeId"],
+            "b": [c["combat"]["baseStats"][k] for k in STATS] + [c["combat"]["baseStats"]["Speed"]],
+            "c": [c["growth"]["LevelCoefficients"][k] for k in STATS],
+            "la": add,                                                            # suma de StatusAddition de los 6 niveles maximos
+            "lp": [[b["type"], b["attribute"], b["value"]] for r in lbs for b in r.get("ResolvedStatusBonuses", [])],
+            "d": [bonus(r["StatusBonusIds"]) for r in sorted(c["refinements"], key=lambda r: r["Value"])][:6],      # un grupo por dupe
+            "p": [[[a["StatusType"], a["AttackAttribute"], a["Value"]] for a in sorted(c["potentials"], key=lambda p: p["Step"])[i]["StatusAdditions"]]
+                  for i in range(len(c["potentials"]))],
+        }
+    growth = {x["Id"]: x["LevelCoefficients"] for x in T["WeaponGrowthTable"]}
+    amp = {x["Id"]: x["LevelCoefficients"] for x in T["WeaponAmplificationTable"]}
+    llb = {}
+    for x in T["WeaponLevelLimitBreakTable"]:
+        llb.setdefault(x["WeaponId"], {})[int(x["LevelLimitBreak"])] = [x["StatusAddition"][k] for k in STATS]
+    weapons = {}
+    for w in T["WeaponTable"]:
+        cum, run = [], [0, 0, 0]
+        for tier in range(7):
+            run = [run[i] + (llb.get(w["Id"], {}).get(tier, [0, 0, 0])[i] if tier else 0) for i in range(3)]
+            cum.append(list(run))
+        weapons[w["Id"]] = {
+            "t": w["WeaponTypeId"], "r": int(w["Rarity"]), "s": [w["Status"][k] for k in STATS],
+            "g": [growth[w["WeaponGrowthId"]][k] for k in STATS], "a": [amp[w["WeaponAmplificationId"]][k] for k in STATS],
+            "l": cum,                                                              # suma acumulada de mejoras por nivel maximo (0..6)
+            "f": [[sb[i]["StatusType"], sb[i]["AttackAttribute"], [v / 100 for v in sb[i]["Values"]]] for i in w["RefinementStatusBonusIds"]],
+        }
+    defs = {}
+    for x in T["UniPartStatusBonusTable"]:
+        defs[x["Id"]] = {"p": x["Position"], "t": x["StatusType"], "a": x["AttackAttribute"], "r": bool(x["IsRate"]),
+                         "v": {r["Rarity"]: r["Values"] for r in x["Values"]}}
+    series = {}
+    for s in T["UniPartSeriesTable"]:
+        series[s["Id"]] = {"m": int(s["IngredientItemIds"][-1]),                    # uuid del material en manifest_unipart.json
+                           "s": [[sb[i]["StatusType"], sb[i]["AttackAttribute"], [v / 100 for v in sb[i]["Values"]]] for i in s["SetStatusBonusIds"]]}
+    maxes = {cid: [r["maxStats"][k]["value"] for k in ("Hp", "Attack", "Defense", "Speed")] for cid, r in rank.items()}
+    out = {"v": 1, "tiers": tiers, "chars": chars, "weapons": weapons, "defs": defs, "series": series, "max": maxes}
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, separators=(",", ":"), ensure_ascii=False)
+    print(f"{out_path}: {len(chars)} personajes, {len(weapons)} armas, {len(series)} series")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    main(*sys.argv[1:4])

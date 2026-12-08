@@ -4,6 +4,7 @@ import { barColor, barSpan, buildWeeks, dayLabel, fmtDate, fmtLong, fmtTime, iso
 import { icon } from "../icons.js";
 import { fetchCalendar, fetchLast } from "../remote.js";
 import { errorScreen } from "./error.js";
+import { startLoading } from "../loading.js";
 import { go } from "../state.js";
 import { dialog, header, zoomImage } from "../ui.js";
 
@@ -66,7 +67,9 @@ export async function calendarScreen(app) {
     data = { items: normalize(cal, Date.now(), info.logos), future: info.future };
     fetchedAt = Date.now();
   }
-  try { await load(); } catch (err) { return errorScreen(app, err, "Couldn't load the calendar."); }
+  const stopLoading = startLoading({ delay: 0 });                     // pantalla de carga mientras se baja el calendario
+  try { await load(); } catch (err) { stopLoading(); return errorScreen(app, err, "Couldn't load the calendar."); }
+  stopLoading();
 
   let weeks, from, to, total;
   const pos = (ms) => ((ms - from) / (to - from)) * total;

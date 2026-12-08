@@ -118,7 +118,7 @@ export function hideTip() {
 export function showTip(target, info) {
   const el = tipElement();
   el.replaceChildren(...[
-    h("strong", {}, info.title),
+    h("strong", { style: info.titleColor ? `color:${info.titleColor}` : null }, info.title),
     info.sub && h("small", { style: info.subColor ? `color:${info.subColor}` : null }, info.sub),
     info.stars && h("span", { class: "stars", title: `${info.stars.have} dupes`, "aria-label": `${info.stars.have} dupes` },
       ...Array.from({ length: info.stars.max }, (_, i) => {
@@ -126,7 +126,8 @@ export function showTip(target, info) {
         if (i < info.stars.have) star.classList.add("on");
         return star;
       })),
-    info.line && h("span", {}, info.line)].filter(Boolean));   // replaceChildren(undefined) escribiria el texto "undefined"
+    info.line && h("span", {}, info.line),
+    ...(info.lines || []).map((line) => h("span", {}, line))].filter(Boolean));   // replaceChildren(undefined) escribiria el texto "undefined"
   el.hidden = false;
   const rect = target.getBoundingClientRect();
   const box = el.getBoundingClientRect();
