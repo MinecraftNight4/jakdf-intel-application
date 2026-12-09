@@ -1,7 +1,7 @@
 // Logica (sin interfaz) del perfil: stats de la build de un personaje, mejor grupo y recuentos.
 import { emptyBuild } from "../shared/profileCodec.js";
 import { compute, floorStats, weaponFits } from "../shared/stats.js";
-import { rankLetter, rankOf, totalProgress } from "./rank.js";
+import { rankOf } from "./rank.js";
 
 /** Arma equipada en la build: { id, level, stage, amp } leida de data_gear, o null si no esta cargada en la cuenta. */
 export function equippedWeapon(profile, build) {
@@ -24,16 +24,21 @@ export function characterReport(data, profile, cid) {
     if (p > bestProgress) { best = i; bestProgress = p; }
   });
   const stats = best >= 0 ? groups[best] : compute(data, cid, unit, weapon, null);   // sin grupos: personaje + arma
-  const statsProgress = rankOf(stats, max, floor).progress;
-  const progress = totalProgress(statsProgress, unit, hasPotential(data, cid));
-  return { build, weapon, groups, best, stats, statsProgress, progress, rank: rankLetter(progress) };
+  const { progress, rank } = rankOf(stats, max, floor);
+  return { build, weapon, groups, best, stats, statsProgress: progress, progress, rank };
 }
 
 /** Armas de la cuenta que puede usar un personaje. */
 export const compatibleWeapons = (data, profile, cid) => Object.keys(profile.gear).filter((wid) => weaponFits(data, cid, wid));
 
-/** Si un personaje admite Potential (tiene pasos de potencial en los datos). */
-export const hasPotential = (data, cid) => (data.chars[cid]?.p.length || 0) > 0;
+/** Si un personaje admite Potential: algun paso aporta stats, o el potencial desbloquea uniparts.
+ *  Filas vacias (el manifiesto trae 0..5 en cero) no cuentan: el personaje no tiene esa caracteristica. */
+export const hasPotential = (data, cid) => {
+  const ch = data.chars[cid];
+  if (!ch) return false;
+  if ((ch.r || ch.character_rule || []).includes("potential_enable_unipart")) return true;
+  return (ch.p || []).some((step) => Array.isArray(step) && step.length > 0);
+};
 
 /** Diferencia de stats de un grupo frente a otro: { Hp: +12, ... } (solo los que cambian). */
 export function statDiff(a, b) {

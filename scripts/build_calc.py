@@ -107,6 +107,10 @@ def main(characters_path, maxstats_path, uniparts_path,
                 if value: additions.append([key, "", value])
             additions.extend(status_tuple(x) for x in p.get("status_additions") or [])
             potential_rows.append(additions)
+        # Pasos 0..5 todos en cero: el personaje no tiene potencial. No guardarlos,
+        # si no el rango y el editor los tratan como Potential 0/5.
+        if not any(potential_rows):
+            potential_rows = []
 
         refinements = []
         for ref in sorted(stats.get("refinements") or [],
