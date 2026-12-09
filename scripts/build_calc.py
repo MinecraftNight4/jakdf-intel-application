@@ -1,112 +1,152 @@
 #!/usr/bin/env python3
-"""Genera public/calc.json: los datos MINIMOS para calcular stats en la Activity (el manifest_core.json pesa 5 MB).
+"""Genera public/calc.json v2 desde manifest_characters, service_maxstats y manifest_uniparts.
 
-Uso:  python scripts/build_calc.py <manifest_core.json> <manifest_profile_rank.json> [salida=public/calc.json]
-Vuelve a ejecutarlo cuando el juego cambie (arma/personaje/unipart nuevos o cambios de stats). Solo biblioteca estandar.
-Los maximos de `manifest_profile_rank.json` son la fuente de verdad: incluyen las restricciones individuales del personaje.
-NO ejecutar un segundo calculo que sobrescriba esos valores con maximos teoricos de equipamiento.
-Nivel 100 y nivel maximo 6 son fijos (como en manifest_profile_rank.json): el perfil no guarda nivel de personaje.
+Uso:
+ python scripts/build_calc.py manifest_characters.json service_maxstats.json manifest_uniparts.json [salida=public/calc.json] [catalogo_armas=salida]
+
+El manifiesto de personajes no contiene las tablas de crecimiento, amplificación ni
+refinamiento de armas. Por ello se conserva "weapons" del calc.json existente indicado
+como quinto argumento (por defecto, el archivo de salida). No se usan manifest_core
+ni manifest_profile_rank.
 """
 import json
 import sys
+from pathlib import Path
 
 STATS = ("Hp", "Attack", "Defense")
 
+def load(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
-def main(core_path, rank_path, out_path="public/calc.json"):
-    core = json.load(open(core_path, encoding="utf-8"))
-    T, C = core["tables"], core["characters"]
-    rank = json.load(open(rank_path, encoding="utf-8"))["characters"]
-    sb = {x["Id"]: x for x in T["StatusBonusTable"]}
-    tiers = sorted(((int(x["LevelLimitBreak"]), int(x["MaxLevel"])) for x in T["CharacterLevelLimitTable"]))
+def status_tuple(row):
+    return [row.get("type", row.get("StatusType", "")),
+            row.get("attribute", row.get("AttackAttribute", "")),
+            float(row.get("value", row.get("Value", 0)))]
 
-    def bonus(ids, idx=0):
-        out = []
-        for i in ids:
-            b = sb[i]
-            vals = b["Values"]
-            out.append([b["StatusType"], b["AttackAttribute"], vals[min(idx, len(vals) - 1)] / 100])
-        return out
+def main(characters_path, maxstats_path, uniparts_path,
+         out_path="public/calc.json", weapon_source_path=None):
+    characters_doc, maxstats_doc, uniparts_doc = map(
+        load, (characters_path, maxstats_path, uniparts_path))
+    previous_path = Path(weapon_source_path or out_path)
+    if not previous_path.exists():
+        raise FileNotFoundError(
+            f"No existe {previous_path}: se necesita un calc.json previo para conservar "
+            "el catálogo de armas, ya que los tres manifiestos no contienen sus tablas.")
+    previous = load(previous_path)
+    weapons = previous.get("weapons") or {}
+    if not weapons:
+        raise ValueError("El catálogo de armas heredado está vacío")
 
-    chars = {}
-    for cid, c in C.items():
-        lbs = sorted(c["limitBreaks"], key=lambda r: r["LevelLimitBreak"])[:6]
-        potentials = sorted(c.get("potentials") or [], key=lambda p: int(p.get("Step", 0)))
-        rank_record = rank.get(cid) or {}
-        # Las restricciones canonicas tambien vienen anidadas en cada maxStats del manifiesto de ranking.
-        restrictions = [v.get("restrictions") or {} for v in (rank_record.get("maxStats") or {}).values()]
-        weapon_allowed = all(r.get("weapon_allowed", True) for r in restrictions)
-        uniparts_allowed = all(r.get("uniparts_allowed", True) for r in restrictions)
-        rules = list(c.get("character_rule") or rank_record.get("character_rule") or [])
-        if not weapon_allowed:
-            rules.append("base_disable_weapon")
-        if not uniparts_allowed:
-            rules.append("base_disable_unipart")
-        # Algunas versiones del manifiesto no incluyen character_rule ni restrictions.
-        # En ese caso, la descripción pasiva es la fuente explícita de restricciones.
-        passive_descriptions = " ".join((c.get("passive") or {}).get("descriptions_en", {}).values())
-        if "cannot equip" in passive_descriptions.lower():
-            lowered = passive_descriptions.lower()
-            if "cannot equip weapons" in lowered:
-                rules.append("base_disable_weapon")
-            if "cannot equip uniparts" in lowered:
-                rules.append("base_disable_unipart")
-        weapon_type = c.get("combat", {}).get("weaponTypeId")
-        if weapon_type is None or str(weapon_type).strip() == "":
-            rules.append("base_disable_weapon")
-        released = c.get("IsUniPartReleased", c.get("combat", {}).get("isUniPartReleased"))
-        if released is False or (isinstance(released, str) and released.strip().lower() == "false"):
-            rules.append("base_disable_unipart")
-        unlock_step = next((int(p.get("Step", 0)) for p in potentials if p.get("ReleaseUniPart")), 0)
-        if unlock_step:
-            rules.append("potential_enable_unipart")
-        rules = list(dict.fromkeys(rules))
-        add = [sum(r["StatusAddition"][k] for r in lbs) for k in STATS]
-        chars[cid] = {
-            "t": c["combat"]["weaponTypeId"],
-            "b": [c["combat"]["baseStats"][k] for k in STATS] + [c["combat"]["baseStats"]["Speed"]],
-            "c": [c["growth"]["LevelCoefficients"][k] for k in STATS],
-            "la": add,                                                            # suma de StatusAddition de los 6 niveles maximos
-            "lp": [[b["type"], b["attribute"], b["value"]] for r in lbs for b in r.get("ResolvedStatusBonuses", [])],
-            "d": [bonus(r["StatusBonusIds"]) for r in sorted(c["refinements"], key=lambda r: r["Value"])][:6],      # un grupo por dupe
-            "p": [[[a["StatusType"], a["AttackAttribute"], a["Value"]] for a in p["StatusAdditions"]] for p in potentials],
-            "r": rules, "u": unlock_step,
+    definitions_doc = uniparts_doc["unipart_definitions"]
+    bonus_map = {str(x["Id"]): x for x in definitions_doc["status_bonuses"]}
+    definitions = {}
+    for row in definitions_doc["status_bonus_options"]:
+        definitions[str(row["Id"])] = {
+            "p": row["Position"], "t": row["StatusType"],
+            "a": row.get("AttackAttribute", ""), "r": bool(row.get("IsRate", False)),
+            "v": {str(v["Rarity"]): [float(n) / 100 for n in v["Values"]]
+                  for v in row.get("Values", [])},
         }
-    growth = {x["Id"]: x["LevelCoefficients"] for x in T["WeaponGrowthTable"]}
-    amp = {x["Id"]: x["LevelCoefficients"] for x in T["WeaponAmplificationTable"]}
-    llb = {}
-    for x in T["WeaponLevelLimitBreakTable"]:
-        llb.setdefault(x["WeaponId"], {})[int(x["LevelLimitBreak"])] = [x["StatusAddition"][k] for k in STATS]
-    weapons = {}
-    for w in T["WeaponTable"]:
-        cum, run = [], [0, 0, 0]
-        for tier in range(7):
-            run = [run[i] + (llb.get(w["Id"], {}).get(tier, [0, 0, 0])[i] if tier else 0) for i in range(3)]
-            cum.append(list(run))
-        weapons[w["Id"]] = {
-            "t": w["WeaponTypeId"], "r": int(w["Rarity"]), "s": [w["Status"][k] for k in STATS],
-            "g": [growth[w["WeaponGrowthId"]][k] for k in STATS], "a": [amp[w["WeaponAmplificationId"]][k] for k in STATS],
-            "l": cum,                                                              # suma acumulada de mejoras por nivel maximo (0..6)
-            "f": [[sb[i]["StatusType"], sb[i]["AttackAttribute"], [v / 100 for v in sb[i]["Values"]]] for i in w["RefinementStatusBonusIds"]],
-        }
-    defs = {}
-    for x in T["UniPartStatusBonusTable"]:
-        defs[x["Id"]] = {"p": x["Position"], "t": x["StatusType"], "a": x["AttackAttribute"], "r": bool(x["IsRate"]),
-                         "v": {r["Rarity"]: r["Values"] for r in x["Values"]}}
     series = {}
-    for s in T["UniPartSeriesTable"]:
-        series[s["Id"]] = {"m": int(s["IngredientItemIds"][-1]),                    # uuid del material en manifest_unipart.json
-                           "s": [[sb[i]["StatusType"], sb[i]["AttackAttribute"], [v / 100 for v in sb[i]["Values"]]] for i in s["SetStatusBonusIds"]]}
-    # No reconstruir máximos a partir de armas/uniparts genéricos: conservar exactamente los maxStats
-    # publicados por el manifiesto, que ya reflejan las restricciones de cada personaje.
-    maxes = {cid: [r["maxStats"][k]["value"] for k in ("Hp", "Attack", "Defense", "Speed")] for cid, r in rank.items()}
-    out = {"v": 2, "tiers": tiers, "chars": chars, "weapons": weapons, "defs": defs, "series": series, "max": maxes}
-    with open(out_path, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, separators=(",", ":"), ensure_ascii=False)
-    print(f"{out_path}: {len(chars)} personajes, {len(weapons)} armas, {len(series)} series")
+    for row in definitions_doc["series"]:
+        ids = row.get("IngredientItemIds") or []
+        if not ids:
+            raise ValueError(f"Serie {row['Id']} sin IngredientItemIds")
+        set_stats = []
+        for bonus_id in row.get("SetStatusBonusIds") or []:
+            bonus = bonus_map.get(str(bonus_id))
+            if bonus is None:
+                raise ValueError(f"Falta StatusBonusId {bonus_id} de serie {row['Id']}")
+            set_stats.append([bonus["StatusType"], bonus.get("AttackAttribute", ""),
+                              [float(v) / 100 for v in bonus.get("Values", [])]])
+        series[str(row["Id"])] = {"m": int(ids[-1]), "s": set_stats}
 
+    roster, service_roster = (characters_doc.get("characters") or {},
+                              maxstats_doc.get("characters") or {})
+    tiers = sorted([[int(x["LevelLimitBreak"]), int(x["MaxLevel"])]
+                    for x in characters_doc.get("tables", {}).get("CharacterLevelLimitTable", [])])
+    if not roster or not service_roster or not tiers:
+        raise ValueError("Faltan personajes o CharacterLevelLimitTable en los manifiestos")
+
+    characters, maximums = {}, {}
+    for cid, character in roster.items():
+        stats = character.get("stats") or {}
+        asc = (stats.get("ascensions") or {}).get("6") or {}
+        service = service_roster.get(cid) or {}
+        service_stats = service.get("maxStats") or {}
+        if not all(k in service_stats for k in ("Hp", "Attack", "Defense", "Speed")):
+            raise ValueError(f"service_maxstats incompleto para {cid}")
+        restrictions = [x.get("restrictions") or {} for x in service_stats.values()]
+        weapon_allowed = all(x.get("weapon_allowed", True) for x in restrictions)
+        parts_allowed = all(x.get("uniparts_allowed", True) for x in restrictions)
+        potentials = sorted((stats.get("potentials") or {}).items(),
+                            key=lambda item: int(item[0]))
+        unlocks = [int(step) for step, p in potentials if p.get("uniparts_unlocked") is True]
+        unlock_step = min(unlocks) if unlocks else 0
+        rules = list(character.get("character_rule") or [])
+        if not weapon_allowed: rules.append("base_disable_weapon")
+        if not parts_allowed: rules.append("base_disable_unipart")
+        if unlock_step: rules.append("potential_enable_unipart")
+        rules = list(dict.fromkeys(rules))
+
+        previous_char = (previous.get("chars") or {}).get(cid, {})
+        weapon_type = previous_char.get("t", "")
+        if not weapon_type:
+            weapon_ids = {str(x.get("build", {}).get("weapon", {}).get("id", ""))
+                          for x in service_stats.values()} - {""}
+            types = {weapons[w]["t"] for w in weapon_ids if w in weapons}
+            if len(types) == 1: weapon_type = next(iter(types))
+
+        potential_rows = []
+        for _, p in potentials:
+            additions = []
+            base = p.get("base_addition") or {}
+            for key in (*STATS, "Speed"):
+                value = float(base.get(key, 0) or 0)
+                if value: additions.append([key, "", value])
+            additions.extend(status_tuple(x) for x in p.get("status_additions") or [])
+            potential_rows.append(additions)
+
+        refinements = []
+        for ref in sorted(stats.get("refinements") or [],
+                          key=lambda x: int(x.get("Value", 0))):
+            entries = []
+            for bonus_id in ref.get("StatusBonusIds") or []:
+                bonus = bonus_map.get(str(bonus_id))
+                if bonus is None:
+                    raise ValueError(f"Falta StatusBonusId {bonus_id} en refinamiento de {cid}")
+                if bonus.get("Values"):
+                    entries.append([bonus["StatusType"], bonus.get("AttackAttribute", ""),
+                                    float(bonus["Values"][0]) / 100])
+            refinements.append(entries)
+
+        characters[cid] = {
+            "t": str(weapon_type),
+            "b": [float((stats.get("base") or {}).get(k, 0)) for k in (*STATS, "Speed")],
+            "c": [float((stats.get("level_coefficients") or {}).get(k, 0)) for k in STATS],
+            "la": [float((asc.get("base_addition") or {}).get(k, 0)) for k in STATS],
+            "lp": [status_tuple(x) for x in asc.get("status_bonuses") or []],
+            "d": refinements, "p": potential_rows, "r": rules, "u": unlock_step,
+        }
+
+    for cid, character in service_roster.items():
+        m = character.get("maxStats") or {}
+        maximums[cid] = [float(m[k]["value"]) for k in ("Hp", "Attack", "Defense", "Speed")]
+    missing = set(service_roster) - set(characters)
+    if missing:
+        raise ValueError("Personajes de maxStats ausentes del manifiesto: " + ", ".join(sorted(missing)))
+
+    output = {"v": 2, "tiers": tiers, "chars": characters, "weapons": weapons,
+              "defs": definitions, "series": series, "max": maximums}
+    target = Path(out_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8") as fh:
+        json.dump(output, fh, separators=(",", ":"), ensure_ascii=False)
+    print(f"{out_path}: {len(characters)} personajes, {len(weapons)} armas, "
+          f"{len(definitions)} definiciones, {len(series)} series")
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    if len(sys.argv) < 4 or len(sys.argv) > 6:
         sys.exit(__doc__)
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:])
