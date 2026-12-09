@@ -74,7 +74,15 @@ export function pieceOptions(data, slot) {
   return out;
 }
 
-export const weaponFits = (data, cid, wid) => Boolean(data.chars[cid]?.t) && data.chars[cid].t === data.weapons[wid]?.t;
+const characterRules = (data, cid) => new Set(data.chars[cid]?.r || data.chars[cid]?.character_rule || []);
+export const weaponAllowed = (data, cid) => !characterRules(data, cid).has("base_disable_weapon");
+export const unipartsAllowed = (data, cid, unit = {}) => {
+  const rules = characterRules(data, cid);
+  if (rules.has("potential_enable_unipart")) return Number(unit.potential || 0) >= Number(data.chars[cid]?.u ?? 1);
+  return !rules.has("base_disable_unipart");
+};
+export const weaponFits = (data, cid, wid) => weaponAllowed(data, cid)
+  && Boolean(data.chars[cid]?.t) && data.chars[cid].t === data.weapons[wid]?.t;
 
 /**
  * @param unit   { dupes 0-6, potential 0-5, level 0-100 (0 = 1; sin level = 100) }
@@ -105,7 +113,7 @@ export function compute(data, cid, unit = {}, weapon = null, group = null) {
     }
   }
 
-  const w = weapon && data.weapons[weapon.id];
+  const w = weaponAllowed(data, cid) && weapon && data.weapons[weapon.id];
   if (w) {
     const level = Math.max(1, Math.min(LEVEL, weapon.level | 0 || 1));
     const tier = (data.tiers.find(([, max]) => max >= level) || data.tiers[data.tiers.length - 1])[0];
@@ -115,7 +123,7 @@ export function compute(data, cid, unit = {}, weapon = null, group = null) {
     for (const [t, a, vals] of w.f) add(t, a, vals[Math.min(stage, vals.length - 1)]);
   }
 
-  if (group) {
+  if (group && unipartsAllowed(data, cid, unit)) {
     const parts = group.pieces.map((p) => p && pieceValue(data, p));
     const s = data.series[group.series];
     if (s) {

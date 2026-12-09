@@ -41,7 +41,6 @@ h1 { font-family: var(--ui); font-weight: 700; margin: 0; flex: 1; min-width: 0;
 .brand { flex: none; margin: 0; text-align: center; font-family: "Stalinist One", sans-serif; font-weight: 400; color: var(--accent); line-height: 1.05; font-size: clamp(26px, 8.5vw, 46px); letter-spacing: 2px; text-shadow: 0 3px 0 #0007; }
 .brand small { display: block; font-size: .5em; letter-spacing: 6px; margin-top: .2em; }
 .top { flex: none; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 760px) { .top { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; } }
 .newsslot { min-width: 0; }
 .news { position: relative; width: min(100%, calc(36dvh * 16 / 9)); aspect-ratio: 16 / 9; border: 3px solid #000; background: #031414; overflow: hidden; }
 .news.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 18px; text-align: center; }

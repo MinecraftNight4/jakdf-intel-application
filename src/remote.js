@@ -42,7 +42,7 @@ async function getText(path) {
 /** Personajes (``manifest/manifest_character.json``): [{ uuid, name, prefix, rarity, damage_type, element }].
  *  name = char_name_base (Kafka Hibino), prefix = char_name_pref (The Man Who Became a Kaiju). */
 export function parseCharacters(json) {
-  const list = json?.characters || [];
+  const list = Array.isArray(json?.characters) ? json.characters : Object.values(json?.characters || {});
   return list.map((c) => ({
     uuid: c.entry_uuid,
     name: c.char_name_base ?? "",
@@ -54,19 +54,23 @@ export function parseCharacters(json) {
 }
 /** Armas (``manifest_weapon.json``): [{ uuid, name, base, type, tier }]. */
 export function parseWeapons(json) {
-  const list = json?.weapons || [];
+  const list = Array.isArray(json?.weapons) ? json.weapons : Object.values(json?.weapons || {});
   return list.map((w) => ({ uuid: w.entry_uuid, name: w.gear_name_full ?? "", base: w.gear_name_base ?? "", type: w.gear_name_type ?? "", tier: w.entry_tier ?? null }))
     .filter((w) => Number.isInteger(w.uuid));
 }
-/** Uniparts (``manifest_unipart.json``): [{ uuid, name, base, type, tier }]. */
+/** Uniparts: usa unipart_material para la lista; unipart_data conserva la tabla completa para cálculos externos. */
 export function parseUniparts(json) {
-  const list = Array.isArray(json) ? json : [];
+  const list = Array.isArray(json) ? json : Array.isArray(json?.unipart_material) ? json.unipart_material : [];
   return list.map((p) => ({ uuid: p.entry_uuid, name: p.part_name_full ?? "", base: p.part_name_base ?? "", type: p.part_name_pref ?? "", tier: p.entry_tier ?? null }))
     .filter((p) => Number.isInteger(p.uuid));
 }
-export const fetchRoster = async () => parseCharacters(await getJson("manifest/manifest_character.json"));
-export const fetchWeapons = async () => parseWeapons(await getJson("manifest/manifest_weapon.json"));
-export const fetchUniparts = async () => parseUniparts(await getJson("manifest/manifest_unipart.json"));
+async function getManifestJson(primary, legacy) {
+  try { return await getJson(primary); }
+  catch { return getJson(legacy); }
+}
+export const fetchRoster = async () => parseCharacters(await getManifestJson("manifest/manifest_characters.json", "manifest/manifest_character.json"));
+export const fetchWeapons = async () => parseWeapons(await getManifestJson("manifest/manifest_weapons.json", "manifest/manifest_weapon.json"));
+export const fetchUniparts = async () => parseUniparts(await getManifestJson("manifest/manifest_uniparts.json", "manifest/manifest_unipart.json"));
 export const fetchCalendar = () => getJson("date.json");
 export const fetchCredit = () => getText("app_credit.txt");
 export const fetchChangelog = () => getText("app_changelog.txt");

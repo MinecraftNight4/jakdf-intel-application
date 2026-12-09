@@ -1,7 +1,7 @@
 // Valores de referencia de PROMPT_FORMULAS_Y_MANIFIESTOS.md (seccion 9) y reglas del motor de stats.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { compute, pieceLabel, pieceOptions, pieceValue, weaponFits } from "../shared/stats.js";
+import { compute, pieceLabel, pieceOptions, pieceValue, unipartsAllowed, weaponAllowed, weaponFits } from "../shared/stats.js";
 const data = JSON.parse(readFileSync(new URL("../public/calc.json", import.meta.url), "utf8"));
 const p = (def, rarity, vi) => ({ def, rarity, vi });
 
@@ -20,6 +20,14 @@ assert.deepEqual([hakua.Hp, hakua.Attack, hakua.Defense, hakua.Speed], [2135, 86
 assert.equal(weaponFits(data, "10011605", "716002"), true);
 assert.equal(weaponFits(data, "10011605", "701019"), false);
 assert.equal(weaponFits(data, "10020010", "701001"), false, "Kaiju No. 8 no usa arma");
+const wd = { ...data, chars: { ...data.chars, "10011605": { ...data.chars["10011605"], r: ["base_disable_weapon"] } } };
+assert.equal(weaponAllowed(wd, "10011605"), false);
+assert.equal(weaponFits(wd, "10011605", "716002"), false);
+const pd = { ...data, chars: { ...data.chars, "10011605": { ...data.chars["10011605"], r: ["base_disable_unipart"] } } };
+assert.equal(unipartsAllowed(pd, "10011605", { potential: 5 }), false);
+const ud = { ...data, chars: { ...data.chars, "10011605": { ...data.chars["10011605"], r: ["base_disable_unipart", "potential_enable_unipart"], u: 3 } } };
+assert.equal(unipartsAllowed(ud, "10011605", { potential: 2 }), false);
+assert.equal(unipartsAllowed(ud, "10011605", { potential: 3 }), true);
 assert.equal(pieceValue(data, p("104", 4, 0)).value, 9.8);
 assert.equal(pieceLabel(data, p("104", 4, 0)), "ATK 9.8%");
 assert.equal(pieceLabel(data, p("301", 5, 4)), "SPD +20");

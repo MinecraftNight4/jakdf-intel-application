@@ -1,5 +1,5 @@
 import { emptyBuild, GROUPS, isEmptyBuild, MAX_DUPES, MAX_LEVEL, MAX_POTENTIAL, packGear, packSave, packUnits } from "../../shared/profileCodec.js";
-import { compute, pieceLabel, pieceValueText, SLOT_NAMES, SLOTS, statTypes, valueOptions, weaponStats } from "../../shared/stats.js";
+import { compute, pieceLabel, pieceValueText, SLOT_NAMES, SLOTS, statTypes, unipartsAllowed, valueOptions, weaponAllowed, weaponStats } from "../../shared/stats.js";
 import { deleteProfile, saveProfile } from "../api.js";
 import { h, mount } from "../dom.js";
 import { openAccountSearch } from "../accountSearch.js";
@@ -429,10 +429,13 @@ export async function profileEditScreen(app) {
     const compare = [1, 0, 0];                              // con que grupo se compara cada uno
     const draw = () => {
       const profileNow = { units, gear, save: saves };
+      const canUseWeapon = weaponAllowed(data, cid);
+      const canUseParts = unipartsAllowed(data, cid, units[cid]);
+      if (!canUseWeapon) build.weapon = 0;
       const weapon = equippedWeapon(profileNow, build);
-      const stats = build.groups.map((g) => (g.series ? compute(data, cid, units[cid], weapon, g) : null));
+      const stats = build.groups.map((g) => (g.series && canUseParts ? compute(data, cid, units[cid], weapon, g) : null));
       const options = compatibleWeapons(data, profileNow, cid);
-      const wsel = dropdown({ label: "Weapon", value: String(build.weapon || 0), placeholder: "- No weapon -",
+      const wsel = dropdown({ label: "Weapon", value: String(build.weapon || 0), placeholder: canUseWeapon ? "- No weapon -" : "- Disabled for this character -", disabled: !canUseWeapon,
         options: [{ value: "0", label: options.length ? "- No weapon -" : "- No compatible weapon claimed -" }, ...options.map((wid) => ({ value: wid, label: weaponName(wid) }))],
         onChange: (v) => { build.weapon = Number(v) || 0; sync(); draw(); } });
       const nodes = [h("div", { class: "bwep" }, build.weapon ? gearIcon("weapon", build.weapon, weaponName(build.weapon)) : h("span", { class: "fallback" }, "-"),
@@ -441,19 +444,19 @@ export async function profileEditScreen(app) {
       nodes.push(h("hr", {}));
       build.groups.forEach((group, g) => {
         const mat = group.series ? data.series[group.series] : null;
-        const ssel = dropdown({ label: `Unipart ${g + 1} material`, value: String(group.series || 0), placeholder: "- Empty -",
+        const ssel = dropdown({ label: `Unipart ${g + 1} material`, value: String(group.series || 0), placeholder: canUseParts ? "- Empty -" : "- Locked at current potential -", disabled: !canUseParts,
           options: [{ value: "0", label: "- Empty -" }, ...Object.keys(data.series).map((sid) => ({ value: sid, label: seriesLabel(sid) }))],
           onChange: (v) => { group.series = Number(v) || 0; if (!group.series) group.pieces = [null, null, null]; sync(); draw(); } });
         const pieces = SLOTS.map((slot, i) => {
           const piece = group.pieces[i];
-          const typeDd = dropdown({ label: `${SLOT_NAMES[slot]} stat type`, value: piece ? String(piece.def) : "", placeholder: "Stat Type", disabled: !group.series,
+          const typeDd = dropdown({ label: `${SLOT_NAMES[slot]} stat type`, value: piece ? String(piece.def) : "", placeholder: "Stat Type", disabled: !group.series || !canUseParts,
             options: [{ value: "", label: "- None -" }, ...statTypes(data, slot).map((t) => ({ value: t.def, label: t.label }))],
             onChange: (v) => {
               if (!v) group.pieces[i] = null;
               else if (!piece || String(piece.def) !== v) { const best = valueOptions(data, v)[0]; group.pieces[i] = best ? { def: Number(v), rarity: best.rarity, vi: best.vi } : null; }
               sync(); draw();
             } });
-          const valueDd = dropdown({ label: `${SLOT_NAMES[slot]} value`, value: piece ? `${piece.rarity}.${piece.vi}` : "", placeholder: "Value", disabled: !piece,
+          const valueDd = dropdown({ label: `${SLOT_NAMES[slot]} value`, value: piece ? `${piece.rarity}.${piece.vi}` : "", placeholder: "Value", disabled: !piece || !canUseParts,
             options: piece ? valueOptions(data, piece.def).map((o) => ({ value: `${o.rarity}.${o.vi}`, group: `${o.rarity} STARS`, label: pieceValueText(data, { def: piece.def, rarity: o.rarity, vi: o.vi }) })) : [],
             onChange: (v) => { const [rarity, vi] = v.split(".").map(Number); group.pieces[i] = { def: piece.def, rarity, vi }; sync(); draw(); } });
           return h("div", { class: "bpiece" }, h("b", { class: "bslot" }, SLOT_NAMES[slot]), typeDd, valueDd);
@@ -465,7 +468,7 @@ export async function profileEditScreen(app) {
         nodes.push(h("div", { class: "bgroup" }, mat ? gearIcon("unipart", mat.m, "U") : h("span", { class: "fallback" }, "-"),
           h("div", { class: "grow" }, h("b", {}, `Unipart ${g + 1}`), ssel)),
         h("div", { class: "bpieces edit" }, pieces),
-        ...(stats[g] ? [statsPanel(stats[g], against), cmp] : [h("p", { class: "hint" }, "Pick a material to see the stats.")]), h("hr", {}));
+        ...(stats[g] ? [statsPanel(stats[g], against), cmp] : [h("p", { class: "hint" }, canUseParts ? "Pick a material to see the stats." : "Uniparts are unavailable at the current potential.")]), h("hr", {}));
       });
       const keep = body.parentElement?.scrollTop;
       body.replaceChildren(...nodes);

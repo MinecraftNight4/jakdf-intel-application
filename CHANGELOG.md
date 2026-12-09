@@ -3,6 +3,12 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.2
+- Eliminados los relojes y contadores de zona horaria de la pantalla principal.
+- Los lectores aceptan manifiestos V2 indexados por ID y `manifest_uniparts.json` con `unipart_material` / `unipart_data`, manteniendo compatibilidad con los nombres anteriores.
+- Las reglas `base_disable_weapon`, `base_disable_unipart` y `potential_enable_unipart` se aplican al editor y al motor; el potencial de desbloqueo prevalece sobre la restricción base de uniparts.
+- Los máximos de estadísticas respetan las restricciones de equipamiento.
+
 ## 0.5.1 (hotfix)
 - **Reveal build** y editor de builds: datos del arma (`·Ascension ·Amplify/100 ·Level/100` y `❤️HP +n 💥ATK +n 🛡️DEF +n`).
 - **Fórmula**: el stat fijo de las uniparts se suma a la base ANTES de aplicar el porcentaje. `public/calc.json` regenerado con los máximos recalculados por el motor de la app (`node scripts/recompute_max.mjs`, o `npm run build:calc`).

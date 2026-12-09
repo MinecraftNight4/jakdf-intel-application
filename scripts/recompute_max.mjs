@@ -3,7 +3,7 @@
 // con ascension 4 y amplificacion 100, y un grupo de Unipart (un material en las 3 piezas, 5★) con el mejor valor de la pieza relevante.
 // Uso:  node scripts/recompute_max.mjs [--check]     (--check solo compara con el calc.json actual y no escribe)
 import fs from "node:fs";
-import { compute, statTypes, valueOptions, weaponFits } from "../shared/stats.js";
+import { compute, statTypes, valueOptions, weaponFits, unipartsAllowed } from "../shared/stats.js";
 
 const FILE = new URL("../public/calc.json", import.meta.url);
 const data = JSON.parse(fs.readFileSync(FILE, "utf8"));
@@ -19,15 +19,18 @@ for (const cid of Object.keys(data.chars)) {
   const ch = data.chars[cid];
   const unit = { dupes: 6, potential: ch.p.length ? 5 : 0, level: 100 };
   const weapons = ch.t === "" || ch.t === undefined ? [null] : Object.keys(data.weapons).filter((wid) => weaponFits(data, cid, wid)).map((id) => ({ id, level: 100, stage: 4, amp: 100 }));
+  const canUseParts = unipartsAllowed(data, cid, unit);
   const max = [];
   for (const key of KEYS) {
     const slot = SLOT_OF[key];
     let top = 0;
-    for (const weapon of weapons) for (const series of Object.keys(data.series)) for (const piece of relevant(slot, key)) {
-      const pieces = [filler("Arm"), filler("Body"), filler("Leg")];
-      pieces[SLOT_INDEX[slot]] = piece;
-      top = Math.max(top, compute(data, cid, unit, weapon, { series: Number(series), pieces })[key]);
-    }
+    if (canUseParts) {
+      for (const weapon of weapons) for (const series of Object.keys(data.series)) for (const piece of relevant(slot, key)) {
+        const pieces = [filler("Arm"), filler("Body"), filler("Leg")];
+        pieces[SLOT_INDEX[slot]] = piece;
+        top = Math.max(top, compute(data, cid, unit, weapon, { series: Number(series), pieces })[key]);
+      }
+    } else for (const weapon of weapons) top = Math.max(top, compute(data, cid, unit, weapon, null)[key]);
     // sin pieza relevante en la posicion (no deberia pasar): se queda con el valor sin uniparts
     max.push(top || compute(data, cid, unit, weapons[0], null)[key]);
   }

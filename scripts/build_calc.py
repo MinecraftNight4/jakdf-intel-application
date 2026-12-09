@@ -31,6 +31,19 @@ def main(core_path, rank_path, out_path="public/calc.json"):
     chars = {}
     for cid, c in C.items():
         lbs = sorted(c["limitBreaks"], key=lambda r: r["LevelLimitBreak"])[:6]
+        potentials = sorted(c.get("potentials") or [], key=lambda p: int(p.get("Step", 0)))
+        rank_record = rank.get(cid) or {}
+        rules = list(c.get("character_rule") or rank_record.get("character_rule") or [])
+        weapon_type = c.get("combat", {}).get("weaponTypeId")
+        if weapon_type is None or str(weapon_type).strip() == "":
+            rules.append("base_disable_weapon")
+        released = c.get("IsUniPartReleased", c.get("combat", {}).get("isUniPartReleased"))
+        if released is False or (isinstance(released, str) and released.strip().lower() == "false"):
+            rules.append("base_disable_unipart")
+        unlock_step = next((int(p.get("Step", 0)) for p in potentials if p.get("ReleaseUniPart")), 0)
+        if unlock_step:
+            rules.append("potential_enable_unipart")
+        rules = list(dict.fromkeys(rules))
         add = [sum(r["StatusAddition"][k] for r in lbs) for k in STATS]
         chars[cid] = {
             "t": c["combat"]["weaponTypeId"],
@@ -39,8 +52,8 @@ def main(core_path, rank_path, out_path="public/calc.json"):
             "la": add,                                                            # suma de StatusAddition de los 6 niveles maximos
             "lp": [[b["type"], b["attribute"], b["value"]] for r in lbs for b in r.get("ResolvedStatusBonuses", [])],
             "d": [bonus(r["StatusBonusIds"]) for r in sorted(c["refinements"], key=lambda r: r["Value"])][:6],      # un grupo por dupe
-            "p": [[[a["StatusType"], a["AttackAttribute"], a["Value"]] for a in sorted(c["potentials"], key=lambda p: p["Step"])[i]["StatusAdditions"]]
-                  for i in range(len(c["potentials"]))],
+            "p": [[[a["StatusType"], a["AttackAttribute"], a["Value"]] for a in p["StatusAdditions"]] for p in potentials],
+            "r": rules, "u": unlock_step,
         }
     growth = {x["Id"]: x["LevelCoefficients"] for x in T["WeaponGrowthTable"]}
     amp = {x["Id"]: x["LevelCoefficients"] for x in T["WeaponAmplificationTable"]}
@@ -68,7 +81,7 @@ def main(core_path, rank_path, out_path="public/calc.json"):
         series[s["Id"]] = {"m": int(s["IngredientItemIds"][-1]),                    # uuid del material en manifest_unipart.json
                            "s": [[sb[i]["StatusType"], sb[i]["AttackAttribute"], [v / 100 for v in sb[i]["Values"]]] for i in s["SetStatusBonusIds"]]}
     maxes = {cid: [r["maxStats"][k]["value"] for k in ("Hp", "Attack", "Defense", "Speed")] for cid, r in rank.items()}
-    out = {"v": 1, "tiers": tiers, "chars": chars, "weapons": weapons, "defs": defs, "series": series, "max": maxes}
+    out = {"v": 2, "tiers": tiers, "chars": chars, "weapons": weapons, "defs": defs, "series": series, "max": maxes}
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(out, fh, separators=(",", ":"), ensure_ascii=False)
     print(f"{out_path}: {len(chars)} personajes, {len(weapons)} armas, {len(series)} series")
