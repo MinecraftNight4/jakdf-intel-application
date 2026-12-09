@@ -3,8 +3,8 @@
 
 Uso:  python scripts/build_calc.py <manifest_core.json> <manifest_profile_rank.json> [salida=public/calc.json]
 Vuelve a ejecutarlo cuando el juego cambie (arma/personaje/unipart nuevos o cambios de stats). Solo biblioteca estandar.
-DESPUES de este script ejecuta `node scripts/recompute_max.mjs`: recalcula los maximos con el motor de la app (shared/stats.js) y
-sobrescribe "max" (aqui solo se copian los de manifest_profile_rank.json, calculados con la formula antigua).
+Los maximos de `manifest_profile_rank.json` son la fuente de verdad: incluyen las restricciones individuales del personaje.
+NO ejecutar un segundo calculo que sobrescriba esos valores con maximos teoricos de equipamiento.
 Nivel 100 y nivel maximo 6 son fijos (como en manifest_profile_rank.json): el perfil no guarda nivel de personaje.
 """
 import json
@@ -33,7 +33,15 @@ def main(core_path, rank_path, out_path="public/calc.json"):
         lbs = sorted(c["limitBreaks"], key=lambda r: r["LevelLimitBreak"])[:6]
         potentials = sorted(c.get("potentials") or [], key=lambda p: int(p.get("Step", 0)))
         rank_record = rank.get(cid) or {}
+        # Las restricciones canonicas tambien vienen anidadas en cada maxStats del manifiesto de ranking.
+        restrictions = [v.get("restrictions") or {} for v in (rank_record.get("maxStats") or {}).values()]
+        weapon_allowed = all(r.get("weapon_allowed", True) for r in restrictions)
+        uniparts_allowed = all(r.get("uniparts_allowed", True) for r in restrictions)
         rules = list(c.get("character_rule") or rank_record.get("character_rule") or [])
+        if not weapon_allowed:
+            rules.append("base_disable_weapon")
+        if not uniparts_allowed:
+            rules.append("base_disable_unipart")
         weapon_type = c.get("combat", {}).get("weaponTypeId")
         if weapon_type is None or str(weapon_type).strip() == "":
             rules.append("base_disable_weapon")
@@ -80,6 +88,8 @@ def main(core_path, rank_path, out_path="public/calc.json"):
     for s in T["UniPartSeriesTable"]:
         series[s["Id"]] = {"m": int(s["IngredientItemIds"][-1]),                    # uuid del material en manifest_unipart.json
                            "s": [[sb[i]["StatusType"], sb[i]["AttackAttribute"], [v / 100 for v in sb[i]["Values"]]] for i in s["SetStatusBonusIds"]]}
+    # No reconstruir máximos a partir de armas/uniparts genéricos: conservar exactamente los maxStats
+    # publicados por el manifiesto, que ya reflejan las restricciones de cada personaje.
     maxes = {cid: [r["maxStats"][k]["value"] for k in ("Hp", "Attack", "Defense", "Speed")] for cid, r in rank.items()}
     out = {"v": 2, "tiers": tiers, "chars": chars, "weapons": weapons, "defs": defs, "series": series, "max": maxes}
     with open(out_path, "w", encoding="utf-8") as fh:

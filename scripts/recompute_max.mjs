@@ -1,7 +1,5 @@
-// Recalcula los maximos de HP/ATK/DEF/SPD de cada personaje con el MISMO motor que usa la app (shared/stats.js), asi la barra de
-// rango y el calculo nunca se contradicen. Condiciones: nivel 100, todos los dupes y potenciales, arma del tipo correcto al nivel 100
-// con ascension 4 y amplificacion 100, y un grupo de Unipart (un material en las 3 piezas, 5★) con el mejor valor de la pieza relevante.
-// Uso:  node scripts/recompute_max.mjs [--check]     (--check solo compara con el calc.json actual y no escribe)
+// Auditoría opcional: compara el motor de la app con los maxStats canónicos ya copiados desde el manifiesto.
+// Este script NO modifica calc.json. Los máximos del manifiesto son la fuente de verdad porque incorporan restricciones individuales.
 import fs from "node:fs";
 import { compute, statTypes, valueOptions, weaponFits, unipartsAllowed } from "../shared/stats.js";
 
@@ -36,14 +34,11 @@ for (const cid of Object.keys(data.chars)) {
   }
   result[cid] = max;
 }
-if (process.argv.includes("--check")) {
-  let worse = 0;
-  for (const cid of Object.keys(result)) result[cid].forEach((v, i) => { if (v !== data.max[cid][i]) worse++; });
-  console.log(`${worse} de ${Object.keys(result).length * 4} maximos distintos del calc.json actual`);
-  const sample = Object.keys(result).slice(0, 4).map((cid) => `${cid}: nuevo ${result[cid]} | actual ${data.max[cid]}`);
-  console.log(sample.join("\n"));
-} else {
-  data.max = result;
-  fs.writeFileSync(FILE, JSON.stringify(data));
-  console.log(`maximos recalculados para ${Object.keys(result).length} personajes`);
+let differences = 0;
+for (const cid of Object.keys(result)) {
+  result[cid].forEach((value, index) => {
+    const canonical = data.max[cid]?.[index];
+    if (canonical !== undefined && Math.abs(value - canonical) > 0.01) differences++;
+  });
 }
+console.log(`Auditoría: ${differences} diferencias contra maxStats del manifiesto. calc.json no fue modificado.`);

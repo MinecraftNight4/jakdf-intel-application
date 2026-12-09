@@ -1,7 +1,7 @@
 {
   "name": "kaiju-squad-activity",
   "private": true,
-  "version": "0.5.2",
+  "version": "0.5.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "sync": "node scripts/sync-assets.mjs",
     "test": "node test/stats.test.mjs && node test/rank.test.mjs && node test/profilemodel.test.mjs && node test/codec.test.mjs && node test/manifest.test.mjs && node test/squadstate.test.mjs && node test/clock.test.mjs && node test/calendar.test.mjs",
-    "build:calc": "python3 scripts/build_calc.py && node scripts/recompute_max.mjs"
+    "build:calc": "python3 scripts/build_calc.py"
   },
   "dependencies": {
     "@discord/embedded-app-sdk": "latest",
