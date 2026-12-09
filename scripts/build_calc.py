@@ -42,6 +42,15 @@ def main(core_path, rank_path, out_path="public/calc.json"):
             rules.append("base_disable_weapon")
         if not uniparts_allowed:
             rules.append("base_disable_unipart")
+        # Algunas versiones del manifiesto no incluyen character_rule ni restrictions.
+        # En ese caso, la descripción pasiva es la fuente explícita de restricciones.
+        passive_descriptions = " ".join((c.get("passive") or {}).get("descriptions_en", {}).values())
+        if "cannot equip" in passive_descriptions.lower():
+            lowered = passive_descriptions.lower()
+            if "cannot equip weapons" in lowered:
+                rules.append("base_disable_weapon")
+            if "cannot equip uniparts" in lowered:
+                rules.append("base_disable_unipart")
         weapon_type = c.get("combat", {}).get("weaponTypeId")
         if weapon_type is None or str(weapon_type).strip() == "":
             rules.append("base_disable_weapon")
