@@ -6,6 +6,25 @@ import { requireUser } from "./_lib/auth.js";
 import { normalizeUsername, readProfile, syncUsername, writeProfile } from "./_lib/db.js";
 import { packGear, packSave, packUnits, unpackGear, unpackSave, unpackUnits } from "../shared/profileCodec.js";
 
+const avatarCache = new Map();           // id -> { hash, at } (por instancia)
+const AVATAR_TTL_MS = 6 * 3600 * 1000;
+
+/** Hash del avatar de cualquier usuario (la API de Discord lo da con el token del bot). null si no hay token o falla: se usa el avatar por defecto. */
+async function avatarHash(userId, me) {
+  if (userId === me.id) return me.avatar ?? null;
+  const token = process.env.DISCORD_BOT_TOKEN;
+  if (!token) return null;
+  const hit = avatarCache.get(userId);
+  if (hit && Date.now() - hit.at < AVATAR_TTL_MS) return hit.hash;
+  try {
+    const reply = await fetch(`https://discord.com/api/v10/users/${userId}`, { headers: { Authorization: `Bot ${token}` }, signal: AbortSignal.timeout(4000) });
+    if (!reply.ok) return null;
+    const hash = (await reply.json()).avatar || null;
+    avatarCache.set(userId, { hash, at: Date.now() });
+    return hash;
+  } catch { return null; }
+}
+
 const lastWrite = new Map();             // freno basico por usuario (por instancia)
 const MIN_WRITE_GAP_MS = 2000;
 
@@ -24,7 +43,7 @@ export default async function handler(req, res) {
       }
       // El perfil de otro jugador es publico y se puede guardar un minuto en el CDN; el tuyo nunca (acabas de editarlo).
       res.setHeader("Cache-Control", wanted === me.id ? "private, no-store" : "public, s-maxage=60, stale-while-revalidate=60");
-      return res.status(200).json({ userId: wanted, unit: profile.unit, gear: profile.gear, save: profile.save, join: profile.join, edit: profile.edit, username });
+      return res.status(200).json({ userId: wanted, unit: profile.unit, gear: profile.gear, save: profile.save, join: profile.join, edit: profile.edit, username, avatar: await avatarHash(wanted, me) });
     }
     if (req.method === "PUT") {
       if (Date.now() - (lastWrite.get(me.id) || 0) < MIN_WRITE_GAP_MS) return res.status(429).json({ error: "Demasiado rapido, espera un momento" });

@@ -4,6 +4,10 @@ El pie del menu principal muestra `v<version> · <build>`: la version sube con c
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
 ## 0.5.1 (hotfix)
+- **Reveal build** y editor de builds: datos del arma (`·Ascension ·Amplify/100 ·Level/100` y `❤️HP +n 💥ATK +n 🛡️DEF +n`).
+- **Fórmula**: el stat fijo de las uniparts se suma a la base ANTES de aplicar el porcentaje. `public/calc.json` regenerado con los máximos recalculados por el motor de la app (`node scripts/recompute_max.mjs`, o `npm run build:calc`).
+- Listas desplegables con barra de desplazamiento azul (antes la del sistema).
+- **Foto de perfil de otros jugadores**: la API pide el avatar a Discord con `DISCORD_BOT_TOKEN` (variable opcional de Vercel); sin ella se ve el avatar por defecto, o la inicial si el CDN no carga.
 - **PROFILE**: tarjeta de cuenta horizontal (avatar a la izquierda, datos a la derecha) que ocupa mucho menos alto.
 - **Menús**: pestañas y paneles con el nuevo estilo (pestaña elegida #6b6b6b, borde #454545, no elegidas #1e1f22); la caja de objetos usa fondo #252527 y borde #000.
 - **EDIT PROFILE – Characters**: sliders Ascension (0-6), Potential (0-5) y Level (0-100); sin reclamar se ven los 3 sliders (apagados) y debajo "Claim character"; reclamado se activan (Potential solo si el personaje lo admite). Todas las filas miden lo mismo. El Level se guarda ahora en `data_unit` (los datos antiguos siguen siendo válidos: sin nivel = nivel 1).

@@ -148,3 +148,6 @@ Se pegan en el Developer Portal → tu aplicación → **General Information**. 
 ## Esquema de la base y datos de cálculo (0.5.0)
 - Tabla `profiles(user_id, username, data_unit, data_gear, data_save, calendar_join, calendar_edit)`. Si tu Turso tiene la tabla vieja (`data`, `updated_at`), ejecuta ANTES `python migrate_profiles.py --apply` desde el bot (con bot y Activity apagados); la Activity devuelve un error claro mientras siga el formato viejo.
 - `public/calc.json` (stats de armas, personajes y Unipart) se genera con `python scripts/build_calc.py` a partir de `manifest_core.json` y `manifest_profile_rank.json` del repo de datos. Vuelve a generarlo cuando el juego añada datos y despliega.
+
+## Avatares de otros jugadores (opcional, 0.5.1)
+Añade en Vercel la variable `DISCORD_BOT_TOKEN` (el token del bot de Discord; solo lo usa `api/profile.js` para leer el avatar público de un usuario por su ID). Sin ella, los perfiles ajenos muestran el avatar por defecto. Tras cambiar los manifiestos del juego ejecuta `npm run build:calc` (regenera `public/calc.json` y recalcula los máximos).

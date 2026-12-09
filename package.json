@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "sync": "node scripts/sync-assets.mjs",
-    "test": "node test/stats.test.mjs && node test/rank.test.mjs && node test/profilemodel.test.mjs && node test/codec.test.mjs && node test/manifest.test.mjs && node test/squadstate.test.mjs && node test/clock.test.mjs && node test/calendar.test.mjs"
+    "test": "node test/stats.test.mjs && node test/rank.test.mjs && node test/profilemodel.test.mjs && node test/codec.test.mjs && node test/manifest.test.mjs && node test/squadstate.test.mjs && node test/clock.test.mjs && node test/calendar.test.mjs",
+    "build:calc": "python3 scripts/build_calc.py && node scripts/recompute_max.mjs"
   },
   "dependencies": {
     "@discord/embedded-app-sdk": "latest",

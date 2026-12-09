@@ -28,7 +28,7 @@ export async function loadProfile(userId, force = false) {
   if (!force && state.profiles.has(id)) return state.profiles.get(id);
   // Tu propio perfil se pide sin id: asi nunca sale de una copia en cache del CDN (los de otros jugadores si pueden).
   const raw = await getProfile(id === String(state.user.id) ? undefined : id);
-  const profile = { units: unpackUnits(raw.unit), gear: unpackGear(raw.gear), save: unpackSave(raw.save), join: Number(raw.join) || 0, edit: Number(raw.edit) || 0 };
+  const profile = { units: unpackUnits(raw.unit), gear: unpackGear(raw.gear), save: unpackSave(raw.save), join: Number(raw.join) || 0, edit: Number(raw.edit) || 0, avatar: raw.avatar || null };
   if (raw.username) state.names.set(id, raw.username);
   state.meta.set(id, { updatedAt: profile.edit });
   state.profiles.set(id, profile);

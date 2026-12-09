@@ -28,5 +28,5 @@ assert.equal(pieceOptions(data, "Arm").length, 6 * 3 * 5);
 assert.ok(compute(data, "10011605", {}, null, null).Hp > 0);              // sin arma ni grupo tambien calcula
 assert.equal(compute(data, "nope"), null);
 // El maximo del manifest_profile_rank.json no se supera con ningun arma compatible en el mismo caso (Kafka HP max 3748)
-assert.ok(data.max["10011605"][0] === 3748 && kafka.Hp < 3748);
+assert.ok(data.max["10011605"][0] > kafka.Hp && data.max["10011605"][1] > kafka.Attack)   // maximos recalculados con el motor (npm run build:calc);
 console.log("OK: motor de stats (Kafka y Hakua coinciden con el juego)");

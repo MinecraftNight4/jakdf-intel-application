@@ -33,12 +33,15 @@ export function timeAgo(seconds, now = Date.now() / 1000) {
   return unit(Math.floor(s / (86400 * 365)), "year");
 }
 
-/** Avatar de Discord; de otros jugadores solo conocemos su ID, asi que se muestra el avatar por defecto de su cuenta. */
-function avatarFor(id, mine) {
-  const url = mine ? avatarUrl(state.user) : null;
+/** Avatar de Discord: el tuyo sale de tu sesion; el de otros jugadores lo da la API (hash con el token del bot). Sin hash: avatar por defecto de su cuenta. */
+function avatarFor(id, mine, hash = null) {
+  const url = mine ? avatarUrl(state.user) : hash ? avatarUrl({ id, avatar: hash }) : null;
   const fallback = `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(id) >> 22n) % 6n)}.png`;
-  const img = h("img", { class: "pavatar", src: url || fallback, alt: "" });
-  img.addEventListener("error", () => { if (img.src !== fallback) img.src = fallback; });
+  const img = h("img", { class: "pavatar", src: url || fallback, alt: "", referrerpolicy: "no-referrer" });
+  img.addEventListener("error", () => {
+    if (img.src !== fallback) img.src = fallback;
+    else img.replaceWith(h("div", { class: "pavatar initial" }, String(state.names.get(id) || "?").replace(/^@/, "").charAt(0).toUpperCase()));   // ni siquiera carga el CDN: inicial del nombre
+  });
   return img;
 }
 
@@ -150,7 +153,14 @@ function filterButton(getGroups, repaint) {
 }
 
 const STAT_LINES = [["Hp", "❤️HP"], ["Attack", "💥ATK"], ["Defense", "🛡️DEF"], ["Speed", "🥾SPD"]];
-const statLines = (stats, keys = STAT_LINES) => keys.filter(([k]) => stats?.[k] !== undefined).map(([k, name]) => `${name}: ${stats[k]}`);
+const statLines = (stats, keys = STAT_LINES, plus = false) => keys.filter(([k]) => stats?.[k] !== undefined).map(([k, name]) => `${name}: ${plus ? "+" : ""}${stats[k]}`);
+
+/** Datos de un arma equipada: "·Ascension: 4 ·Amplify: 100/100 ·Level: 100/100" y debajo "❤️HP: +n 💥ATK: +n 🛡️DEF: +n". */
+function weaponData(weapon) {
+  return h("div", { class: "wdata" },
+    h("span", {}, `·Ascension: ${weapon.stage}`), h("span", {}, `·Amplify: ${weapon.amp}/100`), h("span", {}, `·Level: ${weapon.level || 1}/${MAX_LEVEL}`),
+    h("p", { class: "wstats" }, ...statLines(weaponStats(state.calc, weapon), WEAPON_STAT_LINES, true).map((line) => h("span", {}, line))));
+}
 const BLANK = "\u00a0";
 const WEAPON_STAT_LINES = STAT_LINES.slice(0, 3);
 
@@ -190,6 +200,7 @@ function revealBuild(profile, char) {
   const body = [
     h("div", { class: "bwep" }, w ? gearIcon("weapon", w.id, weaponName(w.id)) : h("span", { class: "fallback" }, "-"),
       h("div", {}, h("small", {}, "Weapon"), h("b", {}, w ? weaponName(w.id) : "No weapon equipped"))),
+    ...(w ? [weaponData(w)] : []),
     h("hr", {}),
   ];
   report.build.groups.forEach((group, g) => {
@@ -288,7 +299,7 @@ export async function profileScreen(app, opts = {}) {
   const share = h("button", { class: "abtn share", onClick: async () => toast(await copyText(`https://discord.com/activities/${ACTIVITY_ID}?referrer_id=${id}`) ? "Profile link copied" : "Couldn't copy the link") }, icon("share"), marquee("Share profile"));
   const open = h("button", { class: "abtn open", onClick: () => openLink(`https://discord.com/users/${id}`) }, icon("person_search"), marquee("Open profile"));
   const idCard = h("div", { class: "idcard" },
-    avatarFor(id, mine),
+    avatarFor(id, mine, profile.avatar),
     h("div", { class: "idinfo" },
       h("p", {}, h("b", {}, "NAME: "), `@${name}`), h("p", {}, h("b", {}, "UUID: "), id),
       h("p", {}, h("b", {}, "Characters: "), `${ownedChars.length}/${state.roster.length}`),
@@ -376,7 +387,7 @@ export async function profileEditScreen(app) {
           slider({ label: "Amplify", min: 0, max: 100, value: g?.amp ?? 0, disabled: !g, onChange: (v) => { g.amp = v; sync(); } }),
           slider({ label: "Level", min: 0, max: MAX_LEVEL, value: g?.level ?? 0, disabled: !g, onChange: (v) => { g.level = v; sync(); } }),
           h("div", { class: "eslot" }, g
-            ? h("p", { class: "wstats" }, ...statLines(own, WEAPON_STAT_LINES).map((line) => h("span", {}, line)))
+            ? h("p", { class: "wstats" }, ...statLines(own, WEAPON_STAT_LINES, true).map((line) => h("span", {}, line)))
             : claimBtn("Claim weapon", () => { gear[wid] = { level: 1, stage: 0, amp: 0, dupes: 0 }; draw(); sync(); }))),
         ...(g ? [xBtn("Remove this weapon", () => { delete gear[wid]; for (const b of Object.values(saves)) if (String(b.weapon) === wid) b.weapon = 0; draw(); sync(); })] : []));
       fitMarquees(row);
@@ -426,12 +437,7 @@ export async function profileEditScreen(app) {
         onChange: (v) => { build.weapon = Number(v) || 0; sync(); draw(); } });
       const nodes = [h("div", { class: "bwep" }, build.weapon ? gearIcon("weapon", build.weapon, weaponName(build.weapon)) : h("span", { class: "fallback" }, "-"),
         h("div", { class: "grow" }, h("small", {}, "Weapon"), wsel))];
-      if (weapon) {
-        const own = weaponStats(data, weapon);
-        nodes.push(h("div", { class: "wdata" },
-          h("span", {}, `·Ascension: ${weapon.stage}/4`), h("span", {}, `·Level: ${weapon.level || 1}/${MAX_LEVEL}`), h("span", {}, `·Amplify: ${weapon.amp}/100`),
-          h("p", { class: "wstats" }, ...statLines(own, WEAPON_STAT_LINES).map((line) => h("span", {}, line)))));
-      }
+      if (weapon) nodes.push(weaponData(weapon));
       nodes.push(h("hr", {}));
       build.groups.forEach((group, g) => {
         const mat = group.series ? data.series[group.series] : null;

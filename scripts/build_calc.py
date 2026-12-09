@@ -3,6 +3,8 @@
 
 Uso:  python scripts/build_calc.py <manifest_core.json> <manifest_profile_rank.json> [salida=public/calc.json]
 Vuelve a ejecutarlo cuando el juego cambie (arma/personaje/unipart nuevos o cambios de stats). Solo biblioteca estandar.
+DESPUES de este script ejecuta `node scripts/recompute_max.mjs`: recalcula los maximos con el motor de la app (shared/stats.js) y
+sobrescribe "max" (aqui solo se copian los de manifest_profile_rank.json, calculados con la formula antigua).
 Nivel 100 y nivel maximo 6 son fijos (como en manifest_profile_rank.json): el perfil no guarda nivel de personaje.
 """
 import json

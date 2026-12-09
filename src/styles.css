@@ -635,3 +635,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .abtn.fbtn { flex: none; max-width: none; min-height: 36px; padding: 4px 14px; font-size: 14px; }
 .abtn.fbtn.on { --c: #4cec5c; background-color: #2f5a35; }
 .ptabs .ptab + .ptab { margin-left: 0; }
+
+/* barras de desplazamiento azules (listas desplegables) en vez de las del sistema, igual que las del resto de la app */
+.dd-menu { scrollbar-width: thin; scrollbar-color: #3fe0e0 #031414; }
+.dd-menu::-webkit-scrollbar { width: 14px; background: #031414; }
+.dd-menu::-webkit-scrollbar-track { background: #031414; box-shadow: inset 0 0 0 2px #000; }
+.dd-menu::-webkit-scrollbar-thumb { background: #3fe0e0; background-clip: padding-box; border: 2px solid transparent; box-shadow: inset 0 0 0 2px #000; min-height: 36px; }
+.dd-menu::-webkit-scrollbar-button { display: none; }
+.pavatar.initial { display: grid; place-items: center; background: #3fe0e0; color: #031414; font-size: 40px; font-weight: 700; aspect-ratio: 1; }
