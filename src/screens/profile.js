@@ -432,6 +432,7 @@ export async function profileEditScreen(app) {
       const canUseWeapon = weaponAllowed(data, cid);
       const canUseParts = unipartsAllowed(data, cid, units[cid]);
       if (!canUseWeapon) build.weapon = 0;
+      if (!canUseParts) build.groups.forEach((group) => { group.series = 0; group.pieces = [null, null, null]; });
       const weapon = equippedWeapon(profileNow, build);
       const stats = build.groups.map((g) => (g.series && canUseParts ? compute(data, cid, units[cid], weapon, g) : null));
       const options = compatibleWeapons(data, profileNow, cid);

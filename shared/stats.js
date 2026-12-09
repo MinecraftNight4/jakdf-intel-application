@@ -74,6 +74,15 @@ export function pieceOptions(data, slot) {
   return out;
 }
 
+/** Incorpora las reglas de manifest_character.json al calculador reducido. Las reglas viven en ese manifiesto, no en manifest_core. */
+export function applyCharacterRules(data, roster) {
+  for (const char of roster) {
+    const entry = data.chars[String(char.uuid)];
+    if (!entry) continue;
+    entry.r = [...new Set([...(entry.r || []), ...(char.character_rule || [])])];
+  }
+  return data;
+}
 const characterRules = (data, cid) => new Set(data.chars[cid]?.r || data.chars[cid]?.character_rule || []);
 export const weaponAllowed = (data, cid) => !characterRules(data, cid).has("base_disable_weapon");
 export const unipartsAllowed = (data, cid, unit = {}) => {

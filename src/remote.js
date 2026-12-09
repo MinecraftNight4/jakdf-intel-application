@@ -50,6 +50,7 @@ export function parseCharacters(json) {
     rarity: c.entry_tier ?? null,
     damage_type: c.comb_damg_type ?? [],
     element: c.comb_damg_elem ?? [],
+    character_rule: c.character_rule ?? [],
   })).filter((c) => Number.isInteger(c.uuid));
 }
 /** Armas (``manifest_weapon.json``): [{ uuid, name, base, type, tier }]. */

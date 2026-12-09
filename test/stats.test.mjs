@@ -1,7 +1,7 @@
 // Valores de referencia de PROMPT_FORMULAS_Y_MANIFIESTOS.md (seccion 9) y reglas del motor de stats.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { compute, pieceLabel, pieceOptions, pieceValue, unipartsAllowed, weaponAllowed, weaponFits } from "../shared/stats.js";
+import { applyCharacterRules, compute, pieceLabel, pieceOptions, pieceValue, unipartsAllowed, weaponAllowed, weaponFits } from "../shared/stats.js";
 const data = JSON.parse(readFileSync(new URL("../public/calc.json", import.meta.url), "utf8"));
 const p = (def, rarity, vi) => ({ def, rarity, vi });
 
@@ -16,6 +16,10 @@ const hakua = compute(data, "10270105", { dupes: 6 }, { id: "701019", level: 100
   { series: "102", pieces: [p("106", 4, 2), p("202", 4, 3), p("301", 4, 1)] });
 assert.deepEqual([hakua.Hp, hakua.Attack, hakua.Defense, hakua.Speed], [2135, 864, 2178, 105], JSON.stringify(hakua));
 
+// Reglas del manifiesto de personajes: deben trasladarse al calculador aunque no existan en manifest_core.
+const mergedRules = applyCharacterRules(structuredClone(data), [{ uuid: 10020015, character_rule: ["base_disable_weapon", "base_disable_unipart"] }]);
+assert.equal(weaponAllowed(mergedRules, "10020015"), false);
+assert.equal(unipartsAllowed(mergedRules, "10020015", { potential: 5 }), false);
 // Reglas auxiliares
 assert.equal(weaponFits(data, "10011605", "716002"), true);
 assert.equal(weaponFits(data, "10011605", "701019"), false);
