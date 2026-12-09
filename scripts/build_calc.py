@@ -45,7 +45,7 @@ def main(characters_path, maxstats_path, uniparts_path,
         definitions[str(row["Id"])] = {
             "p": row["Position"], "t": row["StatusType"],
             "a": row.get("AttackAttribute", ""), "r": bool(row.get("IsRate", False)),
-            "v": {str(v["Rarity"]): [float(n) / 100 for n in v["Values"]]
+            "v": {str(v["Rarity"]): [float(n) for n in v["Values"]]
                   for v in row.get("Values", [])},
         }
     series = {}
