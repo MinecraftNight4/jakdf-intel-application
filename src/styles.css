@@ -516,7 +516,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .erow.locked .cell { filter: grayscale(1) brightness(.55); }
 .pinfo, .einfo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pinfo small, .einfo small { margin-right: 4px; }
-.pinfo > div:first-child, .einfo > div:first-child { white-space: normal; overflow-wrap: anywhere; }
+.pinfo > div:first-child { white-space: normal; overflow-wrap: anywhere; }
 .rbar { display: flex; align-items: center; gap: 8px; }
 .rtrack { flex: 1; min-width: 0; height: 12px; background: #0c1c1c; border: 2px solid #000; }
 .rtrack i { display: block; height: 100%; background: #3fe0e0; }
@@ -561,3 +561,77 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .sel.cmp { margin-top: 4px; }
 .buildedit .dscroll, .buildview .dscroll { text-align: left; }
 @media (max-width: 759px) { .aside { width: 92px; } .arow { flex-direction: column; } .aside { width: 100%; flex-direction: row; } .aside .abtn { flex: 1; } }
+
+/* ---------- 0.5.1: paneles con pestanas, tarjeta horizontal, edicion con filas iguales, dropdowns y filtros propios ---------- */
+.gpanel { gap: 0; padding: 0; background: #6b6b6b; border: 4px solid #454545; }
+.ptabhost { flex: none; }
+.ptabs { display: flex; gap: 4px; padding: 0; background: #454545; align-items: stretch; }
+.ptab { flex: 1; min-width: 0; margin: 0 0 4px; padding: 9px 4px; border: 0; background: #1e1f22; color: #c9cbd1; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptab.on { margin-bottom: 0; padding-bottom: 13px; background: #6b6b6b; color: #fff; }
+.gpanel > .pfbar { margin: 8px; }
+.gpanel > .sb.fill { flex: 1; margin: 0 8px 8px; padding: 6px 0 6px 6px; background: #252527; border: 3px solid #000; }
+.gpanel .sb-track { right: 4px; top: 4px; bottom: 4px; }
+.gpanel .sb-view { padding-right: 24px; }
+.abtn.pfilter { flex: none; max-width: none; min-height: 36px; padding: 4px 12px; font-size: 14px; }
+.screen.editprof { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.screen.editprof .gpanel { flex: 1; min-height: 0; display: flex; }
+
+@media (min-width: 760px) {
+  .prof { grid-template-columns: minmax(300px, 44%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "back acct" "grid acct"; }
+  .prof .pback { grid-area: back; align-self: start; margin: 0; }
+  .gpanel { padding-top: 0; }
+  .acct { align-self: center; width: min(100%, 520px); }
+}
+.acct { padding: 10px 12px 10px; gap: 8px; }
+.idcard { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "av info" "btns btns"; align-items: center; gap: 6px 12px; padding: 10px; }
+.idcard .pavatar { grid-area: av; width: 92px; }
+.idinfo { grid-area: info; font-size: 13px; line-height: 1.6; min-width: 0; }
+.idbtns { grid-area: btns; }
+.idbtns .abtn { min-height: 38px; font-size: 12px; flex-direction: row; }
+.aside { width: 118px; }
+.aside .abtn { min-height: 54px; font-size: 12px; }
+@media (max-width: 759px) { .aside { width: 100%; gap: 6px; } .aside .abtn { min-height: 54px; } }
+
+/* edicion: todas las filas miden lo mismo (3 sliders + una zona inferior de la misma altura) */
+.erow { position: relative; }
+.einfo { gap: 5px; }
+.ename { min-width: 0; height: 24px; overflow: hidden; white-space: nowrap; font-size: 14px; }
+.ename.x { padding-right: 36px; }
+.erow > .xbtn { position: absolute; top: 6px; right: 6px; }
+.slider { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px; }
+.sl-label { font-size: 13px; }
+.slider.off .sl-label { color: #7f838b; }
+.sl-track.disabled { opacity: .4; cursor: default; touch-action: auto; }
+.eslot { min-height: 46px; display: flex; align-items: center; justify-content: center; }
+.eslot .abtn { width: 100%; min-height: 46px; max-width: none; }
+.wstats { margin: 0; display: flex; gap: 6px 14px; flex-wrap: wrap; justify-content: center; font-size: 14px; }
+.tip.left { align-items: flex-start; text-align: left; }
+
+/* dropdowns propios */
+.dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-width: 0; padding: 8px 10px; background: #101214; color: #fff; border: 2px solid #4a5270; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.dd-btn.empty { color: #8b8e96; }
+.dd-btn:disabled { opacity: .4; cursor: default; }
+.dd-btn:hover:not(:disabled), .dd-btn:focus-visible { border-color: #3fe0e0; outline: 0; }
+.dd-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-arrow { flex: none; color: #3fe0e0; }
+.dd-menu { position: fixed; z-index: 90; overflow-y: auto; background: #101214; border: 2px solid #3fe0e0; box-shadow: 0 8px 20px #000b; scrollbar-width: thin; }
+.dd-opt { display: block; width: 100%; padding: 9px 10px; background: transparent; border: 0; color: #fff; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.dd-opt:hover, .dd-opt.on { background: #1f8f8f; }
+.dd-group { position: sticky; top: 0; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #3fe0e0; background: #0a1b1b; }
+
+/* build editor */
+.bedit { display: grid; gap: 8px; }
+.bwep .grow, .bgroup .grow { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.wdata { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: #9bfffd; }
+.wdata .wstats { flex-basis: 100%; justify-content: flex-start; color: #fff; }
+.bpiece { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+.bslot { font-size: 13px; color: #9bfffd; }
+.bpieces.edit { display: grid; gap: 8px; }
+
+/* filtros con botones tipo STYLE */
+.fgroup { margin: 10px 0; }
+.flabel { display: block; margin-bottom: 6px; color: #3fe0e0; font-size: 14px; }
+.fopts { display: flex; flex-wrap: wrap; gap: 6px; }
+.abtn.fbtn { flex: none; max-width: none; min-height: 36px; padding: 4px 14px; font-size: 14px; }
+.abtn.fbtn.on { --c: #4cec5c; background-color: #2f5a35; }
+.ptabs .ptab + .ptab { margin-left: 0; }

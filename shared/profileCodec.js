@@ -1,8 +1,9 @@
 // Datos del perfil como textos cortos (base64url). Mismo formato que cogs/profile/codec.py (el bot los lee y los escribe).
 // Cada texto empieza por un byte de version (1); "" = sin datos. Los enteros son LEB128 (7 bits por byte, el bit alto = sigue).
 //
-//   data_unit   personajes obtenidos, ordenados por uuid:  varint(uuid - uuid_anterior)  varint(dupes | potential << 3)
-//                 dupes 0-6 (el slider "Ascension"), potential 0-5 (solo si el personaje lo admite)
+//   data_unit   personajes obtenidos, ordenados por uuid:  varint(uuid - uuid_anterior)  varint(dupes | potential << 3 | level << 6)
+//                 dupes 0-6 (el slider "Ascension"), potential 0-5 (solo si el personaje lo admite), level 0-100
+//                 (textos antiguos sin nivel dan level 0 = sin dato, se calcula como nivel 1)
 //   data_gear   armas obtenidas, ordenadas por uuid:        varint(delta)  varint(level | stage << 7 | amp << 10 | dupes << 17)
 //                 level 0-100 (mejora), stage 0-4 (ascension), amp 0-100 (amplificacion), dupes 0-6
 //   data_save   builds guardadas, ordenadas por personaje:  varint(delta de personaje)  varint(arma, 0 = ninguna)
@@ -13,6 +14,7 @@ import { fromB64url, toB64url } from "./b64.js";
 export const VERSION = 1;
 export const MAX_DUPES = 6;
 export const MAX_POTENTIAL = 5;
+export const MAX_LEVEL = 100;
 export const MAX_UUID = 2 ** 31 - 1;
 export const MAX_ENTRIES = 2000;
 export const GROUPS = 3;
@@ -72,9 +74,9 @@ function unpackMap(text, what, entry) {
   return out;
 }
 
-// ---- data_unit: { uuid: { dupes, potential } }
-export const packUnits = (units) => packMap(units, (u) => clamp(u.dupes, 0, MAX_DUPES) | (clamp(u.potential, 0, MAX_POTENTIAL) << 3));
-export const unpackUnits = (text) => unpackMap(text, "data_unit", (v) => ({ dupes: Math.min(MAX_DUPES, v & 7), potential: Math.min(MAX_POTENTIAL, (v >> 3) & 7) }));
+// ---- data_unit: { uuid: { dupes, potential, level } }
+export const packUnits = (units) => packMap(units, (u) => clamp(u.dupes, 0, MAX_DUPES) + clamp(u.potential, 0, MAX_POTENTIAL) * 8 + clamp(u.level, 0, MAX_LEVEL) * 64);
+export const unpackUnits = (text) => unpackMap(text, "data_unit", (v) => ({ dupes: Math.min(MAX_DUPES, v & 7), potential: Math.min(MAX_POTENTIAL, (v >> 3) & 7), level: Math.min(MAX_LEVEL, Math.floor(v / 64)) }));
 
 // ---- data_gear: { uuid: { level, stage, amp, dupes } }
 export const packGear = (gear) => packMap(gear, (g) => clamp(g.level, 0, 100) + clamp(g.stage, 0, 4) * 128 + clamp(g.amp, 0, 100) * 1024 + clamp(g.dupes, 0, MAX_DUPES) * 131072);

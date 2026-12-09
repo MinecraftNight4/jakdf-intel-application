@@ -6,7 +6,7 @@
 // de 2/3 piezas, en sets mixtos manda la rareza menor, stats fijos de uniparts despues del porcentaje, bonus planos de
 // limit break antes de los porcentajes, el tier del arma en niveles limite (20/40/...) aun sin subir.
 export const STATS = ["Hp", "Attack", "Defense"];
-export const LEVEL = 100;
+export const LEVEL = 100;                                    // nivel por defecto si el personaje no trae ``level``
 export const SLOTS = ["Arm", "Body", "Leg"];                 // guantes, pecho, botas
 export const SLOT_NAMES = { Arm: "Arms", Body: "Chest", Leg: "Legs" };
 
@@ -21,6 +21,37 @@ export function pieceValue(data, piece) {
   if (raw === undefined) return null;
   const flat = !def.r && (STATS.includes(def.t) || def.t === "Speed");
   return { def, flat, value: flat ? raw : raw / 100 };
+}
+
+const STAT_NAMES = { Hp: "HP", Attack: "ATK", Defense: "DEF", Speed: "SPD", Heal: "Healing", LethalGauge: "Ult. Gauge", CriticalRate: "Crit Rate",
+  CriticalDamage: "Crit DMG", StateChangeDeal: "Effect Hit", StateChangeGuard: "Effect RES" };
+
+/** Nombre del tipo de stat de una pieza ("ATK %", "HP (flat)", "SPD", "Impact DMG %") para el dropdown "Stat Type". */
+export function statTypeLabel(data, defId) {
+  const def = data.defs[defId];
+  if (!def) return "-";
+  const name = def.t === "AttributeDamage" ? `${def.a} DMG` : STAT_NAMES[def.t] || def.t;
+  const flat = !def.r && (STATS.includes(def.t) || def.t === "Speed");
+  return flat ? (def.t === "Speed" ? name : `${name} (flat)`) : `${name} %`;
+}
+
+/** Solo el valor de una pieza para el dropdown "Value": "+414", "9.8%". */
+export function pieceValueText(data, piece) {
+  const v = pieceValue(data, piece);
+  if (!v) return "-";
+  const num = Number.isInteger(v.value) ? String(v.value) : String(Math.round(v.value * 100) / 100);
+  return v.flat ? `+${num}` : `${num}%`;
+}
+
+/** Tipos de stat posibles en una posicion: [{ def, label }] (sin repetir). */
+export const statTypes = (data, slot) => Object.entries(data.defs).filter(([, d]) => d.p === slot).map(([id]) => ({ def: id, label: statTypeLabel(data, id) }));
+
+/** Valores posibles de un tipo de stat: [{ rarity, vi }] de 5 a 3 estrellas, del mayor al menor valor dentro de cada rareza. */
+export function valueOptions(data, defId) {
+  const def = data.defs[defId];
+  const out = [];
+  for (const rarity of [5, 4, 3]) (def?.v[String(rarity)] || []).forEach((_, vi) => out.push({ rarity, vi }));
+  return out.sort((a, b) => b.rarity - a.rarity || b.vi - a.vi);
 }
 
 /** Texto de una opcion de pieza para el dropdown: "ATK 9.8%", "Impact DMG 5.95%", "Speed +12". */
@@ -46,7 +77,7 @@ export function pieceOptions(data, slot) {
 export const weaponFits = (data, cid, wid) => Boolean(data.chars[cid]?.t) && data.chars[cid].t === data.weapons[wid]?.t;
 
 /**
- * @param unit   { dupes 0-6, potential 0-5 }
+ * @param unit   { dupes 0-6, potential 0-5, level 0-100 (0 = 1; sin level = 100) }
  * @param weapon { id, level 1-100, stage 0-4, amp 0-100 } o null
  * @param group  { series, pieces: [{def, rarity, vi} x3 (Arm, Body, Leg)] } o null
  * @returns { Hp, Attack, Defense, Speed, CriticalRate, CriticalDamage }
@@ -54,7 +85,8 @@ export const weaponFits = (data, cid, wid) => Boolean(data.chars[cid]?.t) && dat
 export function compute(data, cid, unit = {}, weapon = null, group = null) {
   const ch = data.chars[cid];
   if (!ch) return null;
-  const base = STATS.map((_, i) => grow(ch.b[i], ch.c[i], LEVEL) + ch.la[i]);
+  const level = unit.level === undefined ? LEVEL : Math.max(1, Math.min(LEVEL, unit.level | 0));
+  const base = STATS.map((_, i) => grow(ch.b[i], ch.c[i], level) + ch.la[i]);
   const flat = { Hp: 0, Attack: 0, Defense: 0, Speed: 0 };
   const pct = { Hp: 0, Attack: 0, Defense: 0 };
   const extra = {};
@@ -108,3 +140,18 @@ export function compute(data, cid, unit = {}, weapon = null, group = null) {
   out.CriticalDamage = r2(50 + (extra.CriticalDamage || 0));
   return out;
 }
+
+/** Stats propios de un arma ({ Hp, Attack, Defense }) con su nivel, ascension no (solo da %), amplificacion y tier de nivel. */
+export function weaponStats(data, weapon) {
+  const w = weapon && data.weapons[weapon.id];
+  if (!w) return null;
+  const level = Math.max(1, Math.min(LEVEL, weapon.level | 0 || 1));
+  const tier = (data.tiers.find(([, max]) => max >= level) || data.tiers[data.tiers.length - 1])[0];
+  const amp = Math.max(0, Math.min(100, weapon.amp | 0));
+  const out = {};
+  STATS.forEach((k, i) => { out[k] = grow(w.s[i], w.g[i], level) + Math.floor((w.a[i] * amp) / 100) + w.l[tier][i]; });
+  return out;
+}
+
+/** Stats minimos de un personaje reclamado sin nada mas (nivel 1, sin dupes, potencial, arma ni uniparts): el "suelo" del rango. */
+export const floorStats = (data, cid) => compute(data, cid, { dupes: 0, potential: 0, level: 1 }, null, null);

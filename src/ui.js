@@ -128,6 +128,7 @@ export function showTip(target, info) {
       })),
     info.line && h("span", {}, info.line),
     ...(info.lines || []).map((line) => h("span", {}, line))].filter(Boolean));   // replaceChildren(undefined) escribiria el texto "undefined"
+  el.classList.toggle("left", info.align === "left");
   el.hidden = false;
   const rect = target.getBoundingClientRect();
   const box = el.getBoundingClientRect();

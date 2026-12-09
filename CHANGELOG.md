@@ -3,7 +3,18 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
-## 0.6.0
+## 0.5.1 (hotfix)
+- **PROFILE**: tarjeta de cuenta horizontal (avatar a la izquierda, datos a la derecha) que ocupa mucho menos alto.
+- **Menús**: pestañas y paneles con el nuevo estilo (pestaña elegida #6b6b6b, borde #454545, no elegidas #1e1f22); la caja de objetos usa fondo #252527 y borde #000.
+- **EDIT PROFILE – Characters**: sliders Ascension (0-6), Potential (0-5) y Level (0-100); sin reclamar se ven los 3 sliders (apagados) y debajo "Claim character"; reclamado se activan (Potential solo si el personaje lo admite). Todas las filas miden lo mismo. El Level se guarda ahora en `data_unit` (los datos antiguos siguen siendo válidos: sin nivel = nivel 1).
+- **EDIT PROFILE – Weapons**: sliders Ascension (0-4), Amplify (0-100) y Level (0-100) con el mismo comportamiento.
+- **Build character**: muestra los datos del arma elegida (Ascension, Level, Amplify y sus stats), cada pieza tiene dos dropdowns (Stat Type y Value) y todos los dropdowns son propios de la app, no los del sistema.
+- **Tooltips** de Characters y Weapons con el formato nuevo (Ascension/Potential/Level y stats; armas con Ascension/Amplify/Level y stats).
+- **Rangos**: la base del personaje ya no cuenta; reclamar deja la barra vacía y se llena con nivel, dupes, potencial, arma y uniparts.
+- **Filtros** como botones tipo STYLE: personajes (Element, Tier, Weapon type) y armas (Weapon type, Tier), en VIEW y en EDIT.
+- El bot conserva el Level de la Activity al editar dupes.
+
+## 0.5.0
 - **PROFILE rehecho**: pestañas Roster / Characters / Weapons. Roster: cada unidad con su barra de rango C/B/A/S (media de HP, ATK, DEF y SPD de su build frente al máximo de `manifest_profile_rank.json`; C <40 %, B 40–70 %, A 70–90 %, S ≥90 %, con el mejor de sus 3 grupos de Unipart) y "Reveal build". Characters y Weapons: cuadrículas con lo no obtenido en gris y tooltips (título con el color del elemento, nombre, Dupes / Potential, Ascension / Amplified).
 - **EDIT PROFILE**: "Claim character/weapon", ✕ para quitar, sliders con el número dentro (mantén 3 s para ir más despacio): armas Level 0-100, Ascension 0-4, Amplify 0-100; personajes Ascension 0-6 (= dupes) y Potential 0-5 si lo tiene. "Build character": arma (solo las tuyas y compatibles) y 3 grupos de Unipart (material + Arms/Chest/Legs con estrellas, atributo y número), con panel de stats por grupo y diferencia entre grupos.
 - Tarjeta de perfil: NAME @usuario, UUID, personajes y armas obtenidos/disponibles, "Open profile" (`discord.com/users/{id}`) y "Share profile" (enlace de la Activity con `referrer_id`). Abrir tu propio `referrer_id` ya no abre tu perfil como si fuera ajeno.

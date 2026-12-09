@@ -13,7 +13,7 @@ squad.configureZlib({
 const vectors = JSON.parse(readFileSync(new URL("./vectors.json", import.meta.url), "utf8"));
 
 for (const { data, text } of vectors.units) {                      // data_unit: igual que Python
-  const expected = Object.fromEntries(Object.entries(data).map(([k, [dupes, potential]]) => [k, { dupes, potential }]));
+  const expected = Object.fromEntries(Object.entries(data).map(([k, [dupes, potential, level]]) => [k, { dupes, potential, level }]));
   assert.deepEqual(profile.unpackUnits(text), expected, `unpack ${text}`);
   assert.equal(profile.packUnits(expected), text, `pack ${text}`);
 }
@@ -34,7 +34,7 @@ for (const bad of ["!!!", "AAAA", "Zm9v", "AgGB", "AgA", "AQGB", "Ag" + "A".repe
   assert.throws(() => profile.unpackGear(bad), bad.slice(0, 8));
   assert.throws(() => profile.unpackSave(bad), bad.slice(0, 8));
 }
-assert.equal(profile.packUnits({ 3: { dupes: 99, potential: 99 } }), profile.packUnits({ 3: { dupes: 6, potential: 5 } }));   // se recorta
+assert.equal(profile.packUnits({ 3: { dupes: 99, potential: 99, level: 999 } }), profile.packUnits({ 3: { dupes: 6, potential: 5, level: 100 } }));   // se recorta
 assert.throws(() => profile.packUnits({ 0: { dupes: 1 } }));
 assert.throws(() => profile.packUnits({ [2 ** 31]: { dupes: 1 } }));
 assert.equal(profile.packUnits({ 5: { dupes: 0 }, 10011605: { dupes: 2 } }), profile.packUnits({ 10011605: { dupes: 2 }, 5: { dupes: 0 } }));

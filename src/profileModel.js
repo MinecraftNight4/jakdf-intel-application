@@ -1,7 +1,7 @@
 // Logica (sin interfaz) del perfil: stats de la build de un personaje, mejor grupo y recuentos.
 import { emptyBuild } from "../shared/profileCodec.js";
-import { compute, weaponFits } from "../shared/stats.js";
-import { rankOf } from "./rank.js";
+import { compute, floorStats, weaponFits } from "../shared/stats.js";
+import { rankLetter, rankOf, totalProgress } from "./rank.js";
 
 /** Arma equipada en la build: { id, level, stage, amp } leida de data_gear, o null si no esta cargada en la cuenta. */
 export function equippedWeapon(profile, build) {
@@ -16,14 +16,17 @@ export function characterReport(data, profile, cid) {
   const build = profile.save[cid] || emptyBuild();
   const weapon = equippedWeapon(profile, build);
   const max = data.max[cid];
+  const floor = floorStats(data, cid);
   const groups = build.groups.map((g) => (g.series ? compute(data, cid, unit, weapon, g) : null));
   let best = -1, bestProgress = -1;
   groups.forEach((stats, i) => {
-    const p = stats ? rankOf(stats, max).progress : -1;
+    const p = stats ? rankOf(stats, max, floor).progress : -1;      // el mejor grupo = el de mas stats
     if (p > bestProgress) { best = i; bestProgress = p; }
   });
-  const stats = best >= 0 ? groups[best] : compute(data, cid, unit, weapon, null);
-  return { build, weapon, groups, best, stats, ...rankOf(stats, max) };
+  const stats = best >= 0 ? groups[best] : compute(data, cid, unit, weapon, null);   // sin grupos: personaje + arma
+  const statsProgress = rankOf(stats, max, floor).progress;
+  const progress = totalProgress(statsProgress, unit, hasPotential(data, cid));
+  return { build, weapon, groups, best, stats, statsProgress, progress, rank: rankLetter(progress) };
 }
 
 /** Armas de la cuenta que puede usar un personaje. */

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { weaponStats } from "../shared/stats.js";
 import { characterReport, compatibleWeapons, hasPotential, statDiff } from "../src/profileModel.js";
 const data = JSON.parse(readFileSync(new URL("../public/calc.json", import.meta.url), "utf8"));
 const p = (def, rarity, vi) => ({ def, rarity, vi });
 const profile = {
-  units: { 10011605: { dupes: 6, potential: 0 }, 10020010: { dupes: 0, potential: 5 } },
+  units: { 10011605: { dupes: 6, potential: 0, level: 100 }, 10020010: { dupes: 0, potential: 5, level: 100 } },
   gear: { 716002: { level: 100, stage: 4, amp: 100, dupes: 0 }, 701019: { level: 1, stage: 0, amp: 0, dupes: 0 } },
   save: { 10011605: { weapon: 716002, groups: [
     { series: 101, pieces: [p("104", 4, 0), p("203", 4, 3), p("303", 4, 1)] },
@@ -24,4 +25,17 @@ assert.deepEqual(compatibleWeapons(data, profile, "10011605"), ["716002"]);
 assert.deepEqual(compatibleWeapons(data, profile, "10020010"), []);
 assert.equal(hasPotential(data, "10020010"), true);
 assert.equal(hasPotential(data, "10011605"), false);
+const fresh = { units: { 10011605: { dupes: 0, potential: 0, level: 1 } }, gear: {}, save: {} };       // recien reclamado: la barra esta vacia
+assert.equal(characterReport(data, fresh, "10011605").progress, 0);
+const lv = { ...fresh, units: { 10011605: { dupes: 0, potential: 0, level: 100 } } };
+assert.ok(characterReport(data, lv, "10011605").progress > 0, "subir de nivel carga la barra");
+const dp = { ...fresh, units: { 10011605: { dupes: 6, potential: 0, level: 1 } } };
+assert.ok(characterReport(data, dp, "10011605").progress > 0, "los dupes cargan la barra");
+const pot = { ...fresh, units: { 10020010: { dupes: 0, potential: 5, level: 1 } } };
+assert.ok(characterReport(data, pot, "10020010").progress > 0, "el potencial carga la barra");
+const full = { units: { 10011605: { dupes: 6, potential: 0, level: 100 } }, gear: profile.gear, save: profile.save };
+assert.ok(characterReport(data, full, "10011605").progress > characterReport(data, lv, "10011605").progress);
+const ws = weaponStats(data, { id: "716002", level: 100, stage: 4, amp: 100 });
+assert.ok(ws.Hp > 0 && ws.Attack > 0 && ws.Defense > 0 && ws.Speed === undefined);
+assert.ok(weaponStats(data, { id: "716002", level: 1, stage: 0, amp: 0 }).Attack < ws.Attack);
 console.log("OK: modelo del perfil");
