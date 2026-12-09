@@ -134,7 +134,10 @@ export function compute(data, cid, unit = {}, weapon = null, group = null) {
   }
 
   const out = {};
-  STATS.forEach((k, i) => { out[k] = base[i] + Math.floor((base[i] * Math.round(pct[k] * 100)) / 10000) + Math.floor(flat[k]); });
+  STATS.forEach((k, i) => { 
+    const full = base[i] + Math.floor(flat[k]); 
+    out[k] = full + Math.floor((full * Math.round(pct[k] * 100)) / 10000); 
+  });
   out.Speed = ch.b[3] + flat.Speed + (extra.Speed || 0);
   out.CriticalRate = r2(5 + (extra.CriticalRate || 0));
   out.CriticalDamage = r2(50 + (extra.CriticalDamage || 0));
