@@ -106,6 +106,7 @@ export async function calendarScreen(app) {
       const left = span.left * total, width = span.width * total;
       const style = `left:${left}px;width:${width}px;--c:${barColor(item)}${span.sepAt ? `;--sep:${(span.sepAt * 100).toFixed(2)}%` : ""}`;
       const bar = h("button", { class: `cbar ${item.kind}${span.sepAt ? " fade" : ""}${span.openStart ? " os" : ""}${span.openEnd ? " oe" : ""}`, style, title: item.name, onClick: () => itemDialog(item) },
+        ...span.ticks.map((x) => h("i", { class: "ctick", style: `left:${(x * 100).toFixed(3)}%` })),
         h("span", { class: "cinner" }, logoBox(item.logo), h("span", { class: "cname" }, item.name)),
         span.sepAt ? h("i", { class: "csepl" }) : null);
       out.push(h("div", { class: "crow" }, bar));

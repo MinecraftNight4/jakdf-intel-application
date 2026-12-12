@@ -30,11 +30,19 @@ export const fraction = (ms, from, to) => Math.min(1, Math.max(0, (ms - from) / 
 
 const sec = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) * 1000 : 0);
 
+/** ``extra_date`` -> ms ordenados y sin repetir; descarta lo que no cae dentro de la barra: ts < inicio o ts >= fin (si hay fin). */
+export function eventMarks(extra, start, end) {
+  const list = Array.isArray(extra) ? extra : [];
+  const ms = list.map(sec).filter((t) => t && t >= start && (!end || t < end));
+  return [...new Set(ms)].sort((a, b) => a - b);
+}
+
 const logoUri = (b64) => (b64 ? (String(b64).startsWith("data:") ? b64 : `data:image/webp;base64,${b64}`) : "");
 
 /**
  * date.json (``{calendar:{gacha:[],event:[]}}``) -> barras en ms (0 = sin dato):
- * ``{id, kind, name, start, end, ext, bannerEnd, eventEnd, storeEnd, units, gear, text, logo}``.
+ * ``{id, kind, name, start, end, sep, marks, bannerEnd, eventEnd, storeEnd, units, gear, text, logo}``.
+ * ``marks`` (solo eventos) = ``extra_date`` en ms: puntos de la linea (fases / TIMEGATE) que se dibujan dentro de la barra.
  * ``logos`` = {uuid: base64} de last.json, por si date.json no trae el logo de ese UUID.
  */
 export function normalize(json, now = Date.now(), logos = {}) {
@@ -48,13 +56,14 @@ export function normalize(json, now = Date.now(), logos = {}) {
     if (!end) continue;
     const id = String(g.read_uuid);
     items.push({ id, kind: "gacha", name: g.read_name || "GACHA", start: sec(g.banner_start), end,
-      sep: sep && sep < end ? sep : 0, bannerEnd, eventEnd, storeEnd: store, units: g.list_unit || [], gear: g.list_gear || [], text: "",
+      sep: sep && sep < end ? sep : 0, marks: [], bannerEnd, eventEnd, storeEnd: store, units: g.list_unit || [], gear: g.list_gear || [], text: "",
       logo: logoUri(g.article_logo || logos[id]) });
   }
   for (const e of cal.event || []) {
     const id = String(e.article_uuid);
-    items.push({ id, kind: "event", name: e.article_name || "EVENT", start: sec(e.start_date),
-      end: e.expire_date > 0 ? sec(e.expire_date) : 0, sep: 0, bannerEnd: 0, eventEnd: 0, storeEnd: 0, units: [], gear: [], text: e.extra_text || "",
+    const start = sec(e.start_date), end = e.expire_date > 0 ? sec(e.expire_date) : 0;
+    items.push({ id, kind: "event", name: e.article_name || "EVENT", start,
+      end, sep: 0, marks: eventMarks(e.extra_date, start, end), bannerEnd: 0, eventEnd: 0, storeEnd: 0, units: [], gear: [], text: e.extra_text || "",
       logo: logoUri(e.article_logo || logos[id]) });
   }
   return items.filter((i) => !i.end || i.end > now).sort((a, b) => (a.start || 0) - (b.start || 0) || (a.end || Infinity) - (b.end || Infinity));
@@ -84,13 +93,15 @@ export function barColor(item) {
   return `hsl(${hue} 62% ${item.kind === "gacha" ? 52 : 46}%)`;
 }
 
-/** Posicion de una barra dentro de la ventana: {left, width, sepAt} (0..1; ``sepAt`` = donde empieza la parte que se desvanece, 0..1 dentro de la barra) o null si queda fuera. */
+/** Posicion de una barra dentro de la ventana: {left, width, sepAt, ticks} (0..1; ``sepAt`` = donde empieza la parte que se desvanece, 0..1 dentro de la barra; ``ticks`` = puntos de ``marks`` dentro de la barra, 0..1) o null si queda fuera. */
 export function barSpan(item, from, to) {
   const s = item.start || from, e = item.end || to;
   if (e <= from || s >= to) return null;
   const left = fraction(s, from, to), right = fraction(e, from, to);
   const sepAt = item.sep && item.sep > s && item.sep < e ? (fraction(item.sep, from, to) - left) / Math.max(right - left, 1e-9) : 0;
-  return { left, width: Math.max(0.004, right - left), sepAt: sepAt > 0 && sepAt < 1 ? sepAt : 0, openStart: !item.start, openEnd: !item.end };
+  const span = Math.max(right - left, 1e-9);
+  const ticks = (item.marks || []).filter((t) => t > s && t < e && t > from && t < to).map((t) => (fraction(t, from, to) - left) / span).filter((x) => x > 0 && x < 1);
+  return { left, width: Math.max(0.004, right - left), sepAt: sepAt > 0 && sepAt < 1 ? sepAt : 0, ticks, openStart: !item.start, openEnd: !item.end };
 }
 
 /** Cuantas semanas hay que dibujar: desde 1 semana antes de la actual hasta 1 semana despues de lo ultimo listado (max 12). */

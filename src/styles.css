@@ -435,6 +435,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .cal .cbar.os { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
 .cal .cbar.oe { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
 .cal .cbar .csepl { position: absolute; top: 0; bottom: 0; left: var(--sep); border-left: 3px dashed #2b2b2b; }
+.cal .cbar .ctick { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px dashed #2b2b2b; pointer-events: none; }
 .cal .cinner { position: sticky; left: 6px; display: inline-flex; align-items: center; gap: 10px; height: 100%; padding: 0 16px 0 6px; max-width: 100%; box-sizing: border-box; }
 .cal .cname { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 #0007; }
 .cal .cbar:hover { filter: brightness(1.12); }
