@@ -83,7 +83,7 @@ footer { flex: none; display: flex; justify-content: space-between; align-items:
 /* ---------- scroll con barra siempre visible ---------- */
 .sb { position: relative; min-height: 0; }
 .sb.fill { flex: 1; }
-.sb-view { height: 100%; overflow-y: auto; padding-right: 20px; scrollbar-width: none; overscroll-behavior: contain; }
+.sb-view { height: 100%; overflow-y: auto; padding-right: 20px; scrollbar-width: none; overscroll-behavior: auto; }
 .sb-view::-webkit-scrollbar { display: none; }
 .sb-track { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; background: #031414; border: 2px solid #000; touch-action: none; }
 .sb-track.off .sb-thumb { display: none; }
@@ -478,7 +478,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 @supports not selector(::-webkit-scrollbar) { .cal .cscroll, .dscroll, .dragbox { scrollbar-width: thin; scrollbar-color: #3fe0e0 #031414; } }
 
 /* ================= POP-UP: el contenido se desplaza por dentro y los botones quedan dentro del cuadro ================= */
-.dscroll { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 14px; margin-right: -14px; overscroll-behavior: contain; }
+.dscroll { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 14px; margin-right: -14px; overscroll-behavior: auto; }
 .dialog .actions { flex: none; }
 .dlogo.zoom { cursor: zoom-in; }
 
