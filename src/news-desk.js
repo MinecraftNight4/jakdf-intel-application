@@ -2,7 +2,7 @@ import "./news-desk.css";
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
 import { inDiscord } from "./remote.js";
-import { scrollbox } from "./ui.js";
+import { dialog, scrollbox } from "./ui.js";
 
 const media = (url) => `/api/media?u=${encodeURIComponent(url)}`;
 const date = (stamp) => stamp ? new Date(stamp * 1000).toLocaleDateString("en-GB", {timeZone:"UTC"}) : "";
@@ -35,23 +35,26 @@ function cleanBody(source) {
   walk(main);
   return main;
 }
-function renderArticle(slot, article, back) {
+function renderArticle(article) {
   const content = h("div",{class:"article-content"});
   const body = cleanBody(article.body);
   if (body) content.append(...body.childNodes);
+  const category = h("p",{class:"article-category"},article.category);
   const official = article.official ? h("button",{class:"btn green",onClick:()=>external(article.official)},"Open official website") : null;
-  const reader = h("article",{class:"article-reader"},
-    h("div",{class:"article-actions"},h("button",{class:"btn back",onClick:back},"‹ Back to news"),official),
-    h("p",{class:"article-category"},article.category),h("h2",{},article.title),
-    scrollbox(content,"article-scroll fill"));
-  slot.replaceChildren(reader);
+  dialog(article.title,[category,content],(close)=>[official,h("button",{class:"btn back",onClick:close},"Close")].filter(Boolean),{cls:"article-dialog"});
+}
+function countdown(seconds) {
+  const s=Math.max(0,Math.floor(seconds));
+  const d=Math.floor(s/86400), hh=Math.floor((s%86400)/3600), mm=Math.floor((s%3600)/60);
+  const pad=(n)=>String(n).padStart(2,"0");
+  return d>0 ? `${d}d ${hh}h` : `${pad(hh)}:${pad(mm)}:${pad(s%60)}`;
 }
 export async function mountNewsDesk(slot) {
   const data = await request("/api/news-desk");
   if (!slot.isConnected) return;
   const showDesk = () => renderDesk(data);
   const openArticle = async (id) => {
-    try { const result = await request(`/api/news-desk?article=${encodeURIComponent(id)}`); if(slot.isConnected) renderArticle(slot,result.article,showDesk); }
+    try { const result = await request(`/api/news-desk?article=${encodeURIComponent(id)}`); if(slot.isConnected) renderArticle(result.article); }
     catch(error) { console.warn("No se pudo abrir el artículo:",error); }
   };
   function renderDesk(desk) {
@@ -81,10 +84,14 @@ export async function mountNewsDesk(slot) {
         if(s.video) mediaNode=h("video",{src:media(s.media),muted:true,playsInline:true,preload:"metadata",onEnded:()=>advance(index+1),onError:()=>{if(index===i)advance(index+1);}});
         else if(s.media) mediaNode=h("img",{src:media(s.media),alt:"",draggable:"false"});
         else mediaNode=h("div",{class:"desk-no-media"},icon("breaking_news_alt_1"));
-        track.append(h("button",{class:"desk-slide",onClick:()=>external(s.url),title:s.text},mediaNode,h("span",{class:"desk-caption"},s.text)));
+        const remaining = s.expire ? h("span",{class:"desk-countdown"}) : null;
+        track.append(h("button",{class:"desk-slide",onClick:()=>external(s.url),title:s.text},mediaNode,h("span",{class:"desk-caption"},s.text,remaining)));
         dots.append(h("button",{class:`desk-dot${i===0?" on":""}`,"aria-label":`News ${i+1}`,onClick:()=>advance(i)}));
       });
       track.addEventListener("scroll",()=>{const n=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));if(n!==index){index=n;update();}},{passive:true});
+      const tickCountdowns=()=>{ const now=Date.now()/1000; [...track.children].forEach((slide,i)=>{ const node=slide.querySelector(".desk-countdown"); if(node) node.textContent=` · ⌛ ${countdown(slides[i].expire-now)}`; }); };
+      tickCountdowns();
+      const countdownClock=setInterval(()=>{ if(!root.isConnected){clearInterval(countdownClock);return;} tickCountdowns(); },1000);
       carousel.append(track,slides.length>1?h("button",{class:"desk-nav prev","aria-label":"Previous",onClick:()=>advance(index-1)},"‹"):null,
         slides.length>1?h("button",{class:"desk-nav next","aria-label":"Next",onClick:()=>advance(index+1)},"›"):null,slides.length>1?dots:null);
       carousel.addEventListener("pointerenter",()=>{paused=true;clearTimeout(timer);});
