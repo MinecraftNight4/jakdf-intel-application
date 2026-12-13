@@ -74,27 +74,49 @@ export async function mountNewsDesk(slot) {
     else {
       const track=h("div",{class:"desk-track"}), dots=h("div",{class:"desk-dots"});
       let index=0, timer=0, paused=false;
-      const advance=(n)=>{ index=(n+slides.length)%slides.length; track.scrollTo({left:index*track.clientWidth,behavior:"smooth"}); update(); };
+      const slideStates=slides.map(()=>({longText:false,textDone:false,videoDone:false,textDuration:0}));
+      const finishIfReady=(i)=>{const state=slideStates[i];if(state.textDone&&(!slides[i].video||state.videoDone))advance(i+1);};
+      const advance=(n)=>{index=(n+slides.length)%slides.length;track.scrollTo({left:index*track.clientWidth,behavior:"smooth"});update();};
       const update=()=>{
-        clearTimeout(timer); [...dots.children].forEach((d,i)=>d.classList.toggle("on",i===index));
-        [...track.querySelectorAll("video")].forEach((v,i)=>{ if(i===index){v.muted=true;v.play().catch(()=>advance(index+1));} else {v.pause();try{v.currentTime=0;}catch{}} });
-        if(!paused && slides.length>1 && !slides[index].video) timer=setTimeout(()=>advance(index+1),8000);
+        clearTimeout(timer);
+        [...dots.children].forEach((d,i)=>d.classList.toggle("on",i===index));
+        [...track.querySelectorAll(".desk-caption-text")].forEach((node,i)=>{node.classList.toggle("is-active",i===index);node.style.animationPlayState=(!paused&&i===index)?"running":"paused";});
+        [...track.querySelectorAll("video")].forEach((v,i)=>{
+          if(i===index){v.muted=true;v.play().catch(()=>{slideStates[i].videoDone=true;if(!slideStates[i].longText)advance(i+1);else finishIfReady(i);});}
+          else{v.pause();try{v.currentTime=0;}catch{}}
+        });
+        if(paused||slides.length<2)return;
+        const state=slideStates[index],slide=slides[index];
+        state.textDone=!state.longText;state.videoDone=!slide.video;
+        if(state.longText)timer=setTimeout(()=>{state.textDone=true;finishIfReady(index);},state.textDuration);
+        else if(!slide.video)timer=setTimeout(()=>advance(index+1),8000);
       };
       slides.forEach((s,i)=>{
         let mediaNode;
-        if(s.video) mediaNode=h("video",{src:media(s.media),muted:true,playsInline:true,preload:"metadata",onEnded:()=>advance(index+1),onError:()=>{if(index===i)advance(index+1);}});
+        if(s.video) mediaNode=h("video",{src:media(s.media),muted:true,playsInline:true,preload:"metadata",onEnded:()=>{slideStates[i].videoDone=true;if(!slideStates[i].longText&&index===i)advance(i+1);else finishIfReady(i);},onError:()=>{slideStates[i].videoDone=true;if(!slideStates[i].longText&&index===i)advance(i+1);else finishIfReady(i);}});
         else if(s.media) mediaNode=h("img",{src:media(s.media),alt:"",draggable:"false"});
         else mediaNode=h("div",{class:"desk-no-media"},icon("breaking_news_alt_1"));
-        const remaining = s.expire ? h("span",{class:"desk-countdown","data-expire":String(s.expire)}) : null;
-        track.append(h("button",{class:"desk-slide",onClick:()=>external(s.url),title:s.text},mediaNode,h("span",{class:"desk-caption"},s.text,remaining)));
+        const remaining=s.expire?h("span",{class:"desk-countdown","data-expire":String(s.expire)}):null;
+        const captionText=h("span",{class:"desk-caption-text"},s.text||"");
+        const captionViewport=h("span",{class:"desk-caption-viewport"},captionText);
+        track.append(h("button",{class:"desk-slide",onClick:()=>external(s.url),title:s.text},mediaNode,h("span",{class:"desk-caption"},captionViewport,remaining)));
         dots.append(h("button",{class:`desk-dot${i===0?" on":""}`,"aria-label":`News ${i+1}`,onClick:()=>advance(i)}));
       });
       track.addEventListener("scroll",()=>{const n=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));if(n!==index){index=n;update();}},{passive:true});
+      const measureCaptions=()=>{
+        [...track.querySelectorAll(".desk-caption-viewport")].forEach((viewport,i)=>{
+          const textNode=viewport.querySelector(".desk-caption-text");
+          const overflow=Math.ceil(textNode.scrollWidth-viewport.clientWidth);
+          const state=slideStates[i];state.longText=overflow>2;
+          if(state.longText){state.textDuration=Math.max(1800,Math.ceil((overflow+viewport.clientWidth)/45*1000));textNode.style.setProperty("--desk-shift",String(-overflow)+"px");textNode.style.animationDuration=state.textDuration+"ms";}
+        });
+        update();
+      };
       carousel.append(track,slides.length>1?h("button",{class:"desk-nav prev","aria-label":"Previous",onClick:()=>advance(index-1)},"‹"):null,
         slides.length>1?h("button",{class:"desk-nav next","aria-label":"Next",onClick:()=>advance(index+1)},"›"):null,slides.length>1?dots:null);
       carousel.addEventListener("pointerenter",()=>{paused=true;clearTimeout(timer);});
       carousel.addEventListener("pointerleave",()=>{paused=false;update();});
-      requestAnimationFrame(update);
+      requestAnimationFrame(measureCaptions);
     }
     const switcher=h("button",{class:"desk-switch",onClick:()=>{
       const mode=root.dataset.mode==="carousel"?"list":"carousel";root.dataset.mode=mode;
