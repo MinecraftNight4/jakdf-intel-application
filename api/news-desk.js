@@ -28,12 +28,13 @@ function slidesFrom(last) {
     return [{ id: String(item.entry ?? i), text, url, media, video, expire }];
   });
 }
-function summaries(index) {
+function summaries(index, last) {
+  const expiryById = new Map(Object.values(last?.news_list || {}).map((item) => [String(item?.entry ?? ""), Number(item?.item_expire ?? item?.expire ?? 0)]));
   return (Array.isArray(index?.articles) ? index.articles : []).flatMap((item) => {
     const id = String(item?.id ?? ""), title = String(item?.title ?? "").replace(/\s+/g, " ").trim();
     if (!/^\d{1,12}$/.test(id) || !title) return [];
     const color = /^[\da-f]{6}$/i.test(String(item.color || "")) ? item.color.toLowerCase() : "43d7d7";
-    return [{ id, title, type: String(item.type || "news"), color, posted: Number(item.posted) || 0, logo: safeUrl(item.logo) }];
+    return [{ id, title, type: String(item.type || "news"), color, posted: Number(item.posted) || 0, expire: expiryById.get(id) || 0, logo: safeUrl(item.logo) }];
   });
 }
 function articleFrom(html, id) {
