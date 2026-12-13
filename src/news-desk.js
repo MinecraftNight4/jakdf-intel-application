@@ -2,6 +2,7 @@ import "./news-desk.css";
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
 import { inDiscord } from "./remote.js";
+import { scrollbox } from "./ui.js";
 
 const media = (url) => `/api/media?u=${encodeURIComponent(url)}`;
 const date = (stamp) => stamp ? new Date(stamp * 1000).toLocaleDateString("en-GB", {timeZone:"UTC"}) : "";
@@ -29,17 +30,21 @@ function cleanBody(source) {
     }
     walk(node);
   });
-  walk(doc.body);
-  return doc.body.querySelector("main");
+  const main = doc.querySelector("main");
+  if (!main) return null;
+  walk(main);
+  return main;
 }
 function renderArticle(slot, article, back) {
   const content = h("div",{class:"article-content"});
   const body = cleanBody(article.body);
   if (body) content.append(...body.childNodes);
   const official = article.official ? h("button",{class:"btn green",onClick:()=>external(article.official)},"Open official website") : null;
-  slot.replaceChildren(h("article",{class:"article-reader"},
+  const reader = h("article",{class:"article-reader"},
     h("div",{class:"article-actions"},h("button",{class:"btn back",onClick:back},"‹ Back to news"),official),
-    h("p",{class:"article-category"},article.category),h("h2",{},article.title),content));
+    h("p",{class:"article-category"},article.category),h("h2",{},article.title),
+    scrollbox(content,"article-scroll fill"));
+  slot.replaceChildren(reader);
 }
 export async function mountNewsDesk(slot) {
   const data = await request("/api/news-desk");
@@ -59,7 +64,7 @@ export async function mountNewsDesk(slot) {
       rows.append(h("button",{class:"article-row",style:`--stripe:#${article.color}`,onClick:()=>openArticle(article.id)},
         thumb,h("span",{class:"article-copy"},h("b",{},article.title),h("small",{},`${article.type}${article.posted ? ` · ${date(article.posted)}` : ""}`))));
     });
-    pane.append(rows); root.append(carousel,pane);
+    pane.append(scrollbox(rows,"fill")); root.append(carousel,pane);
     const slides = (desk.slides || []).filter((s)=>!s.expire || s.expire>Date.now()/1000);
     if (!slides.length) carousel.append(h("div",{class:"news empty"},icon("breaking_news_alt_1"),"No news right now"));
     else {
@@ -77,7 +82,7 @@ export async function mountNewsDesk(slot) {
         else if(s.media) mediaNode=h("img",{src:media(s.media),alt:"",draggable:"false"});
         else mediaNode=h("div",{class:"desk-no-media"},icon("breaking_news_alt_1"));
         track.append(h("button",{class:"desk-slide",onClick:()=>external(s.url),title:s.text},mediaNode,h("span",{class:"desk-caption"},s.text)));
-        dots.append(h("button",{class:`desk-dot${i===0?" on":""}`, "aria-label":`News ${i+1}`,onClick:()=>advance(i)}));
+        dots.append(h("button",{class:`desk-dot${i===0?" on":""}`,"aria-label":`News ${i+1}`,onClick:()=>advance(i)}));
       });
       track.addEventListener("scroll",()=>{const n=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));if(n!==index){index=n;update();}},{passive:true});
       carousel.append(track,slides.length>1?h("button",{class:"desk-nav prev","aria-label":"Previous",onClick:()=>advance(index-1)},"‹"):null,
