@@ -1,11 +1,17 @@
 // Datos publicos del repositorio de respaldo (lista de unidades, calendario, creditos, cambios) e imagenes de unidades.
 // Dentro de la Activity Discord bloquea los dominios externos (CSP): hay que declarar "URL Mappings" en el Developer Portal
 //   /gh  -> raw.githubusercontent.com        /cdn -> cdn.jsdelivr.net
+//   /tw  -> pbs.twimg.com                    /kj8 -> asset.kj8-thegame.com     (imagenes de noticias y del calendario)
 // y las peticiones pasan por /.proxy/<prefijo>/... Fuera de Discord (navegador normal) se usa la URL directa.
 export const RAW = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main";
 export const CDN = "https://cdn.jsdelivr.net/gh/MinecraftNight4/jakdf-backup-data@HEAD";
 
-const MAPPINGS = { "raw.githubusercontent.com": "/gh", "cdn.jsdelivr.net": "/cdn" };
+const MAPPINGS = {
+  "raw.githubusercontent.com": "/gh",
+  "cdn.jsdelivr.net": "/cdn",
+  "pbs.twimg.com": "/tw",
+  "asset.kj8-thegame.com": "/kj8",
+};
 
 /** ¿Se esta ejecutando dentro del iframe de Discord? (Discord anade ``frame_id`` a la URL). */
 export const inDiscord = () => typeof location !== "undefined" && new URLSearchParams(location.search).has("frame_id");

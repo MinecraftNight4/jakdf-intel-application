@@ -31,6 +31,12 @@ Haz commit de **todo**, incluido `package-lock.json` y `public/` (pero no `.env`
 |---|---|
 | `/gh` | `raw.githubusercontent.com` |
 | `/cdn` | `cdn.jsdelivr.net` |
+| `/tw` | `pbs.twimg.com` |
+| `/kj8` | `asset.kj8-thegame.com` |
+
+`/tw` y `/kj8` sirven las imagenes de las noticias y del calendario (`icon` / `article_logo` de `last.json` y `date.json`, que ahora son URL
+y no base64): las de tweets vienen de `pbs.twimg.com` y las de las noticias oficiales de `asset.kj8-thegame.com`. Cada Prefix va solo con `/` delante
+(sin barra final) y cada Target sin `https://`. El proxy conserva el `?Expires=...&Signature=...` de las URL firmadas.
 
 La Activity pide `/.proxy/gh/...` (manifiestos `manifest/manifest_character.json`, `manifest_weapon.json`, `manifest_unipart.json`, date.json, last.json, créditos, changelog) y `/.proxy/cdn/...` (iconos `asset/character|weapon|unipart/{uuid}.png`). Sin esto verás el error "Couldn't load the units list".
 **Cuando cambie un formato de codigo del bot** (perfil o squadcode), ejecuta en el repo del bot `python tools/gen_codec_vectors.py <ruta>/test/vectors.json` y corre `npm test` aqui: si falla, los codecs de `shared/` hay que actualizarlos.
@@ -78,6 +84,7 @@ Prueba esto: PROFILE → *Edit my profile* → marca unos personajes → *Save*.
 - **"Discord rechazó el código"**: Client ID/Secret mal copiados en Vercel (¿redesplegaste después de cambiarlos?).
 - **"La base de datos no responde"**: URL/token de Turso, o cuota agotada.
 - **"Couldn't load the units list"**: faltan los URL Mappings `/gh` y `/cdn` (ver arriba) o el repositorio `jakdf-backup-data` no es público.
+- **Noticias o logos del calendario sin imagen (recuadro vacio / icono roto)**: faltan los mappings `/tw` y `/kj8`, o la URL firmada de `asset.kj8-thegame.com` ya caduco (`Expires`); en ese caso hay que regenerar `last.json` / `date.json`.
 - **Sin iconos de unidades**: revisa el mapping `/cdn` → `cdn.jsdelivr.net` (jsDelivr puede tardar unos minutos en ver un commit nuevo).
 
 ## Seguridad (lo importante)
@@ -104,7 +111,7 @@ Con `npm run dev` ves los cambios al instante.
 La pantalla principal lee `news_list` de un JSON publicado en GitHub a traves de `/api/news` (la Activity no puede llamar
 a dominios externos directamente). Por defecto usa
 `https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main/last.json`; para cambiarlo define la
-variable de entorno `NEWS_URL` en Vercel. Cada noticia necesita `text`, `http` (https), `icon` (imagen `data:image/...;base64,`)
+variable de entorno `NEWS_URL` en Vercel. Cada noticia necesita `text`, `http` (https), `icon` (URL https de la imagen; solo se aceptan `pbs.twimg.com` y `asset.kj8-thegame.com`; el base64 antiguo sigue funcionando)
 y `expire` (segundos unix; `0` = no caduca). Las caducadas no se muestran. El resultado se cachea 5 minutos en el CDN de Vercel.
 
 ## Iconos

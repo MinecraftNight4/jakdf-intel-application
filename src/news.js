@@ -3,6 +3,7 @@
 import { sdk } from "./discord.js";
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
+import { remote } from "./remote.js";
 
 const IDLE_MS = () => Number(window.__NEWS_IDLE_MS) || 8000;    // (la variable solo la usan las pruebas)
 
@@ -21,6 +22,14 @@ export function countdown(seconds) {
 
 const alive = (item, now = Date.now() / 1000) => !item.expire || item.expire > now;
 
+const noImage = () => h("div", { class: "noimg" }, icon("breaking_news_alt_1"));
+/** Imagen de la tarjeta por URL (pasa por el proxy de Discord). Las URL firmadas caducan: si falla, se muestra el recuadro vacio. */
+function newsImage(src) {
+  const img = h("img", { src: remote(src), alt: "", draggable: "false" });
+  img.addEventListener("error", () => img.replaceWith(noImage()), { once: true });
+  return img;
+}
+
 /** Cuadro 16:9 vacio (cargando / sin noticias). */
 export function newsPlaceholder(text) {
   return h("div", { class: "news empty" }, icon("breaking_news_alt_1"), h("span", {}, text));
@@ -36,7 +45,7 @@ export function newsCarousel(items) {
     const timer = item.expire ? h("span", { class: "cd" }) : null;
     const inner = h("span", { class: "mq-in" }, item.text, timer);
     return h("button", { class: "card", onClick: () => openLink(item.url), title: item.text },
-      item.image ? h("img", { src: item.image, alt: "", draggable: "false" }) : h("div", { class: "noimg" }, icon("breaking_news_alt_1")),
+      item.image ? newsImage(item.image) : noImage(),
       h("span", { class: "cap" }, h("span", { class: "mq" }, inner)));
   });
   const track = h("div", { class: "track" }, cards);

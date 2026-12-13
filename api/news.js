@@ -16,6 +16,18 @@ const httpsUrl = (value) => {
   try { return new URL(String(value)).protocol === "https:" ? String(value) : ""; } catch { return ""; }
 };
 
+// Imagenes: ahora llegan como URL https (antes eran ``data:image/...;base64,``). Solo se aceptan los dos origenes que la
+// Activity tiene mapeados en el Developer Portal (ver SETUP.md); el base64 antiguo sigue valiendo por compatibilidad.
+const IMAGE_HOSTS = new Set(["pbs.twimg.com", "asset.kj8-thegame.com"]);
+export function imageUrl(value) {
+  if (typeof value !== "string") return "";
+  if (/^data:image\/(webp|png|jpe?g);base64,/.test(value)) return value;
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" && IMAGE_HOSTS.has(u.host) ? u.href : "";
+  } catch { return ""; }
+}
+
 export function parseNews(json, now = Math.floor(Date.now() / 1000)) {
   const list = json && typeof json === "object" ? json.news_list : null;
   const entries = Array.isArray(list) ? list.map((v, i) => [String(i), v]) : Object.entries(list || {});
@@ -26,7 +38,7 @@ export function parseNews(json, now = Math.floor(Date.now() / 1000)) {
     if (expire && expire <= now) continue;                       // ya caduco
     const url = httpsUrl(item.http ?? item.url);
     const text = String(item.text ?? "").replace(/\s+/g, " ").trim();
-    const image = typeof item.icon === "string" && /^data:image\/(webp|png|jpe?g);base64,/.test(item.icon) ? item.icon : "";
+    const image = imageUrl(item.icon) || imageUrl(item.article_logo);
     if (!text || !url) continue;
     items.push({ id: String(item.entry ?? kind), kind, text, url, image, expire });
   }

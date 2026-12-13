@@ -2,7 +2,7 @@
 import { h, mount } from "../dom.js";
 import { barColor, barSpan, buildWeeks, dayLabel, fmtDate, fmtLong, fmtTime, isoWeek, normalize, readLast, timerText, visibleWeeks, weekCount } from "../calendarModel.js";
 import { icon } from "../icons.js";
-import { fetchCalendar, fetchLast } from "../remote.js";
+import { fetchCalendar, fetchLast, remote } from "../remote.js";
 import { errorScreen } from "./error.js";
 import { startLoading } from "../loading.js";
 import { go } from "../state.js";
@@ -14,7 +14,13 @@ const COOLDOWN = 60_000;                             // el refresco manual se pe
 const FILTERS = [["event", "Events"], ["gacha", "Gachas"], ["future", "Upcoming"]];
 const NOTE = "ℹ️ The date is from your timezone, not from Japan.";
 
-const logoBox = (src, zoom = false) => h("div", { class: `dlogo${zoom && src ? " zoom" : ""}`, onClick: zoom && src ? () => zoomImage(src) : null }, src ? h("img", { src, alt: "" }) : icon("broken_image"));
+const logoBox = (src, zoom = false) => {
+  const url = src ? remote(src) : "";                 // las URL de imagen pasan por el proxy de Discord (/tw, /kj8)
+  const box = h("div", { class: `dlogo${zoom && url ? " zoom" : ""}`, onClick: zoom && url ? () => zoomImage(url) : null },
+    url ? h("img", { src: url, alt: "" }) : icon("broken_image"));
+  box.querySelector("img")?.addEventListener("error", () => box.replaceWith(logoBox("")), { once: true });   // URL firmada caducada: icono vacio, sin zoom
+  return box;
+};
 const listLines = (label, list) => [h("p", { class: "dl" }, label), ...list.map((t) => h("p", { class: "dv" }, `- ${t}`))];
 const when = (ms, now = Date.now()) => (ms ? `${fmtLong(ms)} (🕒 ${timerText(ms, now)})` : "Not announced");
 const field = (label, ms) => [h("p", { class: "dl" }, label), h("p", { class: "dv" }, when(ms))];

@@ -37,13 +37,18 @@ export function eventMarks(extra, start, end) {
   return [...new Set(ms)].sort((a, b) => a - b);
 }
 
-const logoUri = (b64) => (b64 ? (String(b64).startsWith("data:") ? b64 : `data:image/webp;base64,${b64}`) : "");
+/** Logo: URL https (formato actual), ``data:`` ya armado o base64 suelto (formato antiguo, se asume WebP). */
+const logoUri = (v) => {
+  if (!v) return "";
+  const s = String(v);
+  return /^(https:\/\/|data:)/.test(s) ? s : `data:image/webp;base64,${s}`;
+};
 
 /**
  * date.json (``{calendar:{gacha:[],event:[]}}``) -> barras en ms (0 = sin dato):
  * ``{id, kind, name, start, end, sep, marks, bannerEnd, eventEnd, storeEnd, units, gear, text, logo}``.
  * ``marks`` (solo eventos) = ``extra_date`` en ms: puntos de la linea (fases / TIMEGATE) que se dibujan dentro de la barra.
- * ``logos`` = {uuid: base64} de last.json, por si date.json no trae el logo de ese UUID.
+ * ``logos`` = {uuid: URL (o base64 antiguo)} de last.json, por si date.json no trae el logo de ese UUID.
  */
 export function normalize(json, now = Date.now(), logos = {}) {
   const cal = json?.calendar && !Array.isArray(json.calendar) ? json.calendar : json || {};
@@ -69,7 +74,7 @@ export function normalize(json, now = Date.now(), logos = {}) {
   return items.filter((i) => !i.end || i.end > now).sort((a, b) => (a.start || 0) - (b.start || 0) || (a.end || Infinity) - (b.end || Infinity));
 }
 
-/** last.json -> {logos: {uuid: base64}, future: [{id, uuid, ts, text, logo}]} (solo marcas que aun no llegaron). */
+/** last.json -> {logos: {uuid: URL}, future: [{id, uuid, ts, text, logo}]} (solo marcas que aun no llegaron). */
 export function readLast(json, now = Date.now()) {
   const logos = {};
   for (const entry of Object.values(json?.news_list || {})) if (entry?.entry && entry.article_logo) logos[String(entry.entry)] = entry.article_logo;

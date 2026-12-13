@@ -3,6 +3,11 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.5
+- **Noticias y calendario con imagen por URL**: `last.json` / `date.json` ya no traen base64 sino la URL en `icon` y `article_logo`. `/api/news` solo acepta https de `pbs.twimg.com` y `asset.kj8-thegame.com` (el base64 antiguo sigue valiendo) y el calendario acepta URL o base64.
+- **URL Mappings nuevos (Developer Portal)**: `/tw` -> `pbs.twimg.com` y `/kj8` -> `asset.kj8-thegame.com`. Sin ellos las imagenes no cargan dentro de Discord.
+- Si una URL firmada ya caduco, la tarjeta muestra el recuadro vacio (y el logo del calendario el icono roto, sin zoom) en vez de una imagen rota.
+
 ## 0.5.2
 - Eliminados los relojes y contadores de zona horaria de la pantalla principal.
 - Los lectores aceptan manifiestos V2 indexados por ID y `manifest_uniparts.json` con `unipart_material` / `unipart_data`, manteniendo compatibilidad con los nombres anteriores.
