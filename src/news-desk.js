@@ -75,7 +75,7 @@ export async function mountNewsDesk(slot) {
       const track=h("div",{class:"desk-track"}), dots=h("div",{class:"desk-dots"});
       let index=0, timer=0, paused=false;
       const slideStates=slides.map(()=>({longText:false,textDone:false,videoDone:false,textDuration:0}));
-      const finishIfReady=(i)=>{const state=slideStates[i];if(state.textDone&&(!slides[i].video||state.videoDone))advance(i+1);};
+      const finishIfReady=(i)=>{if(slideStates[i].textDone)advance(i+1);};
       const advance=(n)=>{index=(n+slides.length)%slides.length;track.scrollTo({left:index*track.clientWidth,behavior:"smooth"});update();};
       const update=()=>{
         clearTimeout(timer);
