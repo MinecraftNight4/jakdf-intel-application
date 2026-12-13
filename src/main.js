@@ -17,8 +17,6 @@ import { loadPrefixColors, routes, sortRoster, state } from "./state.js";
 import * as S from "./squadState.js";
 import { toast } from "./ui.js";
 import "./styles.css";
-import "./debug-touch.js";
-import "./touch-scroll.js";
 
 configureZlib({ deflate: (b) => zlibSync(b, { level: 9 }), inflate: (b) => unzlibSync(b) });
 
