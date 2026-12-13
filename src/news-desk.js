@@ -35,13 +35,27 @@ function cleanBody(source) {
   walk(main);
   return main;
 }
+function articleTimestamp(stamp) {
+  const seconds = Number(stamp) || 0;
+  if (!seconds) return null;
+  const date = new Date(seconds * 1000);
+  const parts = new Intl.DateTimeFormat("en-US", {month:"short",day:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+  const part = (type) => parts.find((item) => item.type === type)?.value || "";
+  const month = ({Jan:"Ene",Feb:"Feb",Mar:"Mar",Apr:"Abr",May:"May",Jun:"Jun",Jul:"Jul",Aug:"Ago",Sep:"Sep",Oct:"Oct",Nov:"Nov",Dec:"Dic"})[part("month")] || part("month");
+  const absolute = `${month} ${part("day")}, ${part("year")} ${part("hour")}:${part("minute")}`;
+  const diff = Math.round((seconds - Date.now()/1000) / 60);
+  const relative = diff > 0 ? `In ${diff} min` : diff < 0 ? `${Math.abs(diff)} min ago` : "Now";
+  return `${absolute} (${relative})`;
+}
 function renderArticle(article) {
   const content = h("div",{class:"article-content"});
   const body = cleanBody(article.body);
   if (body) content.append(...body.childNodes);
   const category = h("p",{class:"article-category"},article.category);
+  const timestamp = articleTimestamp(article.posted);
+  const timeNode = timestamp ? h("p",{class:"article-timestamp"},timestamp) : null;
   const official = article.official ? h("button",{class:"btn green",onClick:()=>external(article.official)},"Open official website") : null;
-  dialog(article.title,[category,content],(close)=>[official,h("button",{class:"btn back",onClick:close},"Close")].filter(Boolean),{cls:"article-dialog"});
+  dialog(article.title,[category,timeNode,content].filter(Boolean),(close)=>[official,h("button",{class:"btn back",onClick:close},"Close")].filter(Boolean),{cls:"article-dialog"});
 }
 function countdown(seconds) {
   const s=Math.max(0,Math.floor(seconds));
