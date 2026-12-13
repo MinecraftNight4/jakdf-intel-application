@@ -28,12 +28,13 @@ function slidesFrom(last) {
     return [{ id: String(item.entry ?? i), text, url, media, video, expire }];
   });
 }
-function summaries(index) {
+function summaries(index, last) {
+  const expiryById = new Map(Object.values(last?.news_list || {}).map((item) => [String(item?.entry ?? ""), Number(item?.item_expire ?? item?.expire ?? 0)]));
   return (Array.isArray(index?.articles) ? index.articles : []).flatMap((item) => {
     const id = String(item?.id ?? ""), title = String(item?.title ?? "").replace(/\s+/g, " ").trim();
     if (!/^\d{1,12}$/.test(id) || !title) return [];
     const color = /^[\da-f]{6}$/i.test(String(item.color || "")) ? item.color.toLowerCase() : "43d7d7";
-    return [{ id, title, type: String(item.type || "news"), color, posted: Number(item.posted) || 0, logo: safeUrl(item.logo) }];
+    return [{ id, title, type: String(item.type || "news"), color, posted: Number(item.posted) || 0, expire: expiryById.get(id) || 0, logo: safeUrl(item.logo) }];
   });
 }
 function articleFrom(html, id) {
@@ -55,8 +56,11 @@ export default async function handler(req, res) {
     const id = String(req.query?.article || "");
     if (id) {
       if (!/^\d{1,12}$/.test(id)) return res.status(400).json({error:"Invalid article id"});
-      const article = articleFrom(await get("news/bulletin.html", true), id);
+      const [html, index] = await Promise.all([get("news/bulletin.html", true), get("news/index.json")]);
+      const article = articleFrom(html, id);
       if (!article) return res.status(404).json({error:"Article not found"});
+      const summary = summaries(index, null).find((item) => item.id === id);
+      article.posted = summary?.posted || 0;
       res.setHeader("Cache-Control","public, s-maxage=300, stale-while-revalidate=900");
       return res.status(200).json({article});
     }
