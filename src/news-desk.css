@@ -37,8 +37,8 @@
 .article-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .article-category{color:var(--accent);text-transform:uppercase;font-size:11px}
 .article-reader h2{font-size:18px;line-height:1.35}.article-content{line-height:1.55;overflow-wrap:anywhere}
-.article-content img{max-width:100%;height:auto;object-fit:contain}.article-content table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
-.article-content td,.article-content th{border:1px solid #ffffff44;padding:6px}
+.article-content img{max-width:100%;height:auto;object-fit:contain}.article-content table{display:table;width:100%;max-width:100%;border-collapse:collapse;table-layout:auto}
+.article-content td,.article-content th{border:1px solid #ffffff44;padding:6px;vertical-align:top;overflow-wrap:anywhere}
 @media(max-width:759px){
  .news-desk{display:block;width:100%;aspect-ratio:auto;height:30svh;max-height:30svh;margin-inline:0}
  .news-desk[data-mode="list"] .desk-carousel{display:none}
@@ -50,3 +50,18 @@
  .desk-carousel{height:100%;aspect-ratio:auto}
  .desk-switch{display:block;width:100%;margin-top:7px;padding:7px;border:2px solid var(--accent);background:var(--panel);color:var(--text);font:inherit}
 }
+
+/* ---- Plantilla de noticia: cabecera con titulo + fecha + banner, separador y encabezados a la izquierda ---- */
+.article-dialog .dscroll>h2{display:none}
+.article-top{margin:0 0 12px;border:3px solid var(--article-color,#2f6f6f);background:var(--article-color,#2f6f6f)}
+.article-title{padding:14px 12px 10px;text-align:center;color:#fff;font-size:16px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;text-shadow:0 1px 0 #0006}
+.article-stamp{display:block;width:fit-content;max-width:calc(100% - 20px);margin:0 auto 14px;padding:4px 10px;border:2px solid #fff;background:#0a1a2a;color:#fff;font-size:11px;line-height:1.4;text-align:center}
+.article-stamp .cat{text-transform:uppercase}
+.article-dt{color:#ffd95a;font-style:normal;font-weight:700}
+.article-top>p:not(.article-stamp){margin:0}
+.article-top img{display:block;width:100%;height:auto}
+.article-sep{height:4px;margin:0 0 14px;border:0;background:#fff}
+.article-content h2,.article-content h3{display:block;width:fit-content;max-width:100%;margin:18px 0 8px;padding:3px 10px;text-align:left;color:#fff;background:#1f4fd1;border:1px solid #fff;font-size:15px;line-height:1.4}
+.article-content h3{background:#1f4fd199;font-size:13px}
+.article-table{max-width:100%;margin:8px 0;overflow-x:auto}
+.article-content th{background:#ffffff26;text-align:left}

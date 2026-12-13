@@ -22,7 +22,10 @@ function cleanBody(source) {
     if (node.nodeType === Node.TEXT_NODE) return;
     if (node.nodeType !== Node.ELEMENT_NODE || !allowed.has(node.tagName)) { node.replaceWith(document.createTextNode(node.textContent || "")); return; }
     const tag = node.tagName, href = node.getAttribute("href"), src = node.getAttribute("src");
+    // rowspan/colspan son necesarios para que las tablas oficiales no queden desalineadas o "cortadas"
+    const spans = tag === "TD" || tag === "TH" ? ["colspan","rowspan"].map((name) => [name,node.getAttribute(name)]).filter(([,value]) => /^\d{1,2}$/.test(value || "")) : [];
     [...node.attributes].forEach((attr) => node.removeAttribute(attr.name));
+    spans.forEach(([name,value]) => node.setAttribute(name,value));
     if (tag === "A" && href && /^https:\/\//i.test(href)) { node.setAttribute("href",href); node.setAttribute("target","_blank"); node.setAttribute("rel","noopener noreferrer"); }
     if (tag === "IMG") {
       try { const u = new URL(src || ""); if (u.protocol !== "https:" || !["asset.kj8-thegame.com","pbs.twimg.com"].includes(u.hostname)) { node.remove(); return; } node.setAttribute("src",media(src)); node.setAttribute("alt",""); }
@@ -35,27 +38,70 @@ function cleanBody(source) {
   walk(main);
   return main;
 }
-function articleTimestamp(stamp) {
-  const seconds = Number(stamp) || 0;
-  if (!seconds) return null;
-  const date = new Date(seconds * 1000);
-  const parts = new Intl.DateTimeFormat("en-US", {month:"short",day:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
-  const part = (type) => parts.find((item) => item.type === type)?.value || "";
-  const month = ({Jan:"Ene",Feb:"Feb",Mar:"Mar",Apr:"Abr",May:"May",Jun:"Jun",Jul:"Jul",Aug:"Ago",Sep:"Sep",Oct:"Oct",Nov:"Nov",Dec:"Dic"})[part("month")] || part("month");
-  const absolute = `${month} ${part("day")}, ${part("year")} ${part("hour")}:${part("minute")}`;
-  const diff = Math.round((seconds - Date.now()/1000) / 60);
-  const relative = diff > 0 ? `In ${diff} min` : diff < 0 ? `${Math.abs(diff)} min ago` : "Now";
-  return `${absolute} (${relative})`;
+// ---- Fechas con hora: "yyyy/mm/dd hh:mm ZONA (corto)" en la zona horaria local ----
+const SOURCE_OFFSETS = { UTC:0, GMT:0, JST:9 };
+const DATE_TIME = /(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*(UTC|GMT|JST)\b/g;   // dd/mm/yyyy hh:mm UTC, como publica la web oficial
+function zoneLabel(date) {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  if (/^America\/(Argentina\/|Buenos_Aires$|Cordoba$|Jujuy$|Mendoza$|Catamarca$|Rosario$)/.test(zone)) return "ARG";   // Chrome usa el nombre antiguo "America/Buenos_Aires"
+  const name = new Intl.DateTimeFormat("en-US",{timeZoneName:"short"}).formatToParts(date).find((part) => part.type === "timeZoneName")?.value || "UTC";
+  return name.replace(/^GMT(?=[+-])/,"UTC");
 }
-function renderArticle(article) {
+function shortSpan(seconds) {
+  const abs = Math.abs(seconds);
+  const amount = abs < 60 ? "" : abs < 3600 ? `${Math.floor(abs/60)}M` : abs < 86400 ? `${Math.floor(abs/3600)}H` : `${Math.floor(abs/86400)}D`;
+  if (!amount) return "Now";
+  return seconds < 0 ? `${amount} Ago` : `In ${amount}`;
+}
+function stampText(ms) {
+  const date = new Date(ms);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date).map((part) => [part.type,part.value]));
+  return `${parts.year}/${parts.month}/${parts.day} ${parts.hour}:${parts.minute} ${zoneLabel(date)} (${shortSpan((ms - Date.now()) / 1000)})`;
+}
+function dateNode(ms) {
+  return h("time",{class:"article-dt",datetime:new Date(ms).toISOString()},stampText(ms));
+}
+function localizeDates(root) {
+  const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((node) => {
+    const text = node.nodeValue || "";
+    const pieces = [];
+    let last = 0;
+    for (const match of text.matchAll(DATE_TIME)) {
+      const [all,day,month,year,hour,minute,zone] = match;
+      if (+month < 1 || +month > 12 || +day < 1 || +day > 31 || +hour > 23 || +minute > 59) continue;
+      pieces.push(text.slice(last,match.index),dateNode(Date.UTC(+year,+month - 1,+day,+hour - SOURCE_OFFSETS[zone],+minute)));
+      last = match.index + all.length;
+    }
+    if (!pieces.length) return;
+    pieces.push(text.slice(last));
+    node.replaceWith(...pieces);
+  });
+}
+// Si el cuerpo empieza con una imagen sola, esa imagen es el banner de la noticia.
+function takeBanner(content) {
+  const lead = content.firstElementChild;
+  if (!lead) return null;
+  if (lead.tagName === "IMG") return lead;
+  if (lead.children.length === 1 && lead.firstElementChild.tagName === "IMG" && !lead.textContent.trim()) return lead;
+  return null;
+}
+function renderArticle(article, listColor) {
+  const color = [article.color,listColor].map((value) => String(value || "").replace(/^#/,"")).find((value) => /^[0-9a-f]{6}$/i.test(value)) || "2f6f6f";
   const content = h("div",{class:"article-content"});
   const body = cleanBody(article.body);
-  if (body) content.append(...body.childNodes);
-  const category = h("p",{class:"article-category"},article.category);
-  const timestamp = articleTimestamp(article.posted);
-  const timeNode = timestamp ? h("p",{class:"article-timestamp"},timestamp) : null;
+  if (body) { localizeDates(body); content.append(...body.childNodes); }
+  content.querySelectorAll("table").forEach((table) => { const wrap = h("div",{class:"article-table"}); table.replaceWith(wrap); wrap.append(table); });
+  const posted = Number(article.posted) || 0;
+  const stamp = posted ? h("p",{class:"article-stamp"},article.category ? h("span",{class:"cat"},`${article.category} - `) : null,dateNode(posted * 1000)) : null;
+  const top = h("div",{class:"article-top",style:`--article-color:#${color}`},h("div",{class:"article-title"},article.title),stamp);
+  const banner = takeBanner(content);
+  if (banner) top.append(banner);
+  const separator = h("hr",{class:"article-sep"});   // debajo del banner, o del titulo si no hay banner
   const official = article.official ? h("button",{class:"btn green",onClick:()=>external(article.official)},"Open official website") : null;
-  dialog(article.title,[category,timeNode,content].filter(Boolean),(close)=>[official,h("button",{class:"btn back",onClick:close},"Close")].filter(Boolean),{cls:"article-dialog"});
+  dialog(article.title,[top,separator,content],(close)=>[official,h("button",{class:"btn back",onClick:close},"Close")].filter(Boolean),{cls:"article-dialog"});
 }
 function countdown(seconds) {
   const s=Math.max(0,Math.floor(seconds));
@@ -67,8 +113,8 @@ export async function mountNewsDesk(slot) {
   const data = await request("/api/news-desk");
   if (!slot.isConnected) return;
   const showDesk = () => renderDesk(data);
-  const openArticle = async (id) => {
-    try { const result = await request(`/api/news-desk?article=${encodeURIComponent(id)}`); if(slot.isConnected) renderArticle(result.article); }
+  const openArticle = async (id, color) => {
+    try { const result = await request(`/api/news-desk?article=${encodeURIComponent(id)}`); if(slot.isConnected) renderArticle(result.article,color); }
     catch(error) { console.warn("No se pudo abrir el artículo:",error); }
   };
   function renderDesk(desk) {
@@ -79,7 +125,7 @@ export async function mountNewsDesk(slot) {
     (desk.articles || []).forEach((article) => {
       const thumb = article.logo ? h("img",{class:"article-thumb",src:media(article.logo),alt:""}) : h("span",{class:"article-thumb empty"},icon("breaking_news_alt_1"));
       const expiry = article.expire ? h("span",{class:"desk-countdown","data-expire":String(article.expire)}) : null;
-      rows.append(h("button",{class:"article-row",style:`--stripe:#${article.color}`,onClick:()=>openArticle(article.id)},
+      rows.append(h("button",{class:"article-row",style:`--stripe:#${article.color}`,onClick:()=>openArticle(article.id,article.color)},
         thumb,h("span",{class:"article-copy"},h("b",{},article.title),h("small",{},`${article.type}${article.posted ? ` · ${date(article.posted)}` : ""}`,expiry))));
     });
     pane.append(scrollbox(rows,"fill")); root.append(carousel,pane);
