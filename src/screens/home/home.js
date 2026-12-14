@@ -1,10 +1,10 @@
-import { openCredits } from "../credits.js";
-import { h, mount } from "../dom.js";
-import { icon } from "../icons.js";
-import { newsPlaceholder } from "../news.js";
-import { mountNewsDesk } from "../news-desk.js";
-import { go, state } from "../state.js";
-import { scrollbox, userChip } from "../ui.js";
+import { openCredits } from "./credits.js";
+import { h, mount } from "../../ui/dom.js";
+import { icon } from "../../ui/icons.js";
+import { newsPlaceholder } from "./news.js";
+import { mountNewsDesk } from "./news-desk.js";
+import { go, state } from "../../core/state.js";
+import { scrollbox, userChip } from "../../ui/ui.js";
 
 export function homeScreen(app) {
   const newsSlot = h("div", { class: "newsslot" }, newsPlaceholder("Loading news…"));

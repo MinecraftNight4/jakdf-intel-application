@@ -1,6 +1,6 @@
 // Logica pura del editor de builds (sin DOM, para poder probarla en Node).
 // Un "borrador" (draft) guarda SIEMPRE 16 casillas: al pasar de 16 a 4 no se pierde nada, solo se ocultan.
-import { MAX_DESCRIPTION, MAX_NEWLINES, SLOT_COUNTS, encode } from "../shared/squadCodec.js";
+import { MAX_DESCRIPTION, MAX_NEWLINES, SLOT_COUNTS, encode } from "../../../shared/squadCodec.js";
 
 export const MAX_SLOTS = 16;
 

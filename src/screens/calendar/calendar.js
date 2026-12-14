@@ -1,12 +1,12 @@
 // Pantalla CALENDAR: lineas de tiempo por semanas (estilo ZZZ). Fechas en la zona horaria del usuario.
-import { h, mount } from "../dom.js";
-import { barColor, barSpan, buildWeeks, dayLabel, fmtDate, fmtLong, fmtTime, isoWeek, normalize, readLast, timerText, visibleWeeks, weekCount } from "../calendarModel.js";
-import { icon } from "../icons.js";
-import { fetchCalendar, fetchLast, remote } from "../remote.js";
-import { errorScreen } from "./error.js";
-import { startLoading } from "../loading.js";
-import { go } from "../state.js";
-import { dialog, header, zoomImage } from "../ui.js";
+import { h, mount } from "../../ui/dom.js";
+import { barColor, barSpan, buildWeeks, dayLabel, fmtDate, fmtLong, fmtTime, isoWeek, normalize, readLast, timerText, visibleWeeks, weekCount } from "./calendarModel.js";
+import { icon } from "../../ui/icons.js";
+import { fetchCalendar, fetchLast, remote } from "../../core/remote.js";
+import { errorScreen } from "../error/error.js";
+import { startLoading } from "../../ui/loading.js";
+import { go } from "../../core/state.js";
+import { dialog, header, zoomImage } from "../../ui/ui.js";
 
 const DAY_PX = 64;                                   // ancho de un dia en la linea de tiempo
 const ROW_H = 52;

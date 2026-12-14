@@ -1,6 +1,6 @@
 // Ventana de busqueda de jugadores (por @username o ID). ``onPick({ userId, username })`` se llama al elegir uno.
 // No busca nada mientras escribes: solo al pulsar el boton de buscar (o Enter, que es lo mismo).
-import { searchProfiles } from "./api.js";
+import { searchProfiles } from "../core/api.js";
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
 import { dialog } from "./ui.js";

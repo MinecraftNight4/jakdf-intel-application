@@ -1,22 +1,22 @@
 import { unzlibSync, zlibSync } from "fflate";
 import { configureZlib, decode } from "../shared/squadCodec.js";
-import { getRoster, setToken } from "./api.js";
-import { fetchUniparts, fetchWeapons } from "./remote.js";
+import { getRoster, setToken } from "./core/api.js";
+import { fetchUniparts, fetchWeapons } from "./core/remote.js";
 import { applyCharacterRules } from "../shared/stats.js";
-import { login, sdk } from "./discord.js";
-import { autoFitButtons } from "./btnfit.js";
-import { h, mount } from "./dom.js";
-import { loadTips, startLoading, stopAllLoading } from "./loading.js";
-import { watchCompactMode } from "./compact.js";
-import { calendarScreen } from "./screens/calendar.js";
-import { errorScreen } from "./screens/error.js";
-import { homeScreen } from "./screens/home.js";
-import { profileEditScreen, profileScreen } from "./screens/profile.js";
-import { squadScreen } from "./screens/squad.js";
-import { loadPrefixColors, routes, sortRoster, state } from "./state.js";
-import * as S from "./squadState.js";
-import { toast } from "./ui.js";
-import "./styles.css";
+import { login, sdk } from "./core/discord.js";
+import { autoFitButtons } from "./ui/btnfit.js";
+import { h, mount } from "./ui/dom.js";
+import { loadTips, startLoading, stopAllLoading } from "./ui/loading.js";
+import { watchCompactMode } from "./ui/compact.js";
+import { calendarScreen } from "./screens/calendar/calendar.js";
+import { errorScreen } from "./screens/error/error.js";
+import { homeScreen } from "./screens/home/home.js";
+import { profileEditScreen, profileScreen } from "./screens/profile/profile.js";
+import { squadScreen } from "./screens/squad/squad.js";
+import { loadPrefixColors, routes, sortRoster, state } from "./core/state.js";
+import * as S from "./screens/squad/squadState.js";
+import { toast } from "./ui/ui.js";
+import "./styles/styles.css";
 
 configureZlib({ deflate: (b) => zlibSync(b, { level: 9 }), inflate: (b) => unzlibSync(b) });
 

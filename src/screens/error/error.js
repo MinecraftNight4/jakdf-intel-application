@@ -1,6 +1,6 @@
 // Pantalla especial para mostrar errores: titulo de la app, burla en rojo, el error y un boton [CLOSE].
-import { h, mount } from "../dom.js";
-import { routes, state } from "../state.js";
+import { h, mount } from "../../ui/dom.js";
+import { routes, state } from "../../core/state.js";
 
 const TAUNT = "There is a Kaiju at\nthe end of the road!!";
 

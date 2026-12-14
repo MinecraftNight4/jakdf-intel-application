@@ -1,6 +1,6 @@
 // Controles propios (no los del sistema operativo): dropdown y dialogo de filtros con botones tipo STYLE (.abtn).
-import { h } from "./dom.js";
-import { dialog } from "./ui.js";
+import { h } from "../../ui/dom.js";
+import { dialog } from "../../ui/ui.js";
 
 let openMenu = null;
 const closeMenu = () => {

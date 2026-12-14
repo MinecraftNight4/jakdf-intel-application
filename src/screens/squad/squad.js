@@ -1,16 +1,16 @@
-import { CodeError, MAX_DESCRIPTION, MAX_NEWLINES, countNewlines, decode } from "../../shared/squadCodec.js";
-import { uploadShareImage } from "../api.js";
-import { openAccountSearch } from "../accountSearch.js";
-import { sdk } from "../discord.js";
-import { enableDrag } from "../drag.js";
-import { h, mount } from "../dom.js";
-import { icon } from "../icons.js";
-import { stopAllLoading, withLoading } from "../loading.js";
-import { errorScreen } from "./error.js";
-import { squadImage } from "../shareImage.js";
-import { charName, go, loadOwned, state, unitInfo } from "../state.js";
-import * as S from "../squadState.js";
-import { attachTooltips, copyText, dialog, fitMarquees, header, hideTip, marquee, scrollbox, toast, unitIcon } from "../ui.js";
+import { CodeError, MAX_DESCRIPTION, MAX_NEWLINES, countNewlines, decode } from "../../../shared/squadCodec.js";
+import { uploadShareImage } from "../../core/api.js";
+import { openAccountSearch } from "../../ui/accountSearch.js";
+import { sdk } from "../../core/discord.js";
+import { enableDrag } from "./drag.js";
+import { h, mount } from "../../ui/dom.js";
+import { icon } from "../../ui/icons.js";
+import { stopAllLoading, withLoading } from "../../ui/loading.js";
+import { errorScreen } from "../error/error.js";
+import { squadImage } from "./shareImage.js";
+import { charName, go, loadOwned, state, unitInfo } from "../../core/state.js";
+import * as S from "./squadState.js";
+import { attachTooltips, copyText, dialog, fitMarquees, header, hideTip, marquee, scrollbox, toast, unitIcon } from "../../ui/ui.js";
 
 const MAX_UPLOAD_BYTES = 3_400_000;                 // lo que acepta /api/share (el limite de Vercel es 4,5 MB)
 

@@ -1,12 +1,12 @@
 // Ventana de creditos y cambios (textos de app_credit.txt y app_changelog.txt del repositorio de respaldo).
-import { h } from "./dom.js";
-import { sdk } from "./discord.js";
-import { bustImages, fetchChangelog, fetchCredit } from "./remote.js";
-import { getRoster } from "./api.js";
-import { startLoading } from "./loading.js";
-import { errorScreen } from "./screens/error.js";
-import { go, loadPrefixColors, sortRoster, state } from "./state.js";
-import { dialog, toast } from "./ui.js";
+import { h } from "../../ui/dom.js";
+import { sdk } from "../../core/discord.js";
+import { bustImages, fetchChangelog, fetchCredit } from "../../core/remote.js";
+import { getRoster } from "../../core/api.js";
+import { startLoading } from "../../ui/loading.js";
+import { errorScreen } from "../error/error.js";
+import { go, loadPrefixColors, sortRoster, state } from "../../core/state.js";
+import { dialog, toast } from "../../ui/ui.js";
 
 /** Markdown muy simple -> nodos: "# titulo", "- item", [texto](url) y lineas normales. */
 export function renderText(text) {

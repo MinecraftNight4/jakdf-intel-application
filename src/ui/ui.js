@@ -2,8 +2,8 @@
 // tooltips (ratón y tacto), dialogos, avisos y copiar al portapapeles.
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
-import { unitImageUrl } from "./remote.js";
-import { avatarUrl, displayName } from "./user.js";
+import { unitImageUrl } from "../core/remote.js";
+import { avatarUrl, displayName } from "../core/user.js";
 
 // ---------------- icono de personaje ----------------
 export function unitIcon(char) {

@@ -1,9 +1,9 @@
 // Carrusel de noticias (16:9): tarjetas deslizables, titulo con texto deslizante y cuenta atras de la caducidad.
 // Pasa solo a la siguiente: cuando el titulo largo termino de deslizarse (ida y vuelta) o, si cabe entero, a los 8 s.
-import { sdk } from "./discord.js";
-import { h } from "./dom.js";
-import { icon } from "./icons.js";
-import { remote } from "./remote.js";
+import { sdk } from "../../core/discord.js";
+import { h } from "../../ui/dom.js";
+import { icon } from "../../ui/icons.js";
+import { remote } from "../../core/remote.js";
 
 const IDLE_MS = () => Number(window.__NEWS_IDLE_MS) || 8000;    // (la variable solo la usan las pruebas)
 

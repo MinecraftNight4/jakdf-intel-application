@@ -1,6 +1,6 @@
-import { MAX_DUPES, unpackGear, unpackSave, unpackUnits } from "../shared/profileCodec.js";
+import { MAX_DUPES, unpackGear, unpackSave, unpackUnits } from "../../shared/profileCodec.js";
 import { getProfile } from "./api.js";
-import { emptyDraft } from "./squadState.js";
+import { emptyDraft } from "../screens/squad/squadState.js";
 
 export const state = {
   user: null,

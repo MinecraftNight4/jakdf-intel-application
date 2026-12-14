@@ -96,7 +96,7 @@ Prueba esto: PROFILE → *Edit my profile* → marca unos personajes → *Save*.
 
 ## Personalizar el aspecto (sin tocar JavaScript)
 
-Todo el estilo está en `src/styles.css`.
+Todo el estilo está en `src/styles/styles.css`.
 
 - **Colores globales:** las variables de `:root` (arriba del archivo).
 - **Colores del editor de squads:** el bloque `.squad { --g-panel: ...; --m-panel: ...; }` justo al inicio de la sección "editor de builds". `--g-*` es el panel de la grilla y `--m-*` el panel principal con las 3 pestañas.
@@ -116,7 +116,7 @@ y `expire` (segundos unix; `0` = no caduca). Las caducadas no se muestran. El re
 
 ## Iconos
 
-Los iconos estan incrustados como SVG en `src/icons.js` (sin cargar Google Fonts, que Discord bloquea dentro de la Activity).
+Los iconos estan incrustados como SVG en `src/ui/icons.js` (sin cargar Google Fonts, que Discord bloquea dentro de la Activity).
 Para usar el glifo oficial de Material Symbols, copia el contenido del `.svg` y sustituyelo en la entrada correspondiente.
 
 ## Imagen de "SHARE SQUAD IMAGE"
@@ -138,7 +138,7 @@ Imita la del bot. Usa las fuentes y los iconos de personajes de `public/` y, opc
 - **Colores de prefijos**: `public/prefix_colors.json` (`damage_colors`: water, lightning, wind, ice, fire, pierce, blunt, slash).
   El color sale del PRIMER `element` de la unidad (o, si no tiene, su primer `damage_type`) en `manifest/manifest_character.json` (`comb_damg_elem` / `comb_damg_type`). La fuente es `sys_save/profile/prefix_colors.json`
   del bot (se crea sola con los valores por defecto); `npm run sync` lo copia aquí.
-- **Pantalla de error**: `src/screens/error.js` (también se muestra ante cualquier promesa rechazada sin atrapar).
+- **Pantalla de error**: `src/screens/error/error.js` (también se muestra ante cualquier promesa rechazada sin atrapar).
 - **Reloj**: reinicio de actividad 04:00 JST, banner 12:00 JST, semanal los lunes 04:00 JST; tocar el cuadro alterna JST ↔ hora local.
 
 

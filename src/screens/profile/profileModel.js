@@ -1,6 +1,6 @@
 // Logica (sin interfaz) del perfil: stats de la build de un personaje, mejor grupo y recuentos.
-import { emptyBuild } from "../shared/profileCodec.js";
-import { compute, floorStats, weaponFits } from "../shared/stats.js";
+import { emptyBuild } from "../../../shared/profileCodec.js";
+import { compute, floorStats, weaponFits } from "../../../shared/stats.js";
 import { rankOf } from "./rank.js";
 
 /** Arma equipada en la build: { id, level, stage, amp } leida de data_gear, o null si no esta cargada en la cuenta. */

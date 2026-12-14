@@ -1,7 +1,7 @@
 // Ventana minimizada (PiP) o en cuadricula: Discord la deja muy pequeña, asi que en vez de la interfaz apretada
 // se muestra solo el titulo de la app. Al volver a enfocarla reaparece todo tal cual estaba.
 import { h } from "./dom.js";
-import { watchLayoutMode } from "./discord.js";
+import { watchLayoutMode } from "../core/discord.js";
 
 const UNHANDLED = -1, FOCUSED = 0, PIP = 1, GRID = 2;     // ActivityLayoutMode de Discord
 

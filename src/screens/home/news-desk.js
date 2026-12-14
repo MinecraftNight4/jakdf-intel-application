@@ -1,8 +1,8 @@
 import "./news-desk.css";
-import { h } from "./dom.js";
-import { icon } from "./icons.js";
-import { inDiscord } from "./remote.js";
-import { dialog, scrollbox } from "./ui.js";
+import { h } from "../../ui/dom.js";
+import { icon } from "../../ui/icons.js";
+import { inDiscord } from "../../core/remote.js";
+import { dialog, scrollbox } from "../../ui/ui.js";
 
 const media = (url) => `/api/media?u=${encodeURIComponent(url)}`;
 const date = (stamp) => stamp ? new Date(stamp * 1000).toLocaleDateString("en-GB", {timeZone:"UTC"}) : "";
@@ -12,7 +12,7 @@ async function request(url) {
   return response.json();
 }
 function external(url) {
-  if (inDiscord()) import("./discord.js").then(({sdk}) => sdk.commands.openExternalLink({url}).catch(() => window.open(url,"_blank","noopener")));
+  if (inDiscord()) import("../../core/discord.js").then(({sdk}) => sdk.commands.openExternalLink({url}).catch(() => window.open(url,"_blank","noopener")));
   else window.open(url,"_blank","noopener,noreferrer");
 }
 function cleanBody(source) {

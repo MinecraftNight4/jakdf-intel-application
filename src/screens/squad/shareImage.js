@@ -1,8 +1,8 @@
 // Imagen de la build con el mismo aspecto que la que dibuja el bot (cogs/squad/share_template.typ):
 // barra de titulo, nota, y tarjetas de 4 en fila con los iconos "∞" / "&" entre ellas. Medidas en px a 1x; se dibuja a 2x.
-import { prefixColor } from "./md5.js";
-import { unitImageUrl } from "./remote.js";
-import { charColor } from "./state.js";
+import { prefixColor } from "../../lib/md5.js";
+import { unitImageUrl } from "../../core/remote.js";
+import { charColor } from "../../core/state.js";
 
 export const EMPTY_NAME = "—";
 const CELL = 150, SEP = 52, GAP = 10, PAD = 12, INNER = CELL - 16, NAME_H = 46;
