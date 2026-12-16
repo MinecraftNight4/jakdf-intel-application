@@ -1,6 +1,7 @@
 import "./news-desk.css";
 import { h } from "../../ui/dom.js";
 import { icon } from "../../ui/icons.js";
+import { trackTool } from "../../core/api.js";
 import { inDiscord } from "../../core/remote.js";
 import { dialog, scrollbox } from "../../ui/ui.js";
 
@@ -114,6 +115,7 @@ export async function mountNewsDesk(slot) {
   if (!slot.isConnected) return;
   const showDesk = () => renderDesk(data);
   const openArticle = async (id, color) => {
+    trackTool("articles");                    // solo "se abrio un articulo": no se envia cual
     try { const result = await request(`/api/news-desk?article=${encodeURIComponent(id)}`); if(slot.isConnected) renderArticle(result.article,color); }
     catch(error) { console.warn("No se pudo abrir el artículo:",error); }
   };

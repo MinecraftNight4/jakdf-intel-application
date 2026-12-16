@@ -63,6 +63,8 @@ Usa **la misma aplicación del bot**.
 | `TURSO_DATABASE_URL` | la URL de tu base (`libsql://…`) |
 | `TURSO_AUTH_TOKEN` | token de escritura |
 | `TURSO_READ_TOKEN` | opcional: token de solo lectura (`turso db tokens create <db> --read-only`) |
+| `UPSTASH_REDIS_REST_URL` | opcional: telemetria anonima (URL REST de la base de Upstash) |
+| `UPSTASH_REDIS_REST_TOKEN` | opcional: token "Standard" (escritura) de esa base |
 
 4. *Deploy*. Al terminar tendrás una dirección como `mi-proyecto.vercel.app`.
 
@@ -158,3 +160,11 @@ Se pegan en el Developer Portal → tu aplicación → **General Information**. 
 
 ## Avatares de otros jugadores (opcional, 0.5.1)
 Añade en Vercel la variable `DISCORD_BOT_TOKEN` (el token del bot de Discord; solo lo usa `api/profile.js` para leer el avatar público de un usuario por su ID). Sin ella, los perfiles ajenos muestran el avatar por defecto. Tras cambiar los manifiestos del juego ejecuta `npm run build:calc` (regenera `public/calc.json` y recalcula los máximos).
+
+## Telemetria anonima (opcional, 0.5.6)
+Cuenta cuantas veces se abre cada herramienta (Squad Builder, Profile, Calendar y Articles) para saber cuales mejorar. Solo suma +1 a un contador por hora; no guarda quien lo abrio ni que articulo, build o perfil se vio.
+1. Crea una base **Redis** gratuita en https://upstash.com (sin tarjeta) y copia, en su seccion REST, la URL y el token **Standard**.
+2. En Vercel anade `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` y vuelve a desplegar. Sin ellas `/api/t` responde 204 y no cuenta nada.
+3. Para verlo en tu PC: `UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_READONLY_TOKEN=... npm run telemetry` (usa el token **Read Only** de Upstash; acepta las horas como argumento: `npm run telemetry -- 48`).
+4. Diagnostico: la respuesta de `POST /api/t` (con el token de Discord) trae la cabecera `X-Telemetry`: `sent`, `off` (faltan variables), `throttled`, `up-<codigo>` (Upstash rechazo la peticion) o `error`.
+`/api/t` exige el mismo token de Discord que el resto de la API y solo acepta las 4 herramientas de `shared/telemetryEvents.js`.

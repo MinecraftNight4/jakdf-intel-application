@@ -1,3 +1,5 @@
+import { TOOLS } from "../../shared/telemetryEvents.js";
+
 let token = "";
 export const setToken = (value) => { token = value; };
 
@@ -19,6 +21,20 @@ export const deleteProfile = () => call("/api/profile", { method: "DELETE" });
 export const saveProfile = ({ unit, gear, save }) => call("/api/profile", { method: "PUT", body: JSON.stringify({ unit, gear, save }) });
 
 export { fetchRoster as getRoster } from "./remote.js";
+
+// Telemetria anonima: cuenta que herramienta se abre (squad, profile, calendar, articles) y nada mas.
+// Va a /api/t con el mismo token de Discord que el resto; no se espera, no lanza y nunca bloquea la interfaz.
+const TRACK_GAP_MS = 2000;
+const lastTracked = new Map();
+export function trackTool(tool) {
+  try {
+    if (!token || !TOOLS.includes(tool)) return;
+    const now = Date.now();
+    if (now - (lastTracked.get(tool) || 0) < TRACK_GAP_MS) return;    // evita dobles disparos
+    lastTracked.set(tool, now);
+    call("/api/t", { method: "POST", body: JSON.stringify({ tool }), keepalive: true }).catch(() => {});
+  } catch { /* la telemetria no debe afectar a la Activity */ }
+}
 
 /** Sube una imagen PNG (Blob) y devuelve su URL efimera del CDN de Discord (para openShareMomentDialog). */
 export async function uploadShareImage(blob) {

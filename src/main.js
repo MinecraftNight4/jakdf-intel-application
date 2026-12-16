@@ -1,6 +1,6 @@
 import { unzlibSync, zlibSync } from "fflate";
 import { configureZlib, decode } from "../shared/squadCodec.js";
-import { getRoster, setToken } from "./core/api.js";
+import { getRoster, setToken, trackTool } from "./core/api.js";
 import { fetchUniparts, fetchWeapons } from "./core/remote.js";
 import { applyCharacterRules } from "../shared/stats.js";
 import { login, sdk } from "./core/discord.js";
@@ -26,10 +26,10 @@ document.documentElement.dataset.platform = platform;
 
 const app = document.getElementById("app");
 routes.home = () => homeScreen(app);
-routes.profile = (opts) => profileScreen(app, opts);
-routes.profileEdit = () => profileEditScreen(app);
-routes.calendar = () => calendarScreen(app);
-routes.squad = (opts) => squadScreen(app, opts);
+routes.profile = (opts) => { trackTool("profile"); return profileScreen(app, opts); };
+routes.profileEdit = () => { trackTool("profile"); return profileEditScreen(app); };
+routes.calendar = () => { trackTool("calendar"); return calendarScreen(app); };
+routes.squad = (opts) => { trackTool("squad"); return squadScreen(app, opts); };
 routes.error = (err) => errorScreen(app, err);
 
 // Cualquier fallo que nadie atrape tambien acaba en la pantalla de error (salvo avisos del navegador sin importancia).

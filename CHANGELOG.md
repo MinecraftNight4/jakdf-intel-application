@@ -3,6 +3,11 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.6
+- **Telemetria anonima de uso**: cuenta cuantas veces se abre cada herramienta (Squad Builder, Profile, Calendar y Articles) por hora, para saber cuales mejorar. Solo suma +1 a un contador: no guarda quien lo abrio ni que articulo, build o perfil se vio. `/api/t` exige el token de Discord y los contadores viven en Upstash Redis. Se consulta con `npm run telemetry`.
+- Variables nuevas de Vercel, opcionales (sin ellas no se cuenta nada): `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`.
+- Politica de privacidad actualizada: describe los contadores y anade a Upstash como proveedor.
+
 ## 0.5.5
 - **Noticias y calendario con imagen por URL**: `last.json` / `date.json` ya no traen base64 sino la URL en `icon` y `article_logo`. `/api/news` solo acepta https de `pbs.twimg.com` y `asset.kj8-thegame.com` (el base64 antiguo sigue valiendo) y el calendario acepta URL o base64.
 - **URL Mappings nuevos (Developer Portal)**: `/tw` -> `pbs.twimg.com` y `/kj8` -> `asset.kj8-thegame.com`. Sin ellos las imagenes no cargan dentro de Discord.
