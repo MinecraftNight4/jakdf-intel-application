@@ -1,7 +1,7 @@
 {
   "name": "kaiju-squad-activity",
   "private": true,
-  "version": "0.5.7",
+  "version": "0.5.8",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "build:calc": "python3 scripts/build_calc.py",
     "test:telemetry": "node test/telemetry.test.mjs",
     "test:offline": "node test/gameoffline.test.mjs",
+    "test:ui": "node test/ui058.test.mjs",
     "telemetry": "node scripts/telemetry-24h.mjs"
   },
   "dependencies": {

@@ -314,7 +314,7 @@ export async function profileScreen(app, opts = {}) {
     h("div", { class: "awhen" }, icon("manage_history"), h("span", {}, `Last change made ${timeAgo(profile.edit)}`)));
 
   mount(app, h("div", { class: "screen prof" },
-    h("button", { class: "btn back pback", onClick: () => go("home"), title: "Back" }, "←"),
+    h("div", { class: "pback" }, header(() => go("home"), "PROFILE")),
     card,
     h("section", { class: "gpanel" }, tabs, h("div", { class: "pfbar" }, input, filterBtn), box)));
   paint();
@@ -446,7 +446,7 @@ export async function profileEditScreen(app) {
       build.groups.forEach((group, g) => {
         const mat = group.series ? data.series[group.series] : null;
         const ssel = dropdown({ label: `Unipart ${g + 1} material`, value: String(group.series || 0), placeholder: canUseParts ? "- Empty -" : "- Locked at current potential -", disabled: !canUseParts,
-          options: [{ value: "0", label: "- Empty -" }, ...Object.keys(data.series).map((sid) => ({ value: sid, label: seriesLabel(sid) }))],
+          options: [{ value: "0", label: "- Empty -" }, ...Object.keys(data.series).map((sid) => ({ value: sid, label: seriesLabel(sid) })).sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base", numeric: true }))],
           onChange: (v) => { group.series = Number(v) || 0; if (!group.series) group.pieces = [null, null, null]; sync(); draw(); } });
         const pieces = SLOTS.map((slot, i) => {
           const piece = group.pieces[i];

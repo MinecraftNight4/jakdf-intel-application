@@ -180,18 +180,29 @@ export function dialog(title, body, actions, opts = {}) {
   return close;
 }
 
-// ---------------- aviso breve ----------------
-let toastTimer = 0;
+// ---------------- avisos ----------------
+// Arriba en el centro, fondo negro (90% opaco) difuminado a los lados. Maximo 3 a la vez (si llega otro, se va el mas viejo),
+// duran 8 s y se desvanecen rapido; tocar un aviso lo quita.
+export const TOAST_MAX = 3, TOAST_MS = 8000, TOAST_FADE_MS = 250;
 export function toast(text) {
-  let el = document.querySelector(".toast");
-  if (!el) {
-    el = h("div", { class: "toast" });
-    document.body.append(el);
+  let box = document.querySelector(".toasts");
+  if (!box) {
+    box = h("div", { class: "toasts", "aria-live": "polite" });
+    document.body.append(box);
   }
-  el.textContent = text;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  const el = h("div", { class: "toast", role: "status" }, h("span", {}, String(text)));
+  let timer = 0;
+  const dismiss = () => {
+    clearTimeout(timer);
+    if (!el.isConnected || el.classList.contains("out")) return;
+    el.classList.add("out");
+    setTimeout(() => el.remove(), TOAST_FADE_MS);
+  };
+  el.addEventListener("click", () => { clearTimeout(timer); el.remove(); });      // tocar: fuera al instante
+  box.append(el);
+  while (box.querySelectorAll(".toast:not(.out)").length > TOAST_MAX) box.querySelector(".toast:not(.out)").remove();   // el mas viejo
+  timer = setTimeout(dismiss, TOAST_MS);
+  return dismiss;
 }
 
 // ---------------- portapapeles ----------------

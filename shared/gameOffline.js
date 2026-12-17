@@ -13,3 +13,13 @@ export function gameOfflineSince(last) {
 export function whenOffline(entries, offline) {
   return offline ? entries.filter(([key]) => key === "tweet_latest") : entries;
 }
+
+export const MSG_OFFLINE = "The game has been detected in maintenance / offline mode.";
+export const MSG_ONLINE = "The game service is back online.";
+
+/** Notificacion al pasar de ``before`` a ``after`` (segundos de ``game_offline``, 0 = en linea), o null si no cambia el estado. */
+export function transitionMessage(before, after) {
+  if (!before && after) return MSG_OFFLINE;
+  if (before && !after) return MSG_ONLINE;
+  return null;
+}

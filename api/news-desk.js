@@ -34,12 +34,14 @@ export function slidesFrom(last) {
 }
 function summaries(index, last) {
   const expiryById = new Map(Object.values(last?.news_list || {}).map((item) => [String(item?.entry ?? ""), Number(item?.item_expire ?? item?.expire ?? 0)]));
-  return (Array.isArray(index?.articles) ? index.articles : []).flatMap((item) => {
+  const list = (Array.isArray(index?.articles) ? index.articles : []).flatMap((item) => {
     const id = String(item?.id ?? ""), title = String(item?.title ?? "").replace(/\s+/g, " ").trim();
     if (!/^\d{1,12}$/.test(id) || !title) return [];
     const color = /^[\da-f]{6}$/i.test(String(item.color || "")) ? item.color.toLowerCase() : "43d7d7";
     return [{ id, title, type: String(item.type || "news"), color, posted: Number(item.posted) || 0, expire: expiryById.get(id) || 0, logo: safeUrl(item.logo) }];
   });
+  // Mas recientes primero (fecha de lanzamiento); a igualdad, el id mas alto (articulo mas nuevo)
+  return list.sort((a, b) => b.posted - a.posted || Number(b.id) - Number(a.id));
 }
 function articleFrom(html, id) {
   const start = html.indexOf(`<article class="sheet" id="n-${id}"`);

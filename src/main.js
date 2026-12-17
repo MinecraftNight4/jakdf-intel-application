@@ -16,6 +16,7 @@ import { squadScreen } from "./screens/squad/squad.js";
 import { loadPrefixColors, routes, sortRoster, state } from "./core/state.js";
 import * as S from "./screens/squad/squadState.js";
 import { toast } from "./ui/ui.js";
+import { startLastWatch } from "./core/lastWatch.js";
 import "./styles/styles.css";
 
 configureZlib({ deflate: (b) => zlibSync(b, { level: 9 }), inflate: (b) => unzlibSync(b) });
@@ -89,7 +90,7 @@ loadTips();
     const referrer = referrerId();
     if (linked) {
       state.draft = linked;
-      await routes.squad();
+      await routes.squad({ preview: true });      // el enlace de una build abre el modo vista previa
     } else if (referrer) {
       // Enlace de /profile: abre el perfil del jugador indicado. Si el enlace es el de TU propio ID, no se abre ningun perfil: menu principal.
       if (String(referrer) === String(state.user.id)) routes.home();
@@ -99,6 +100,7 @@ loadTips();
       if (linked === false) toast("That build link isn't valid");
     }
     stopLoading();
+    startLastWatch();
   } catch (err) {
     stopLoading();
     errorScreen(app, err, stage);

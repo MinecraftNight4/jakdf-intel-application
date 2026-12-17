@@ -69,16 +69,15 @@ export async function squadScreen(app, opts = {}) {
   // ---------------------------------------------------------------- panel de la grilla
   const countTabs = tabBar([["4", "X4 UNITS"], ["8", "X8 UNITS"], ["16", "X16 UNITS"]], (n) => { commit(S.setCount(draft, Number(n))); paint(); });
   const slotsBox = h("div", { class: "slots" });
-  const filledText = h("span", { class: "hint" });
-  const resetBtn = h("button", { class: "mini", onClick: () => { commit(S.clearAll(draft)); paint(); } }, "Reset");
+  const resetBtn = h("button", { class: "mini reset", title: "Clear all slots", onClick: () => { commit(S.clearAll(draft)); paint(); } });
   const gridPanel = h("section", { class: "panel gridpanel" }, countTabs.el,
-    h("div", { class: "pbody" }, slotsBox, h("div", { class: "pfoot" }, filledText, resetBtn)));
+    h("div", { class: "pbody" }, slotsBox, h("div", { class: "pfoot" }, resetBtn)));
 
   // ---------------------------------------------------------------- panel principal
   const mainTabs = tabBar([["roster", "ROSTER", "apps"], ["note", "NOTE", "notes"], ["share", "SHARE / IMPORT", "share"]], (id) => { pane = id; paintPane(); });
 
   // -- roster
-  const modeTabs = tabBar([["all", "FULL ROSTER"], ["profile", "MY PROFILE"], ["search", "SEARCH"]], (id) => {
+  const modeTabs = tabBar([["all", "FULL ROSTER"], ["profile", "MY ROSTER"], ["search", "SEARCH"]], (id) => {
     if (id === "search") return openSearch();
     switchMode(id);
   }, "sub");
@@ -94,7 +93,7 @@ export async function squadScreen(app, opts = {}) {
 
   // -- compartir / importar
   const codeBtn = bigButton("yellow", "qr_code_scanner", "COPY SQUADCODE TO CLIPBOARD", () => copy(code(), "Squadcode copied ✔"));
-  const cmdBtn = bigButton("green", "terminal_add", "COPY \"/squad\" COMMAND", () => copy(`/squad share squadcode:${code()} private:`, "Command copied ✔"));
+  const cmdBtn = bigButton("green", "terminal_add", "COPY \"/squad\" COMMAND", () => copy(`/squad squadcode:${code()} private:`, "Command copied ✔"));
   // Compartir la imagen abre el dialogo de Discord, que en el movil no esta disponible: alli el boton no se muestra.
   const imgBtn = document.documentElement.dataset.platform === "mobile" ? null : bigButton("sky", "document_share", "SHARE SQUAD IMAGE", () => shareImage());
   const importInput = h("input", { class: "code", type: "text", placeholder: "Paste a squadcode…", spellcheck: "false", autocomplete: "off",
@@ -107,6 +106,35 @@ export async function squadScreen(app, opts = {}) {
 
   const panes = { roster: rosterPane, note: notePane, share: sharePane };
   const mainPanel = h("section", { class: "panel mainpanel" }, mainTabs.el, h("div", { class: "pbody" }, rosterPane, notePane, sharePane));
+
+  // -- modo vista previa: la imagen que se genera con la build; el boton de la cabecera vuelve al editor
+  const previewBtn = h("button", { class: "abtn previewbtn", onClick: () => togglePreview() }, marquee("PREVIEW MODE"));
+  const previewImg = h("img", { class: "previewimg", alt: "Build preview", draggable: "false" });
+  const previewHint = h("p", { class: "hint" });
+  const previewPane = h("section", { class: "previewpane", hidden: true }, previewHint, previewImg);
+  let previewing = false, previewUrl = "", previewRun = 0;
+
+  /** Entra o sale del modo vista previa (``on`` fuerza el estado). */
+  async function togglePreview(on = !previewing) {
+    previewing = on;
+    body.hidden = on;
+    previewPane.hidden = !on;
+    previewBtn.firstElementChild.firstElementChild.textContent = on ? "EDIT MODE" : "PREVIEW MODE";
+    fitMarquees(previewBtn);
+    if (!on) { previewRun++; return; }
+    const run = ++previewRun;
+    previewImg.hidden = true;
+    previewHint.hidden = false;
+    previewHint.textContent = "Making the image…";
+    const blob = await buildImage(2);
+    if (run !== previewRun || !previewing) return;          // se salio del modo mientras se dibujaba
+    if (!blob) { previewHint.textContent = "Couldn't make the image."; return; }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(blob);
+    previewImg.src = previewUrl;
+    previewImg.hidden = false;
+    previewHint.hidden = true;
+  }
 
   // ---------------------------------------------------------------- pintado
   function paintSlots() {
@@ -174,9 +202,7 @@ export async function squadScreen(app, opts = {}) {
     paintTabs();
     paintSlots();
     paintUsed();
-    const filled = S.filledCount(draft);
-    filledText.textContent = filled === draft.count ? "Build complete" : `${filled}/${draft.count}`;
-    resetBtn.hidden = filled === 0;
+    resetBtn.textContent = `Reset ${S.filledCount(draft)}/${draft.count}`;
     paintShare();
   }
 
@@ -279,9 +305,9 @@ export async function squadScreen(app, opts = {}) {
     paintRoster();
     paintNote();
     paint();
-    pane = "note";                                   // la build ya esta cargada: se pasa a la nota
     paintPane();
     toast("Build imported ✔");
+    togglePreview(true);                             // la build ya esta cargada: se enseña su imagen
   }
 
   // ---------------------------------------------------------------- eventos
@@ -306,7 +332,7 @@ export async function squadScreen(app, opts = {}) {
 
   // ---------------------------------------------------------------- montaje
   const body = h("div", { class: "squad-body" }, gridPanel, mainPanel);
-  mount(app, h("div", { class: "screen squad" }, header(() => go("home"), "SQUAD"), body));
+  mount(app, h("div", { class: "screen squad" }, header(() => go("home"), "SQUAD", previewBtn), body, previewPane));
 
   enableDrag({
     root: body,
@@ -335,4 +361,5 @@ export async function squadScreen(app, opts = {}) {
   paintNote();
   paint();
   paintPane();
+  if (opts.preview) togglePreview(true);
 }

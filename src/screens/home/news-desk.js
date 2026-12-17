@@ -5,6 +5,7 @@ import { trackTool } from "../../core/api.js";
 import { inDiscord } from "../../core/remote.js";
 import { dialog, scrollbox } from "../../ui/ui.js";
 import { setGameOffline } from "../../ui/outage.js";
+import { isArticleSlide } from "../../../shared/newsSlides.js";
 
 const media = (url) => `/api/media?u=${encodeURIComponent(url)}`;
 const date = (stamp) => stamp ? new Date(stamp * 1000).toLocaleDateString("en-GB", {timeZone:"UTC"}) : "";
@@ -118,8 +119,12 @@ export async function mountNewsDesk(slot) {
   const showDesk = () => renderDesk(data);
   const openArticle = async (id, color) => {
     trackTool("articles");                    // solo "se abrio un articulo": no se envia cual
-    try { const result = await request(`/api/news-desk?article=${encodeURIComponent(id)}`); if(slot.isConnected) renderArticle(result.article,color); }
-    catch(error) { console.warn("No se pudo abrir el artículo:",error); }
+    try { const result = await request(`/api/news-desk?article=${encodeURIComponent(id)}`); if(slot.isConnected) renderArticle(result.article,color); return true; }
+    catch(error) { console.warn("No se pudo abrir el artículo:",error); return false; }
+  };
+  // Noticia del carrusel: si es un articulo oficial se abre su ventana; los tweets (y cualquier fallo) abren el enlace.
+  const openSlide = async (slide, desk) => {
+    if (!isArticleSlide(slide) || !(await openArticle(slide.id, desk.articles?.find((a) => a.id === slide.id)?.color))) external(slide.url);
   };
   function renderDesk(desk) {
     const root = h("section",{class:"news-desk","data-mode":"carousel"});
@@ -163,7 +168,7 @@ export async function mountNewsDesk(slot) {
         const remaining=s.expire?h("span",{class:"desk-countdown","data-expire":String(s.expire)}):null;
         const captionText=h("span",{class:"desk-caption-text"},s.text||"");
         const captionViewport=h("span",{class:"desk-caption-viewport"},captionText);
-        track.append(h("button",{class:"desk-slide",onClick:()=>external(s.url),title:s.text},mediaNode,h("span",{class:"desk-caption"},captionViewport,remaining)));
+        track.append(h("button",{class:"desk-slide",onClick:()=>openSlide(s,desk),title:s.text},mediaNode,h("span",{class:"desk-caption"},captionViewport,remaining)));
         dots.append(h("button",{class:`desk-dot${i===0?" on":""}`,"aria-label":`News ${i+1}`,onClick:()=>advance(i)}));
       });
       track.addEventListener("scroll",()=>{const n=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));if(n!==index){index=n;update();}},{passive:true});

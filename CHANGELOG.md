@@ -3,6 +3,17 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.8
+- **Squad Builder**: nuevo diseño igual al de Profile (ancho completo, paneles grises), botón "Reset n/N", lista de 4 personajes por fila, botones FULL ROSTER / MY ROSTER / SEARCH en #05d6ed, cuadros de personaje #515256 (también en el Roster de Profile) y SHARE / IMPORT ya no se estira (los botones pasan de fila si no caben).
+- **Modo vista previa** (PREVIEW MODE / EDIT MODE): muestra la imagen de la build; se abre al importar un squadcode o al entrar por un enlace de build.
+- "Copy /squad command" copia `/squad squadcode:<código> private:`.
+- Los artículos del menú principal van ordenados por fecha de lanzamiento (el más nuevo primero).
+- Al editar un personaje, el material de los Uniparts se lista por orden alfabético.
+- Profile muestra el título "PROFILE" arriba.
+- Tocar una noticia oficial del carrusel abre su ventana (los tweets siguen abriendo el enlace).
+- **Notificaciones**: arriba al centro, fondo negro al 90% con difuminado a los lados, máximo 3 (sale la más vieja), duran 8 s con desvanecido rápido y se quitan al tocarlas.
+- Cada 30 minutos se lee `last.json`: si `game_offline` aparece o desaparece se actualiza el fondo y se avisa.
+
 ## 0.5.7
 - **Aviso de juego caido**: cuando `last.json` trae `game_offline` (el bot detecto un 503 en las noticias o la tienda en mantenimiento) el fondo de la App pasa a amarillo (`#fcd703`) arriba y se difumina a negro hacia abajo; el titulo se oscurece para leerse. Al desaparecer el parametro vuelve el fondo normal (se comprueba cada vez que se abre el menu principal).
 - Mientras `game_offline` exista, el carrusel de noticias solo muestra `tweet_latest`. `/api/news-desk` devuelve ademas `offline` (unix de la caida, 0 si no hay) y `/api/news` aplica la misma regla.
