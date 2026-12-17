@@ -32,9 +32,9 @@ let imageVersion = 0;                                   // sube al vaciar la cac
 export const bustImages = () => { imageVersion = Date.now(); };
 /** Icono de un personaje (``character``), arma (``weapon``) o uniparte (``unipart``): ``asset/<tipo>/<entry_uuid>.png``. */
 export const assetUrl = (kind, uuid) => remote(`${CDN}/assets/${kind}/${encodeURIComponent(uuid)}.png${imageVersion ? `?v=${imageVersion}` : ""}`);
-export const unitImageUrl = (uuid) => assetUrl("character", uuid);
-export const weaponImageUrl = (uuid) => assetUrl("weapon", uuid);
-export const unipartImageUrl = (uuid) => assetUrl("unipart", uuid);
+export const unitImageUrl = (uuid) => assetUrl("characters", uuid);
+export const weaponImageUrl = (uuid) => assetUrl("weapons", uuid);
+export const unipartImageUrl = (uuid) => assetUrl("uniparts", uuid);
 
 async function getJson(path) {
   const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });
