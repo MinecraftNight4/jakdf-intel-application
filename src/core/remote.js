@@ -31,7 +31,7 @@ export function remote(url, inside = inDiscord()) {
 let imageVersion = 0;                                   // sube al vaciar la cache: las imagenes se piden de nuevo (?v=N)
 export const bustImages = () => { imageVersion = Date.now(); };
 /** Icono de un personaje (``character``), arma (``weapon``) o uniparte (``unipart``): ``asset/<tipo>/<entry_uuid>.png``. */
-export const assetUrl = (kind, uuid) => remote(`${CDN}/asset/${kind}/${encodeURIComponent(uuid)}.png${imageVersion ? `?v=${imageVersion}` : ""}`);
+export const assetUrl = (kind, uuid) => remote(`${CDN}/assets/${kind}/${encodeURIComponent(uuid)}.png${imageVersion ? `?v=${imageVersion}` : ""}`);
 export const unitImageUrl = (uuid) => assetUrl("character", uuid);
 export const weaponImageUrl = (uuid) => assetUrl("weapon", uuid);
 export const unipartImageUrl = (uuid) => assetUrl("unipart", uuid);
