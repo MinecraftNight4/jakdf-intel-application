@@ -685,3 +685,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
   background: linear-gradient(to right, transparent, rgba(0, 0, 0, .9) 14%, rgba(0, 0, 0, .9) 86%, transparent); animation: toast-in .15s ease-out; transition: opacity .25s ease-out; }
 .toast.out { opacity: 0; pointer-events: none; }
 @keyframes toast-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 0.5.10: el recuadro "Loading news…" / "News aren't available" ocupa lo mismo que el escritorio de noticias y va centrado, para que no salte al cargar. */
+.newsslot > .news.empty { width: min(100%, calc(34.5svh * 29.4 / 10.35)); aspect-ratio: 29.4 / 10.35; max-height: 34.5svh; margin-inline: auto; }
+@media (max-width: 759px) { .newsslot > .news.empty { width: 100%; aspect-ratio: auto; height: 30svh; max-height: 30svh; } }

@@ -3,6 +3,9 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.10
+- Noticias: el recuadro "Loading news…" ya no aparece a la izquierda para luego saltar al centro; tiene el mismo tamaño y posición que el escritorio de noticias.
+
 ## 0.5.9
 - **Fotos de perfil** vía API de terceros (`avatar-cyan.vercel.app/api/pfp/<id>/image`). Requiere el URL Mapping `/pfp` → `avatar-cyan.vercel.app`. Orden de respaldo: API → avatar de Discord (hash) → avatar por defecto (Profile) → inicial del nombre.
 - Botones FULL ROSTER / MY ROSTER / SEARCH: al seleccionarse solo se oscurece la barra de color (ya no se aclara el relleno) y se quitó la barra gris que quedaba entre ellos.
