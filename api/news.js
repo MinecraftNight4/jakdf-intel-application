@@ -2,6 +2,8 @@
 // Lee las noticias del JSON publicado en GitHub (``news_list``), descarta las que ya caducaron y las sirve con cache
 // en el CDN de Vercel. Se pide desde aqui (y no desde la Activity) porque Discord no deja a la Activity hablar con
 // dominios externos sin un "URL mapping".
+import { gameOfflineSince, whenOffline } from "../shared/gameOffline.js";
+
 const DEFAULT_URL = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main/last.json";
 const MAX_ITEMS = 12;
 
@@ -32,7 +34,7 @@ export function parseNews(json, now = Math.floor(Date.now() / 1000)) {
   const list = json && typeof json === "object" ? json.news_list : null;
   const entries = Array.isArray(list) ? list.map((v, i) => [String(i), v]) : Object.entries(list || {});
   const items = [];
-  for (const [kind, item] of entries) {
+  for (const [kind, item] of whenOffline(entries, gameOfflineSince(json))) {   // juego caido: solo tweet_latest
     if (!item || typeof item !== "object") continue;
     const expire = expiry(item.expire ?? item.item_expire);
     if (expire && expire <= now) continue;                       // ya caduco

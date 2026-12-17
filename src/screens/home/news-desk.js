@@ -4,6 +4,7 @@ import { icon } from "../../ui/icons.js";
 import { trackTool } from "../../core/api.js";
 import { inDiscord } from "../../core/remote.js";
 import { dialog, scrollbox } from "../../ui/ui.js";
+import { setGameOffline } from "../../ui/outage.js";
 
 const media = (url) => `/api/media?u=${encodeURIComponent(url)}`;
 const date = (stamp) => stamp ? new Date(stamp * 1000).toLocaleDateString("en-GB", {timeZone:"UTC"}) : "";
@@ -112,6 +113,7 @@ function countdown(seconds) {
 }
 export async function mountNewsDesk(slot) {
   const data = await request("/api/news-desk");
+  setGameOffline(data.offline);               // fondo amarillo mientras last.json traiga game_offline
   if (!slot.isConnected) return;
   const showDesk = () => renderDesk(data);
   const openArticle = async (id, color) => {

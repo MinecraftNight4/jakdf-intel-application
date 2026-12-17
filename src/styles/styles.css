@@ -7,6 +7,9 @@
 /* Fondo de la Activity: degradado vertical + la cuadricula muy tenue por encima (solo un matiz, sin competir con el contenido). */
 :root { --bg-top: #248687; --bg-bottom: #000000; --bg-tile: 48px; --bg-grid-opacity: .07; }
 html { background: linear-gradient(to bottom, var(--bg-top), var(--bg-bottom)); background-color: var(--bg-bottom); }
+/* Juego caido (last.json trae game_offline): amarillo arriba que se difumina a negro; el titulo pasa a oscuro para leerse sobre el amarillo. */
+html[data-game-offline] { --bg-top: #fcd703; }
+html[data-game-offline] .brand { color: #191919; text-shadow: none; }
 html::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--bg-grid-opacity);
   background: url("/bg/grid.png") 0 0 / var(--bg-tile) var(--bg-tile) repeat; }
 body { background: transparent; }

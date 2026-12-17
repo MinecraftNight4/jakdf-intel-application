@@ -3,6 +3,10 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.7
+- **Aviso de juego caido**: cuando `last.json` trae `game_offline` (el bot detecto un 503 en las noticias o la tienda en mantenimiento) el fondo de la App pasa a amarillo (`#fcd703`) arriba y se difumina a negro hacia abajo; el titulo se oscurece para leerse. Al desaparecer el parametro vuelve el fondo normal (se comprueba cada vez que se abre el menu principal).
+- Mientras `game_offline` exista, el carrusel de noticias solo muestra `tweet_latest`. `/api/news-desk` devuelve ademas `offline` (unix de la caida, 0 si no hay) y `/api/news` aplica la misma regla.
+
 ## 0.5.6
 - **Telemetria anonima de uso**: cuenta cuantas veces se abre cada herramienta (Squad Builder, Profile, Calendar y Articles) por hora, para saber cuales mejorar. Solo suma +1 a un contador: no guarda quien lo abrio ni que articulo, build o perfil se vio. `/api/t` exige el token de Discord y los contadores viven en Upstash Redis. Se consulta con `npm run telemetry`.
 - Variables nuevas de Vercel, opcionales (sin ellas no se cuenta nada): `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`.

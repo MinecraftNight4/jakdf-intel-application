@@ -1,4 +1,5 @@
 // Feed consolidado para el escritorio de noticias.
+import { gameOfflineSince, whenOffline } from "../shared/gameOffline.js";
 const ROOT = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main";
 const HOSTS = new Set(["asset.kj8-thegame.com", "pbs.twimg.com", "video.twimg.com"]);
 const cache = new Map();
@@ -15,8 +16,11 @@ async function get(path, textMode = false) {
   cache.set(path, { at: Date.now(), value });
   return value;
 }
-function slidesFrom(last) {
-  const values = Array.isArray(last?.news_list) ? last.news_list : Object.values(last?.news_list || {});
+export function slidesFrom(last) {
+  const list = last?.news_list;
+  const entries = Array.isArray(list) ? list.map((v, i) => [String(i), v]) : Object.entries(list || {});
+  // Juego caido (game_offline): solo se muestra tweet_latest
+  const values = whenOffline(entries, gameOfflineSince(last)).map(([, v]) => v);
   return values.slice(0, 12).flatMap((item, i) => {
     const text = String(item?.text || "").replace(/\s+/g, " ").trim();
     const url = String(item?.http || item?.url || "");
@@ -66,7 +70,7 @@ export default async function handler(req, res) {
     }
     const [last, index] = await Promise.all([get("last.json"), get("news/index.json")]);
     res.setHeader("Cache-Control","public, s-maxage=120, stale-while-revalidate=600");
-    return res.status(200).json({slides:slidesFrom(last), articles:summaries(index), updated:String(index?.__date || "")});
+    return res.status(200).json({slides:slidesFrom(last), articles:summaries(index), updated:String(index?.__date || ""), offline:gameOfflineSince(last)});
   } catch (error) {
     console.error("news desk:", error);
     res.setHeader("Cache-Control","no-store");
