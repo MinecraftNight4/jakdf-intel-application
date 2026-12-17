@@ -2,6 +2,7 @@
 // Dentro de la Activity Discord bloquea los dominios externos (CSP): hay que declarar "URL Mappings" en el Developer Portal
 //   /gh  -> raw.githubusercontent.com        /cdn -> cdn.jsdelivr.net
 //   /tw  -> pbs.twimg.com                    /kj8 -> asset.kj8-thegame.com     (imagenes de noticias y del calendario)
+//   /pfp -> avatar-cyan.vercel.app                                              (fotos de perfil, API de terceros)
 // y las peticiones pasan por /.proxy/<prefijo>/... Fuera de Discord (navegador normal) se usa la URL directa.
 export const RAW = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main";
 export const CDN = "https://cdn.jsdelivr.net/gh/MinecraftNight4/jakdf-backup-data@HEAD";
@@ -11,6 +12,7 @@ const MAPPINGS = {
   "cdn.jsdelivr.net": "/cdn",
   "pbs.twimg.com": "/tw",
   "asset.kj8-thegame.com": "/kj8",
+  "avatar-cyan.vercel.app": "/pfp",
 };
 
 /** ¿Se esta ejecutando dentro del iframe de Discord? (Discord anade ``frame_id`` a la URL). */

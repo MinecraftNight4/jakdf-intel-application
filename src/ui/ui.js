@@ -3,7 +3,8 @@
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
 import { unitImageUrl } from "../core/remote.js";
-import { avatarUrl, displayName } from "../core/user.js";
+import { displayName } from "../core/user.js";
+import { avatarImg } from "./avatar.js";
 
 // ---------------- icono de personaje ----------------
 export function unitIcon(char) {
@@ -225,9 +226,8 @@ export async function copyText(text) {
 
 // ---------------- piezas comunes de pantalla ----------------
 export function userChip(user) {
-  const url = avatarUrl(user);
   return h("div", { class: "user" },
-    url ? h("img", { class: "avatar", src: url, alt: "" }) : h("div", { class: "avatar" }, displayName(user)[0]),
+    avatarImg(user.id, { hash: user.avatar, cls: "avatar", name: displayName(user) }),
     h("span", {}, "@" + user.username));
 }
 

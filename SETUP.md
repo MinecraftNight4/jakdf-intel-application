@@ -33,10 +33,12 @@ Haz commit de **todo**, incluido `package-lock.json` y `public/` (pero no `.env`
 | `/cdn` | `cdn.jsdelivr.net` |
 | `/tw` | `pbs.twimg.com` |
 | `/kj8` | `asset.kj8-thegame.com` |
+| `/pfp` | `avatar-cyan.vercel.app` |
 
 `/tw` y `/kj8` sirven las imagenes de las noticias y del calendario (`icon` / `article_logo` de `last.json` y `date.json`, que ahora son URL
 y no base64): las de tweets vienen de `pbs.twimg.com` y las de las noticias oficiales de `asset.kj8-thegame.com`. Cada Prefix va solo con `/` delante
-(sin barra final) y cada Target sin `https://`. El proxy conserva el `?Expires=...&Signature=...` de las URL firmadas.
+(sin barra final) y cada Target sin `https://`.
+`/pfp` sirve las fotos de perfil de la API de terceros (`https://avatar-cyan.vercel.app/api/pfp/<id de Discord>/image`; la Activity pide `/.proxy/pfp/api/pfp/<id>/image`). Si falta el mapping o la API falla, se usa el avatar de Discord por hash, luego el avatar por defecto y, por último, la inicial del nombre. El proxy conserva el `?Expires=...&Signature=...` de las URL firmadas.
 
 La Activity pide `/.proxy/gh/...` (manifiestos `manifest/manifest_character.json`, `manifest_weapon.json`, `manifest_unipart.json`, date.json, last.json, créditos, changelog) y `/.proxy/cdn/...` (iconos `asset/character|weapon|unipart/{uuid}.png`). Sin esto verás el error "Couldn't load the units list".
 **Cuando cambie un formato de codigo del bot** (perfil o squadcode), ejecuta en el repo del bot `python tools/gen_codec_vectors.py <ruta>/test/vectors.json` y corre `npm test` aqui: si falla, los codecs de `shared/` hay que actualizarlos.

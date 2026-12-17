@@ -660,7 +660,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .squad .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }                /* 4 personajes por fila */
 .squad .grid .cell, .prow .cell { background: #515256; }                          /* resalta el icono del personaje */
 .squad .sub .ptab { --c: #05d6ed; }
-.squad .sub .ptab.on { --c: #05d6ed; color: #fff; }
+.squad .ptabs.sub { background: transparent; padding: 0; }
+/* Seleccionado: solo se oscurece la barra de color; sin el relleno claro de antes (como el resto de botones de la app). */
+.squad .sub .ptab.on { --c: color-mix(in srgb, #05d6ed 45%, black); color: #fff; }
+.squad .sub .ptab.on::before { background: #363b3b; }
+.squad .sub .ptab.on:hover:not(:disabled)::before { background: #444b4b; }
+.squad .sub .ptab.on:active:not(:disabled)::before { background: #2c3030; }
 .squad .notewrap textarea.note { border-color: #454545; }
 .squad .notewrap textarea.note:focus { border-color: #3fe0e0; }
 .squad .pane.share .hint, .squad .results .hint { color: #e6e6e6; }

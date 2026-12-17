@@ -3,6 +3,10 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.9
+- **Fotos de perfil** vía API de terceros (`avatar-cyan.vercel.app/api/pfp/<id>/image`). Requiere el URL Mapping `/pfp` → `avatar-cyan.vercel.app`. Orden de respaldo: API → avatar de Discord (hash) → avatar por defecto (Profile) → inicial del nombre.
+- Botones FULL ROSTER / MY ROSTER / SEARCH: al seleccionarse solo se oscurece la barra de color (ya no se aclara el relleno) y se quitó la barra gris que quedaba entre ellos.
+
 ## 0.5.8
 - **Squad Builder**: nuevo diseño igual al de Profile (ancho completo, paneles grises), botón "Reset n/N", lista de 4 personajes por fila, botones FULL ROSTER / MY ROSTER / SEARCH en #05d6ed, cuadros de personaje #515256 (también en el Roster de Profile) y SHARE / IMPORT ya no se estira (los botones pasan de fila si no caben).
 - **Modo vista previa** (PREVIEW MODE / EDIT MODE): muestra la imagen de la build; se abre al importar un squadcode o al entrar por un enlace de build.

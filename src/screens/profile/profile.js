@@ -13,7 +13,7 @@ import { unipartImageUrl, weaponImageUrl } from "../../core/remote.js";
 import { errorScreen } from "../error/error.js";
 import { charColor, charName, go, loadProfile, state } from "../../core/state.js";
 import { attachTooltips, copyText, dialog, fitMarquees, header, marquee, scrollbox, toast, unitIcon, userChip } from "../../ui/ui.js";
-import { avatarUrl } from "../../core/user.js";
+import { avatarImg } from "../../ui/avatar.js";
 
 const ACTIVITY_ID = "1412586378168111135";
 const STAT_ROWS = [["Hp", "HP"], ["Attack", "ATK"], ["Defense", "DEF"], ["Speed", "SPD"], ["CriticalRate", "Crit Rate"], ["CriticalDamage", "Crit DMG"]];
@@ -33,16 +33,10 @@ export function timeAgo(seconds, now = Date.now() / 1000) {
   return unit(Math.floor(s / (86400 * 365)), "year");
 }
 
-/** Avatar de Discord: el tuyo sale de tu sesion; el de otros jugadores lo da la API (hash con el token del bot). Sin hash: avatar por defecto de su cuenta. */
+/** Foto de perfil: primero la API de terceros (por ID), luego el avatar de Discord (el tuyo sale de tu sesion; el de otros, del hash que da la API),
+ *  luego el avatar por defecto de su cuenta y, si nada carga, la inicial del nombre. */
 function avatarFor(id, mine, hash = null) {
-  const url = mine ? avatarUrl(state.user) : hash ? avatarUrl({ id, avatar: hash }) : null;
-  const fallback = `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(id) >> 22n) % 6n)}.png`;
-  const img = h("img", { class: "pavatar", src: url || fallback, alt: "", referrerpolicy: "no-referrer" });
-  img.addEventListener("error", () => {
-    if (img.src !== fallback) img.src = fallback;
-    else img.replaceWith(h("div", { class: "pavatar initial" }, String(state.names.get(id) || "?").replace(/^@/, "").charAt(0).toUpperCase()));   // ni siquiera carga el CDN: inicial del nombre
-  });
-  return img;
+  return avatarImg(id, { hash: mine ? state.user.avatar : hash, cls: "pavatar", name: state.names.get(id) || "?", withDefault: true });
 }
 
 function gearIcon(kind, uuid, name = "") {
