@@ -4,6 +4,9 @@
 //   /tw  -> pbs.twimg.com                    /kj8 -> asset.kj8-thegame.com     (imagenes de noticias y del calendario)
 //   /pfp -> avatar-cyan.vercel.app                                              (fotos de perfil, API de terceros)
 // y las peticiones pasan por /.proxy/<prefijo>/... Fuera de Discord (navegador normal) se usa la URL directa.
+import { parseCharacters, parseUniparts, parseWeapons } from "../../shared/manifestParse.js";
+export { parseCharacters, parseUniparts, parseWeapons };
+
 export const RAW = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main";
 export const CDN = "https://cdn.jsdelivr.net/gh/MinecraftNight4/jakdf-backup-data@HEAD";
 
@@ -47,39 +50,34 @@ async function getText(path) {
   return reply.text();
 }
 
-/** Personajes (``manifest/manifest_character.json``): [{ uuid, name, prefix, rarity, damage_type, element }].
- *  name = char_name_base (Kafka Hibino), prefix = char_name_pref (The Man Who Became a Kaiju). */
-export function parseCharacters(json) {
-  const list = Array.isArray(json?.characters) ? json.characters : Object.values(json?.characters || {});
-  return list.map((c) => ({
-    uuid: c.entry_uuid,
-    name: c.char_name_base ?? "",
-    prefix: c.char_name_pref ?? "",
-    rarity: c.entry_tier ?? null,
-    damage_type: c.comb_damg_type ?? [],
-    element: c.comb_damg_elem ?? [],
-    character_rule: c.character_rule ?? [],
-  })).filter((c) => Number.isInteger(c.uuid));
-}
-/** Armas (``manifest_weapon.json``): [{ uuid, name, base, type, tier }]. */
-export function parseWeapons(json) {
-  const list = Array.isArray(json?.weapons) ? json.weapons : Object.values(json?.weapons || {});
-  return list.map((w) => ({ uuid: w.entry_uuid, name: w.gear_name_full ?? "", base: w.gear_name_base ?? "", type: w.gear_name_type ?? "", tier: w.entry_tier ?? null }))
-    .filter((w) => Number.isInteger(w.uuid));
-}
-/** Uniparts: usa unipart_material para la lista; unipart_data conserva la tabla completa para cálculos externos. */
-export function parseUniparts(json) {
-  const list = Array.isArray(json) ? json : Array.isArray(json?.unipart_material) ? json.unipart_material : [];
-  return list.map((p) => ({ uuid: p.entry_uuid, name: p.part_name_full ?? "", base: p.part_name_base ?? "", type: p.part_name_pref ?? "", tier: p.entry_tier ?? null }))
-    .filter((p) => Number.isInteger(p.uuid));
-}
 async function getManifestJson(primary, legacy) {
   try { return await getJson(primary); }
   catch { return getJson(legacy); }
 }
-export const fetchRoster = async () => parseCharacters(await getManifestJson("manifest/manifest_characters.json", "manifest/manifest_character.json"));
-export const fetchWeapons = async () => parseWeapons(await getManifestJson("manifest/manifest_weapons.json", "manifest/manifest_weapon.json"));
-export const fetchUniparts = async () => parseUniparts(await getManifestJson("manifest/manifest_uniparts.json", "manifest/manifest_unipart.json"));
+// Los manifiestos completos pesan ~20 MB (casi todo ``stats``) y la Activity usa una fraccion de KB de ellos. Por eso se piden
+// ya recortados a /api/manifest (lo baja y recorta el servidor, y el CDN de Vercel lo cachea). Si esa ruta falla
+// (``vite dev``, caida, datos vacios) se descargan directamente como antes.
+let inflight = null;
+function slimManifest() {
+  if (inflight) return inflight;                       // roster, armas y uniparts salen de UNA sola peticion
+  const p = fetch("/api/manifest", { cache: "no-cache" })
+    .then((reply) => { if (!reply.ok) throw new Error(`manifest: error ${reply.status}`); return reply.json(); })
+    .then((json) => {
+      if (!Array.isArray(json?.characters) || !json.characters.length || !Array.isArray(json.weapons) || !Array.isArray(json.uniparts)) throw new Error("manifest: respuesta invalida");
+      return json;
+    });
+  inflight = p;
+  const clear = () => { if (inflight === p) inflight = null; };
+  p.then(clear, clear);
+  return p;
+}
+async function manifestPart(part, direct) {
+  try { return (await slimManifest())[part]; }
+  catch { return direct(); }
+}
+export const fetchRoster = () => manifestPart("characters", async () => parseCharacters(await getManifestJson("manifest/manifest_characters.json", "manifest/manifest_character.json")));
+export const fetchWeapons = () => manifestPart("weapons", async () => parseWeapons(await getManifestJson("manifest/manifest_weapons.json", "manifest/manifest_weapon.json")));
+export const fetchUniparts = () => manifestPart("uniparts", async () => parseUniparts(await getManifestJson("manifest/manifest_uniparts.json", "manifest/manifest_unipart.json")));
 export const fetchCalendar = () => getJson("date.json");
 export const fetchCredit = () => getText("app_credit.txt");
 export const fetchChangelog = () => getText("app_changelog.txt");

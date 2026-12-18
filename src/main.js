@@ -65,6 +65,18 @@ function referrerId() {
 autoFitButtons();
 loadTips();
 
+// Los datos publicos no dependen de la sesion: se piden YA, mientras Discord autentica (antes iban uno tras otro y el
+// movil esperaba la suma de todas las esperas). Los ``catch`` vacios solo evitan un "unhandledrejection" si el login
+// falla antes; el error real se lanza mas abajo, al esperarlos con su mensaje de etapa.
+const early = {
+  colors: loadPrefixColors(),
+  roster: getRoster(),
+  weapons: fetchWeapons(),
+  uniparts: fetchUniparts(),
+  calc: fetch("/calc.json").then((r) => r.json()),
+};
+for (const promise of Object.values(early)) promise.catch(() => {});
+
 (async () => {
   let stage = "";                                              // que se estaba haciendo si algo falla
   watchCompactMode();
@@ -75,10 +87,10 @@ loadTips();
     setToken(session.token);
     state.user = session.user;
     stage = "Couldn't load the units list.";
-    await loadPrefixColors();
-    state.roster = sortRoster(await getRoster());
+    await early.colors;
+    state.roster = sortRoster(await early.roster);
     stage = "Couldn't load the weapons and uniparts.";
-    const [weapons, uniparts, calc] = await Promise.all([fetchWeapons(), fetchUniparts(), fetch("/calc.json").then((r) => r.json())]);
+    const [weapons, uniparts, calc] = await Promise.all([early.weapons, early.uniparts, early.calc]);
     state.weapons = weapons.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
     state.weaponByUuid = new Map(state.weapons.map((w) => [w.uuid, w]));
     state.unipart = new Map(uniparts.map((u) => [u.uuid, u]));
