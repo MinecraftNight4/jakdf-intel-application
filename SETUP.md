@@ -80,17 +80,12 @@ El mismo repositorio se despliega en Cloudflare Pages sin cambiar codigo: las fu
 1. Cloudflare → *Workers & Pages → Create → Pages → Connect to Git* → elige el repositorio. *Framework preset*: Vite (`npm run build`, salida `dist`).
 2. *Settings → Variables and Secrets*: las mismas de la tabla de Vercel (`DISCORD_CLIENT_SECRET`, `TURSO_*` y `UPSTASH_*` como *Secret*). `VITE_DISCORD_CLIENT_ID` es una variable normal que se lee al construir. Opcional: `DISCORD_BOT_TOKEN` (avatares en Profile), `NEWS_URL`.
 3. *Settings → Runtime*: *Compatibility date* `2025-01-01` (o mas nueva) y *Compatibility flags* `nodejs_compat`, en Production y en Preview. Hay que volver a desplegar despues de cambiar variables o flags.
-4. Prueba en `https://<proyecto>.pages.dev` antes de tocar Discord: `/api/manifest` debe devolver JSON (~24 KB) y `/api/news` las noticias.
+4. Prueba en `https://<proyecto>.pages.dev` antes de tocar Discord: `/manifest.json` debe devolver el catalogo (~24 KB) y el menu debe mostrar noticias sin llamar a `/api/news-desk`. `/api/manifest` solo redirige ahi.
 5. En el portal de Discord cambia el Target del Prefix `/` a `<proyecto>.pages.dev` (sin `https://`). Para volver a Vercel basta con devolver el valor anterior.
 
-**`public/manifest.json`**: en Vercel `/api/manifest` recortaba ~20 MB de manifiestos en el servidor. En Cloudflare Free no cabe en los 10 ms de CPU, asi que el recorte se hace antes y se sirve como archivo estatico. Hay que regenerarlo y hacer commit cuando cambien los manifiestos de `jakdf-backup-data` (igual que `calc.json`):
-```
-npm run build:manifest              # baja los manifiestos de GitHub
-npm run build:manifest -- <carpeta> # o los lee de una carpeta local
-```
-Si el archivo falta, `/api/manifest` responde 502 y la Activity descarga los manifiestos completos como respaldo (mas lento).
+**`public/manifest.json` y `public/calc.json`**: el telefono no debe bajar los manifiestos de ~20 MB. `npm run build:manifest` deja el catalogo de ~24 KB y el workflow de `jakdf-backup-data` regenera `calc.json`. La Activity los pide como archivos estaticos y los guarda en IndexedDB hasta que cambia el build. `version.json` en el repo de datos (checksums) evita volver a bajar noticias y el boletin si no cambiaron. `last.json` y `date.json` se siguen pidiendo siempre, porque el aviso de juego caido no puede quedarse en una copia vieja.
 
-**Cache:** las respuestas con `s-maxage` (`/api/news`, `/api/news-desk`, `/api/search`) se guardan con la Cache API de Cloudflare, como hacia el CDN de Vercel (sin `stale-while-revalidate`).
+**Cache:** `/api/search` (y, en Vercel, el respaldo `/api/news-desk`) sigue usando `s-maxage`. El catalogo, el calculador y las noticias del cliente nuevo no pasan por una funcion.
 
 **Local:** crea `.dev.vars` con las variables y ejecuta `npm run cf:dev` (construye y arranca `wrangler pages dev`).
 
@@ -112,7 +107,7 @@ Prueba esto: PROFILE → *Edit my profile* → marca unos personajes → *Save*.
 - **"Discord rechazó el código"**: Client ID/Secret mal copiados en Vercel (¿redesplegaste después de cambiarlos?).
 - **"La base de datos no responde"**: URL/token de Turso, o cuota agotada.
 - **"Couldn't load the units list"**: faltan los URL Mappings `/gh` y `/cdn` (ver arriba) o el repositorio `jakdf-backup-data` no es público.
-- **Noticias o logos del calendario sin imagen (recuadro vacio / icono roto)**: faltan los mappings `/tw` y `/kj8`, o la URL firmada de `asset.kj8-thegame.com` ya caduco (`Expires`); en ese caso hay que regenerar `last.json` / `date.json`.
+- **Noticias o logos del calendario sin imagen (recuadro vacio / icono roto)**: faltan los mappings `/tw`, `/kj8` o `/tv`, o la URL firmada de `asset.kj8-thegame.com` ya caduco (`Expires`); en ese caso hay que regenerar `last.json` / `date.json`.
 - **Sin iconos de unidades**: revisa el mapping `/cdn` → `cdn.jsdelivr.net` (jsDelivr puede tardar unos minutos en ver un commit nuevo).
 
 ## Seguridad (lo importante)
@@ -136,11 +131,7 @@ Con `npm run dev` ves los cambios al instante.
 
 ## Noticias del inicio
 
-La pantalla principal lee `news_list` de un JSON publicado en GitHub a traves de `/api/news` (la Activity no puede llamar
-a dominios externos directamente). Por defecto usa
-`https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main/last.json`; para cambiarlo define la
-variable de entorno `NEWS_URL` en Vercel. Cada noticia necesita `text`, `http` (https), `icon` (URL https de la imagen; solo se aceptan `pbs.twimg.com` y `asset.kj8-thegame.com`; el base64 antiguo sigue funcionando)
-y `expire` (segundos unix; `0` = no caduca). Las caducadas no se muestran. El resultado se cachea 5 minutos en el CDN de Vercel.
+La pantalla principal lee `last.json`, `news/index.json` y `news/bulletin.html` en el navegador, por el mapping `/gh`. No usa `/api/news` ni `/api/news-desk`. Cada noticia necesita `text`, `http` (https) e `icon` (https de `pbs.twimg.com`, `asset.kj8-thegame.com` o `video.twimg.com`). Las imagenes van por `/tw`, `/kj8` y `/tv`, no por `/api/media`. `version.json` evita repetir la descarga si el checksum no cambio. `last.json` se pide igual cada vez, para el aviso de juego caido.
 
 ## Iconos
 

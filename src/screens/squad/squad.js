@@ -9,6 +9,7 @@ import { stopAllLoading, withLoading } from "../../ui/loading.js";
 import { errorScreen } from "../error/error.js";
 import { squadImage } from "./shareImage.js";
 import { charName, go, loadOwned, state, unitInfo } from "../../core/state.js";
+import { prefGet, prefSet } from "../../core/prefs.js";
 import * as S from "./squadState.js";
 import { attachTooltips, copyText, dialog, fitMarquees, header, hideTip, marquee, scrollbox, toast, unitIcon } from "../../ui/ui.js";
 
@@ -40,6 +41,14 @@ export async function squadScreen(app, opts = {}) {
   if (opts.mode === "profile") draft = { ...draft, mode: "profile", accountId: String(opts.accountId ?? state.user.id) };
   let owned = null;                              // { uuid: dupes } de la cuenta de referencia (modo "profile")
   let pane = "roster";                           // pestaña del panel principal
+  if (!opts.preview && opts.mode !== "profile") {
+    const savedPane = prefGet("squad.pane", "roster");
+    if (["roster", "note", "share"].includes(savedPane)) pane = savedPane;
+    const savedMode = prefGet("squad.mode", "");
+    if ((savedMode === "all" || savedMode === "profile") && draft.mode === "all" && !draft.accountId) {
+      draft = { ...draft, mode: savedMode, accountId: savedMode === "profile" ? String(state.user.id) : null };
+    }
+  }
 
   const commit = (next) => { draft = next; state.draft = next; };
   commit(draft);
@@ -74,14 +83,14 @@ export async function squadScreen(app, opts = {}) {
     h("div", { class: "pbody" }, slotsBox, h("div", { class: "pfoot" }, resetBtn)));
 
   // ---------------------------------------------------------------- panel principal
-  const mainTabs = tabBar([["roster", "ROSTER", "apps"], ["note", "NOTE", "notes"], ["share", "SHARE / IMPORT", "share"]], (id) => { pane = id; paintPane(); });
+  const mainTabs = tabBar([["roster", "ROSTER", "apps"], ["note", "NOTE", "notes"], ["share", "SHARE / IMPORT", "share"]], (id) => { pane = id; prefSet("squad.pane", id); paintPane(); });
 
   // -- roster
   const modeTabs = tabBar([["all", "FULL ROSTER"], ["profile", "MY ROSTER"], ["search", "SEARCH"]], (id) => {
     if (id === "search") return openSearch();
     switchMode(id);
   }, "sub");
-  const filter = h("input", { type: "search", placeholder: "Filter by name", onInput: () => applyFilter() });
+  const filter = h("input", { type: "search", placeholder: "Filter by name", value: String(prefGet("squad.filter", "") || ""), onInput: () => { prefSet("squad.filter", filter.value); applyFilter(); } });
   const grid = h("div", { class: "grid" });
   const rosterBox = scrollbox(grid, "fill");
   const rosterPane = h("div", { class: "pane roster" }, modeTabs.el, filter, rosterBox);
@@ -208,6 +217,7 @@ export async function squadScreen(app, opts = {}) {
 
   // ---------------------------------------------------------------- acciones
   async function switchMode(mode) {
+    prefSet("squad.mode", mode);
     const account = mode === "profile" ? String(state.user.id) : null;
     if (draft.mode === mode && (draft.accountId ? String(draft.accountId) : null) === account) return paint();
     commit({ ...draft, mode, accountId: account });

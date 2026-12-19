@@ -11,7 +11,8 @@ import { characterReport, compatibleWeapons, equippedWeapon, hasPotential, statD
 import { RANK_COLORS } from "./rank.js";
 import { unipartImageUrl, weaponImageUrl } from "../../core/remote.js";
 import { errorScreen } from "../error/error.js";
-import { charColor, charName, go, loadProfile, state } from "../../core/state.js";
+import { charColor, charName, forgetOwnProfile, go, loadProfile, state } from "../../core/state.js";
+import { applyFilterSelection, prefGet, prefSet } from "../../core/prefs.js";
 import { attachTooltips, copyText, dialog, fitMarquees, header, marquee, scrollbox, toast, unitIcon, userChip } from "../../ui/ui.js";
 import { avatarImg } from "../../ui/avatar.js";
 
@@ -219,18 +220,29 @@ export async function profileScreen(app, opts = {}) {
   mount(app, h("div", { class: "screen prof" }));
   let profile;
   try {
-    profile = await withLoading(loadProfile(id, true));
+    profile = await withLoading(loadProfile(id, !mine));
   } catch (err) {
     stopAllLoading();
     return errorScreen(app, err, mine ? "Couldn't load your profile." : `Couldn't load the profile of ${state.names.get(id) || id}.`);
   }
   const name = mine ? state.user.username : state.names.get(id) || id;
   const data = state.calc;
-  const tab = { key: "roster", text: "" };
+  const savedTab = prefGet("profile.tab", "roster");
+  const tab = { key: ["roster", "characters", "weapons"].includes(savedTab) ? savedTab : "roster", text: "" };
   const filters = {
     roster: [{ key: "rank", label: "Rank", options: RANK_LETTERS.map((r) => [r, r]), selected: new Set() }],
     characters: filterGroups("characters", { owned: true }),
     weapons: filterGroups("weapons", { owned: true }),
+  };
+  const savedFilters = prefGet("profile.filters", {});
+  for (const key of Object.keys(filters)) applyFilterSelection(filters[key], savedFilters?.[key]);
+  const persistFilters = () => {
+    const out = {};
+    for (const [key, groups] of Object.entries(filters)) {
+      out[key] = {};
+      for (const group of groups) if (group.selected.size) out[key][group.key] = [...group.selected];
+    }
+    prefSet("profile.filters", out);
   };
   const reports = new Map();
   const reportOf = (uuid) => { if (!reports.has(uuid)) reports.set(uuid, characterReport(data, profile, String(uuid))); return reports.get(uuid); };
@@ -238,7 +250,7 @@ export async function profileScreen(app, opts = {}) {
 
   const list = h("div", { class: "plist" });
   const box = scrollbox(list, "fill");
-  const filterBtn = filterButton(() => filters[tab.key], () => paint());
+  const filterBtn = filterButton(() => filters[tab.key], () => { persistFilters(); paint(); });
   const input = h("input", { type: "search", class: "psearch", placeholder: "Search", onInput: (event) => { tab.text = q(event.target.value); paint(); } });
 
   function rosterRow(char) {
@@ -283,7 +295,7 @@ export async function profileScreen(app, opts = {}) {
   });
 
   const tabs = h("div", { class: "ptabhost" });
-  const drawTabs = () => tabs.replaceChildren(tabBar([["roster", "ROSTER"], ["characters", "CHARACTERS"], ["weapons", "WEAPONS"]], tab.key, (key) => { tab.key = key; drawTabs(); paint(); }));
+  const drawTabs = () => tabs.replaceChildren(tabBar([["roster", "ROSTER"], ["characters", "CHARACTERS"], ["weapons", "WEAPONS"]], tab.key, (key) => { tab.key = key; prefSet("profile.tab", key); drawTabs(); paint(); }));
   drawTabs();
 
   // ---- carnet de la cuenta
@@ -324,7 +336,8 @@ export async function profileEditScreen(app) {
   const saved = snapshot().join("|");
   const dirty = () => snapshot().join("|") !== saved;
   const data = state.calc;
-  const view = { key: "characters", text: "" };
+  const savedView = prefGet("profile.editTab", "characters");
+  const view = { key: savedView === "weapons" ? "weapons" : "characters", text: "" };
 
   const message = h("span", { class: "hint" });
   const counter = h("span", { class: "hint" });
@@ -394,7 +407,17 @@ export async function profileEditScreen(app) {
   const list = h("div", { class: "elist" });
   const box = scrollbox(list, "fill");
   const filters = { characters: filterGroups("characters"), weapons: filterGroups("weapons") };
-  const filterBtn = filterButton(() => filters[view.key], () => paint());
+  const savedEditFilters = prefGet("profile.editFilters", {});
+  for (const key of Object.keys(filters)) applyFilterSelection(filters[key], savedEditFilters?.[key]);
+  const persistFilters = () => {
+    const out = {};
+    for (const [key, groups] of Object.entries(filters)) {
+      out[key] = {};
+      for (const group of groups) if (group.selected.size) out[key][group.key] = [...group.selected];
+    }
+    prefSet("profile.editFilters", out);
+  };
+  const filterBtn = filterButton(() => filters[view.key], () => { persistFilters(); paint(); });
   function paint() {
     rows.characters ??= state.roster.map(characterRow);
     rows.weapons ??= state.weapons.map(weaponRow);
@@ -410,7 +433,7 @@ export async function profileEditScreen(app) {
     sync();
   }
   const tabs = h("div", { class: "ptabhost" });
-  const drawTabs = () => tabs.replaceChildren(tabBar([["characters", "CHARACTERS"], ["weapons", "WEAPONS"]], view.key, (key) => { view.key = key; drawTabs(); paint(); }));
+  const drawTabs = () => tabs.replaceChildren(tabBar([["characters", "CHARACTERS"], ["weapons", "WEAPONS"]], view.key, (key) => { view.key = key; prefSet("profile.editTab", key); drawTabs(); paint(); }));
   drawTabs();
   const input = h("input", { type: "search", class: "psearch", placeholder: "Search", onInput: (event) => { view.text = q(event.target.value); paint(); } });
 
@@ -523,8 +546,11 @@ function confirmDelete() {
       proceed.disabled = true; input.disabled = true; status.textContent = "Deleting…";
       try {
         await deleteProfile();
-        state.ownedBy.delete(String(state.user.id));
-        state.meta.delete(String(state.user.id));
+        const mineId = String(state.user.id);
+        state.profiles.delete(mineId);
+        state.ownedBy.delete(mineId);
+        state.meta.delete(mineId);
+        await forgetOwnProfile();
         close();
         go("home");
         toast("Your profile was deleted");

@@ -1,11 +1,12 @@
-// Datos publicos del repositorio de respaldo (lista de unidades, calendario, creditos, cambios) e imagenes de unidades.
+// Datos publicos del repositorio de respaldo (calendario, creditos, cambios, noticias) e imagenes de unidades.
 // Dentro de la Activity Discord bloquea los dominios externos (CSP): hay que declarar "URL Mappings" en el Developer Portal
 //   /gh  -> raw.githubusercontent.com        /cdn -> cdn.jsdelivr.net
-//   /tw  -> pbs.twimg.com                    /kj8 -> asset.kj8-thegame.com     (imagenes de noticias y del calendario)
-//   /pfp -> avatar-cyan.vercel.app                                              (fotos de perfil, API de terceros)
+//   /tw  -> pbs.twimg.com                    /kj8 -> asset.kj8-thegame.com
+//   /tv  -> video.twimg.com                  /pfp -> avatar-cyan.vercel.app
 // y las peticiones pasan por /.proxy/<prefijo>/... Fuera de Discord (navegador normal) se usa la URL directa.
-import { parseCharacters, parseUniparts, parseWeapons } from "../../shared/manifestParse.js";
-export { parseCharacters, parseUniparts, parseWeapons };
+// El catalogo de unidades y el calculador NO se bajan de los manifiestos de 20 MB: son /manifest.json y /calc.json,
+// generados al construir, y se guardan en IndexedDB segun el build.
+import { idbGet, idbSet } from "./idb.js";
 
 export const RAW = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main";
 export const CDN = "https://cdn.jsdelivr.net/gh/MinecraftNight4/jakdf-backup-data@HEAD";
@@ -14,6 +15,7 @@ const MAPPINGS = {
   "raw.githubusercontent.com": "/gh",
   "cdn.jsdelivr.net": "/cdn",
   "pbs.twimg.com": "/tw",
+  "video.twimg.com": "/tv",
   "asset.kj8-thegame.com": "/kj8",
   "avatar-cyan.vercel.app": "/pfp",
 };
@@ -25,9 +27,9 @@ export const inDiscord = () => typeof location !== "undefined" && new URLSearchP
 export function remote(url, inside = inDiscord()) {
   if (!inside) return url;
   try {
-    const u = new URL(url);
-    const prefix = MAPPINGS[u.host];
-    return prefix ? `/.proxy${prefix}${u.pathname}${u.search}` : url;
+    const parsed = new URL(url);
+    const prefix = MAPPINGS[parsed.host];
+    return prefix ? `/.proxy${prefix}${parsed.pathname}${parsed.search}` : url;
   } catch { return url; }
 }
 
@@ -38,6 +40,8 @@ export const assetUrl = (kind, uuid) => remote(`${CDN}/assets/${kind}/${encodeUR
 export const unitImageUrl = (uuid) => assetUrl("characters", uuid);
 export const weaponImageUrl = (uuid) => assetUrl("weapons", uuid);
 export const unipartImageUrl = (uuid) => assetUrl("uniparts", uuid);
+
+const buildId = () => (typeof __APP_BUILD__ === "undefined" ? "dev" : __APP_BUILD__);
 
 async function getJson(path) {
   const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });
@@ -50,35 +54,93 @@ async function getText(path) {
   return reply.text();
 }
 
-async function getManifestJson(primary, legacy) {
-  try { return await getJson(primary); }
-  catch { return getJson(legacy); }
+let versionInflight = null;
+let versionAt = 0;
+/** Checksums publicados en version.json. Se relee como mucho cada minuto; si aun no existe, null. */
+export function fetchVersion() {
+  if (versionInflight && Date.now() - versionAt < 60_000) return versionInflight;
+  versionAt = Date.now();
+  versionInflight = getJson("version.json").catch(() => null);
+  return versionInflight;
 }
-// Los manifiestos completos pesan ~20 MB (casi todo ``stats``) y la Activity usa una fraccion de KB de ellos. Por eso se piden
-// ya recortados a /api/manifest (lo baja y recorta el servidor, y el CDN de Vercel lo cachea). Si esa ruta falla
-// (``vite dev``, caida, datos vacios) se descargan directamente como antes.
+
+const memory = new Map();
+
+async function fetchPublic(path, asText) {
+  if (memory.has(path)) return memory.get(path);
+  const version = await fetchVersion();
+  const sum = version?.files?.[path] || "";
+  if (sum) {
+    const hit = await idbGet(`pub:${path}`);
+    if (hit?.sum === sum && hit.body != null) { memory.set(path, hit.body); return hit.body; }
+  }
+  const body = asText ? await getText(path) : await getJson(path);
+  memory.set(path, body);
+  if (sum) await idbSet(`pub:${path}`, { sum, body, at: Date.now() });
+  return body;
+}
+
+/** JSON publico del repo de datos. Si version.json no cambio, se usa la copia local. */
+export const fetchPublicJson = (path) => fetchPublic(path, false);
+/** Texto publico (bulletin.html, creditos). Misma regla de checksum. */
+export const fetchPublicText = (path) => fetchPublic(path, true);
+
+async function fetchFresh(path, asText) {
+  try {
+    const body = asText ? await getText(path) : await getJson(path);
+    memory.set(path, body);
+    await idbSet(`pub:${path}`, { body, at: Date.now() });
+    return body;
+  } catch (error) {
+    if (memory.has(path)) return memory.get(path);
+    const hit = await idbGet(`pub:${path}`);
+    if (hit?.body != null) return hit.body;
+    throw error;
+  }
+}
+
+/** Archivo estatico de esta misma app (/manifest.json, /calc.json), cacheado por build. */
+export async function fetchStaticJson(url, cacheKey) {
+  const version = buildId();
+  const hit = await idbGet(cacheKey);
+  if (hit?.version === version && hit.body) return hit.body;
+  const reply = await fetch(url, { cache: "no-cache" });
+  if (!reply.ok) {
+    if (hit?.body) return hit.body;
+    throw new Error(`${url}: error ${reply.status}`);
+  }
+  const body = await reply.json();
+  await idbSet(cacheKey, { version, body, at: Date.now() });
+  return body;
+}
+
 let inflight = null;
 function slimManifest() {
-  if (inflight) return inflight;                       // roster, armas y uniparts salen de UNA sola peticion
-  const p = fetch("/api/manifest", { cache: "no-cache" })
-    .then((reply) => { if (!reply.ok) throw new Error(`manifest: error ${reply.status}`); return reply.json(); })
-    .then((json) => {
-      if (!Array.isArray(json?.characters) || !json.characters.length || !Array.isArray(json.weapons) || !Array.isArray(json.uniparts)) throw new Error("manifest: respuesta invalida");
-      return json;
-    });
-  inflight = p;
-  const clear = () => { if (inflight === p) inflight = null; };
-  p.then(clear, clear);
-  return p;
+  if (inflight) return inflight;
+  const pending = fetchStaticJson("/manifest.json", "static:manifest").then((json) => {
+    if (!Array.isArray(json?.characters) || !json.characters.length || !Array.isArray(json.weapons) || !Array.isArray(json.uniparts)) throw new Error("manifest: respuesta invalida");
+    return json;
+  });
+  inflight = pending;
+  const clear = () => { if (inflight === pending) inflight = null; };
+  pending.then(clear, clear);
+  return pending;
 }
-async function manifestPart(part, direct) {
-  try { return (await slimManifest())[part]; }
-  catch { return direct(); }
+
+export const fetchRoster = async () => (await slimManifest()).characters;
+export const fetchWeapons = async () => (await slimManifest()).weapons;
+export const fetchUniparts = async () => (await slimManifest()).uniparts;
+// last.json y date.json se piden siempre: el aviso de juego caido y el calendario no pueden quedarse en un checksum viejo.
+// Si la red falla, se usa la ultima copia local.
+export const fetchCalendar = () => fetchFresh("date.json", false);
+export const fetchCredit = () => fetchFresh("app_credit.txt", true);
+export const fetchChangelog = () => fetchFresh("app_changelog.txt", true);
+export const fetchLast = () => fetchFresh("last.json", false);
+
+/** Olvida la copia en memoria (Clear cache). IndexedDB se vacia aparte. */
+export function resetDataCache() {
+  memory.clear();
+  versionInflight = null;
+  versionAt = 0;
+  inflight = null;
 }
-export const fetchRoster = () => manifestPart("characters", async () => parseCharacters(await getManifestJson("manifest/manifest_characters.json", "manifest/manifest_character.json")));
-export const fetchWeapons = () => manifestPart("weapons", async () => parseWeapons(await getManifestJson("manifest/manifest_weapons.json", "manifest/manifest_weapon.json")));
-export const fetchUniparts = () => manifestPart("uniparts", async () => parseUniparts(await getManifestJson("manifest/manifest_uniparts.json", "manifest/manifest_unipart.json")));
-export const fetchCalendar = () => getJson("date.json");
-export const fetchCredit = () => getText("app_credit.txt");
-export const fetchChangelog = () => getText("app_changelog.txt");
-export const fetchLast = () => getJson("last.json");

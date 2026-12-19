@@ -2,18 +2,15 @@ import "./news-desk.css";
 import { h } from "../../ui/dom.js";
 import { icon } from "../../ui/icons.js";
 import { trackTool } from "../../core/api.js";
-import { inDiscord } from "../../core/remote.js";
+import { inDiscord, remote } from "../../core/remote.js";
+import { loadArticle, loadDesk } from "../../core/newsData.js";
+import { prefGet, prefSet } from "../../core/prefs.js";
 import { dialog, scrollbox } from "../../ui/ui.js";
 import { setGameOffline } from "../../ui/outage.js";
 import { isArticleSlide } from "../../../shared/newsSlides.js";
 
-const media = (url) => `/api/media?u=${encodeURIComponent(url)}`;
+const media = (url) => remote(url);
 const date = (stamp) => stamp ? new Date(stamp * 1000).toLocaleDateString("en-GB", {timeZone:"UTC"}) : "";
-async function request(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`News request failed: ${response.status}`);
-  return response.json();
-}
 function external(url) {
   if (inDiscord()) import("../../core/discord.js").then(({sdk}) => sdk.commands.openExternalLink({url}).catch(() => window.open(url,"_blank","noopener")));
   else window.open(url,"_blank","noopener,noreferrer");
@@ -31,7 +28,7 @@ function cleanBody(source) {
     spans.forEach(([name,value]) => node.setAttribute(name,value));
     if (tag === "A" && href && /^https:\/\//i.test(href)) { node.setAttribute("href",href); node.setAttribute("target","_blank"); node.setAttribute("rel","noopener noreferrer"); }
     if (tag === "IMG") {
-      try { const u = new URL(src || ""); if (u.protocol !== "https:" || !["asset.kj8-thegame.com","pbs.twimg.com"].includes(u.hostname)) { node.remove(); return; } node.setAttribute("src",media(src)); node.setAttribute("alt",""); }
+      try { const u = new URL(src || ""); if (u.protocol !== "https:" || !["asset.kj8-thegame.com","pbs.twimg.com","video.twimg.com"].includes(u.hostname)) { node.remove(); return; } node.setAttribute("src", media(src)); node.setAttribute("alt",""); }
       catch { node.remove(); return; }
     }
     walk(node);
@@ -113,21 +110,22 @@ function countdown(seconds) {
   return d>0 ? `${d}d ${hh}h` : `${pad(hh)}:${pad(mm)}:${pad(s%60)}`;
 }
 export async function mountNewsDesk(slot) {
-  const data = await request("/api/news-desk");
+  const data = await loadDesk();
   setGameOffline(data.offline);               // fondo amarillo mientras last.json traiga game_offline
   if (!slot.isConnected) return;
   const showDesk = () => renderDesk(data);
   const openArticle = async (id, color) => {
     trackTool("articles");                    // solo "se abrio un articulo": no se envia cual
-    try { const result = await request(`/api/news-desk?article=${encodeURIComponent(id)}`); if(slot.isConnected) renderArticle(result.article,color); return true; }
-    catch(error) { console.warn("No se pudo abrir el artículo:",error); return false; }
+    try { const article = await loadArticle(id); if (slot.isConnected) renderArticle(article, color); return true; }
+    catch (error) { console.warn("No se pudo abrir el artículo:", error); return false; }
   };
   // Noticia del carrusel: si es un articulo oficial se abre su ventana; los tweets (y cualquier fallo) abren el enlace.
   const openSlide = async (slide, desk) => {
     if (!isArticleSlide(slide) || !(await openArticle(slide.id, desk.articles?.find((a) => a.id === slide.id)?.color))) external(slide.url);
   };
   function renderDesk(desk) {
-    const root = h("section",{class:"news-desk","data-mode":"carousel"});
+    const mode0 = prefGet("news.mode", "carousel") === "list" ? "list" : "carousel";
+    const root = h("section",{class:"news-desk","data-mode":mode0});
     const carousel = h("div",{class:"desk-carousel"});
     const pane = h("div",{class:"desk-articles"},h("div",{class:"desk-heading"},h("b",{},"ARTICLES"),h("small",{},desk.updated || `${desk.articles.length}`)));
     const rows = h("div",{class:"article-list"});
@@ -189,8 +187,9 @@ export async function mountNewsDesk(slot) {
     }
     const switcher=h("button",{class:"desk-switch",onClick:()=>{
       const mode=root.dataset.mode==="carousel"?"list":"carousel";root.dataset.mode=mode;
+      prefSet("news.mode", mode);
       switcher.textContent=mode==="carousel"?"Switch to articles":"Switch to carousel";
-    }},"Switch to articles");
+    }},mode0==="carousel"?"Switch to articles":"Switch to carousel");
     slot.replaceChildren(root,switcher);
     const tickCountdowns=()=>{
       const now=Date.now()/1000;

@@ -3,6 +3,7 @@ import { h, mount } from "../../ui/dom.js";
 import { barColor, barSpan, buildWeeks, dayLabel, fmtDate, fmtLong, fmtTime, isoWeek, normalize, readLast, timerText, visibleWeeks, weekCount } from "./calendarModel.js";
 import { icon } from "../../ui/icons.js";
 import { fetchCalendar, fetchLast, remote } from "../../core/remote.js";
+import { prefGet, prefSet } from "../../core/prefs.js";
 import { errorScreen } from "../error/error.js";
 import { startLoading } from "../../ui/loading.js";
 import { go } from "../../core/state.js";
@@ -65,7 +66,11 @@ function futureDialog(f) {
 export async function calendarScreen(app) {
   mount(app, h("div", { class: "screen cal" }));
   let data = { items: [], future: [] }, fetchedAt = 0;
+  const savedFilters = prefGet("calendar.filters", null);
   const on = { event: true, gacha: true, future: true };
+  if (savedFilters && typeof savedFilters === "object") {
+    for (const key of Object.keys(on)) if (typeof savedFilters[key] === "boolean") on[key] = savedFilters[key];
+  }
 
   async function load() {
     const [cal, last] = await Promise.all([fetchCalendar(), fetchLast().catch(() => ({}))]);
@@ -171,7 +176,7 @@ export async function calendarScreen(app) {
   }
 
   // ---- filtros y refresco ----
-  const filterBtns = FILTERS.map(([key, label]) => h("button", { class: "btn cfilter", onClick: () => { on[key] = !on[key]; paintFilters(); paintRows(); } }, label));
+  const filterBtns = FILTERS.map(([key, label]) => h("button", { class: "btn cfilter", onClick: () => { on[key] = !on[key]; prefSet("calendar.filters", on); paintFilters(); paintRows(); } }, label));
   const paintFilters = () => filterBtns.forEach((b, i) => b.style.setProperty("--c", on[FILTERS[i][0]] ? "#00ff40" : "#2c4532"));
   const refresh = h("button", { class: "abtn refresh", onClick: async () => {
     if (Date.now() - fetchedAt < COOLDOWN) return;

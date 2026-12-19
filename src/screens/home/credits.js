@@ -1,7 +1,8 @@
 // Ventana de creditos y cambios (textos de app_credit.txt y app_changelog.txt del repositorio de respaldo).
 import { h } from "../../ui/dom.js";
 import { sdk } from "../../core/discord.js";
-import { bustImages, fetchChangelog, fetchCredit } from "../../core/remote.js";
+import { bustImages, fetchChangelog, fetchCredit, resetDataCache } from "../../core/remote.js";
+import { idbClear } from "../../core/idb.js";
 import { getRoster } from "../../core/api.js";
 import { startLoading } from "../../ui/loading.js";
 import { errorScreen } from "../error/error.js";
@@ -54,6 +55,8 @@ export async function clearCache() {
     try { localStorage.clear(); } catch { /* sin acceso */ }
     try { sessionStorage.clear(); } catch { /* sin acceso */ }
     try { for (const key of await caches.keys()) await caches.delete(key); } catch { /* sin Cache Storage */ }
+    await idbClear();
+    resetDataCache();
     state.ownedBy.clear(); state.profiles.clear(); state.names.clear(); state.meta.clear();
     bustImages();
     state.roster = sortRoster(await getRoster());

@@ -1,7 +1,6 @@
-// GET /api/news -> { items: [{ id, kind, text, url, image, expire }] }
-// Lee las noticias del JSON publicado en GitHub (``news_list``), descarta las que ya caducaron y las sirve con cache
-// en el CDN de Vercel. Se pide desde aqui (y no desde la Activity) porque Discord no deja a la Activity hablar con
-// dominios externos sin un "URL mapping".
+// GET /api/news -> { items: [...] }
+// La Activity ya no llama a esta ruta (News Desk lee last.json en el cliente). Sigue aqui como respaldo de Vercel
+// para un bundle viejo. En el Worker de Cloudflare la ruta no esta publicada.
 import { gameOfflineSince, whenOffline } from "../shared/gameOffline.js";
 
 const DEFAULT_URL = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main/last.json";

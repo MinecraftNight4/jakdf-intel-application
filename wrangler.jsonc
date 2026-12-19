@@ -14,9 +14,11 @@
   "keep_vars": true,
   "observability": { "enabled": true },
   "vars": {
+    // Solo identificadores publicos. No pongas secretos en este archivo: el repositorio es publico.
+    // Como Secret en el panel: DISCORD_CLIENT_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN,
+    // TURSO_READ_TOKEN, UPSTASH_REDIS_REST_URL (la URL REST https, no rediss://) y UPSTASH_REDIS_REST_TOKEN.
+    // Si UPSTASH_REDIS_REST_URL quedo desplegada con una contraseña dentro, rotala y borra esa variable del panel.
     "DISCORD_CLIENT_ID": "1412586378168111135",
-    "TURSO_DATABASE_URL": "libsql://jakdfservice-minecraftnight4.aws-us-east-1.turso.io",
-    "UPSTASH_REDIS_REST_URL": "rediss://default:gQAAAAAAAw1DAAIgcDI2NWU0NTcyNDIwYTU0OWExOGM2NjdkMDNkM2UzNTBkNA@evolving-catfish-200003.upstash.io:6379",
     "VITE_DISCORD_CLIENT_ID": "1412586378168111135"
   }
 }

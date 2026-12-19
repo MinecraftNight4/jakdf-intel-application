@@ -1,7 +1,7 @@
 import { unzlibSync, zlibSync } from "fflate";
 import { configureZlib, decode } from "../shared/squadCodec.js";
 import { getRoster, setToken, trackTool } from "./core/api.js";
-import { fetchUniparts, fetchWeapons } from "./core/remote.js";
+import { fetchUniparts, fetchWeapons, fetchStaticJson } from "./core/remote.js";
 import { applyCharacterRules } from "../shared/stats.js";
 import { login, sdk } from "./core/discord.js";
 import { autoFitButtons } from "./ui/btnfit.js";
@@ -73,7 +73,7 @@ const early = {
   roster: getRoster(),
   weapons: fetchWeapons(),
   uniparts: fetchUniparts(),
-  calc: fetch("/calc.json").then((r) => r.json()),
+  calc: fetchStaticJson("/calc.json", "static:calc"),
 };
 for (const promise of Object.values(early)) promise.catch(() => {});
 

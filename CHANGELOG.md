@@ -3,6 +3,12 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.12
+- El catalogo (`/manifest.json`) y `calc.json` se leen como archivos estaticos y se guardan en IndexedDB por build. `/api/manifest` solo redirige: ya no descarga ni recorta los manifiestos de ~20 MB.
+- News Desk, el calendario y el aviso de juego caido leen `jakdf-backup-data` en el cliente (mappings `/gh` y `/tv`). El Worker ya no publica `/api/news` ni `/api/news-desk`. Las imagenes no pasan por `/api/media`.
+- Preferencias locales (pestañas, filtros, modo del escritorio). El perfil compartido con el bot sigue en Turso. La copia local del perfil propio dura 2 minutos y no sustituye al guardado remoto.
+- `wrangler.jsonc` ya no incluye `TURSO_DATABASE_URL` ni `UPSTASH_REDIS_REST_URL`. Esas variables van como Secret. Si la URL de Upstash del repositorio publico tenia contraseña, hay que rotarla.
+
 ## 0.5.11
 - **Hosting en Cloudflare Pages** (Vercel sigue funcionando como respaldo): `functions/` contiene las funciones de `api/` adaptadas con `functions/_lib/adapter.js` (mismo codigo, sin duplicar). Las respuestas con `s-maxage` se guardan en el cache de Cloudflare igual que en el CDN de Vercel.
 - `/api/manifest` en Cloudflare sirve el archivo estatico `public/manifest.json` (`npm run build:manifest`), porque recortar ~20 MB de JSON no cabe en los 10 ms de CPU del plan gratuito.
