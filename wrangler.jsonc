@@ -12,5 +12,11 @@
   },
   // Sin esto, cada `wrangler deploy` borra las variables (no secretas) puestas desde el panel de Cloudflare.
   "keep_vars": true,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "vars": {
+    "DISCORD_CLIENT_ID": "1412586378168111135",
+    "TURSO_DATABASE_URL": "libsql://jakdfservice-minecraftnight4.aws-us-east-1.turso.io",
+    "UPSTASH_REDIS_REST_URL": "rediss://default:gQAAAAAAAw1DAAIgcDI2NWU0NTcyNDIwYTU0OWExOGM2NjdkMDNkM2UzNTBkNA@evolving-catfish-200003.upstash.io:6379",
+    "VITE_DISCORD_CLIENT_ID": "1412586378168111135"
+  }
 }
