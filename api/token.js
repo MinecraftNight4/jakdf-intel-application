@@ -15,7 +15,11 @@ export default async function handler(req, res) {
       code,
     }),
   });
-  if (!reply.ok) return res.status(502).json({ error: "Discord rechazo el codigo" });
+  if (!reply.ok) {
+    // ``detail`` = el codigo de error de Discord (p. ej. invalid_client = secreto o ID mal puestos, invalid_grant = codigo ya usado). No es secreto.
+    const failure = await reply.json().catch(() => ({}));
+    return res.status(502).json({ error: "Discord rechazo el codigo", detail: String(failure.error || reply.status).slice(0, 60) });
+  }
   const { access_token } = await reply.json();
   return res.status(200).json({ access_token });
 }

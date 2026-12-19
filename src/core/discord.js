@@ -23,7 +23,10 @@ export async function login() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code }),
   });
-  if (!reply.ok) throw new Error("Could not sign in (the server rejected the Discord code)");
+  if (!reply.ok) {
+    const body = await reply.json().catch(() => ({}));
+    throw new Error(`Could not sign in (the server rejected the Discord code${body.detail ? `: ${body.detail}` : `, HTTP ${reply.status}`})`);
+  }
   const { access_token } = await reply.json();
   let auth;
   try {
