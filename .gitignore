@@ -6,3 +6,4 @@ dist
 .vercel
 .wrangler
 .dev.vars
+dist-worker

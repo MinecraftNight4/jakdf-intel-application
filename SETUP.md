@@ -94,6 +94,8 @@ Si el archivo falta, `/api/manifest` responde 502 y la Activity descarga los man
 
 **Local:** crea `.dev.vars` con las variables y ejecuta `npm run cf:dev` (construye y arranca `wrangler pages dev`).
 
+**Si Cloudflare te crea un Worker en vez de un Pages** (hoy el boton *Create* suele hacerlo): `wrangler.jsonc` ya esta en el repo. En *Settings → Build*: *Build command* `npm run build:worker`, *Deploy command* `npx wrangler deploy`. Este modo no lee la carpeta `functions/` por si solo: `build:worker` la compila en `dist-worker/index.js`, que es el `main` del Worker. Las variables sensibles (`DISCORD_CLIENT_SECRET`, `TURSO_*`, `UPSTASH_*`, `DISCORD_CLIENT_ID`) van como *Secret* para que un despliegue no las borre; `VITE_DISCORD_CLIENT_ID` va en *Build → Variables and secrets* porque se lee al construir. **No actives Zero Trust / Access en este Worker**: pide iniciar sesion y Discord no puede mostrar esa pantalla dentro de la Activity.
+
 ## 4. Conectar Discord con Vercel
 En el portal: **Activities → URL Mappings** → añade
 - Prefix: `/`

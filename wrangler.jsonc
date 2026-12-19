@@ -1,0 +1,14 @@
+{
+  // Despliegue como Cloudflare Worker con archivos estaticos (Workers Builds: build `npm run build:worker`, deploy `npx wrangler deploy`).
+  // Las funciones de functions/ se compilan en dist-worker/ con `wrangler pages functions build` (ver package.json).
+  "name": "jakdf-intel-application",
+  "main": "./dist-worker/index.js",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": { "enabled": true }
+}
