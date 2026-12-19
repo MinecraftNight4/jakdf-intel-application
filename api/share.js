@@ -19,7 +19,10 @@ async function readBody(req) {
     if (size > MAX_BYTES) return null;
     chunks.push(chunk);
   }
-  return Buffer.concat(chunks);
+  const body = new Uint8Array(size);              // Uint8Array (no Buffer): funciona igual en Vercel (Node) y en Cloudflare Workers
+  let offset = 0;
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.length; }
+  return body;
 }
 
 export default async function handler(req, res) {

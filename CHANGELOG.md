@@ -3,6 +3,12 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## 0.5.11
+- **Hosting en Cloudflare Pages** (Vercel sigue funcionando como respaldo): `functions/` contiene las funciones de `api/` adaptadas con `functions/_lib/adapter.js` (mismo codigo, sin duplicar). Las respuestas con `s-maxage` se guardan en el cache de Cloudflare igual que en el CDN de Vercel.
+- `/api/manifest` en Cloudflare sirve el archivo estatico `public/manifest.json` (`npm run build:manifest`), porque recortar ~20 MB de JSON no cabe en los 10 ms de CPU del plan gratuito.
+- Las imagenes y videos de las noticias ya no pasan por una funcion (`/api/media`): van directo por los URL Mappings de Discord (nuevo `/tv` -> `video.twimg.com`). Esa funcion fue la que agoto el limite de Fast Origin Transfer de Vercel.
+- `api/share.js` usa `Uint8Array` en lugar de `Buffer`.
+
 ## 0.5.10
 - Noticias: el recuadro "Loading news…" ya no aparece a la izquierda para luego saltar al centro; tiene el mismo tamaño y posición que el escritorio de noticias.
 

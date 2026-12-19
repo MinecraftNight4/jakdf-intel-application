@@ -33,11 +33,13 @@ Haz commit de **todo**, incluido `package-lock.json` y `public/` (pero no `.env`
 | `/cdn` | `cdn.jsdelivr.net` |
 | `/tw` | `pbs.twimg.com` |
 | `/kj8` | `asset.kj8-thegame.com` |
+| `/tv` | `video.twimg.com` |
 | `/pfp` | `avatar-cyan.vercel.app` |
 
 `/tw` y `/kj8` sirven las imagenes de las noticias y del calendario (`icon` / `article_logo` de `last.json` y `date.json`, que ahora son URL
 y no base64): las de tweets vienen de `pbs.twimg.com` y las de las noticias oficiales de `asset.kj8-thegame.com`. Cada Prefix va solo con `/` delante
 (sin barra final) y cada Target sin `https://`.
+`/tw`, `/kj8` y `/tv` tambien sirven las imagenes y videos del carrusel y de los articulos: ya no pasan por ninguna funcion del servidor (`/api/media` se quito porque agoto la cuota de Vercel).
 `/pfp` sirve las fotos de perfil de la API de terceros (`https://avatar-cyan.vercel.app/api/pfp/<id de Discord>/image`; la Activity pide `/.proxy/pfp/api/pfp/<id>/image`). Si falta el mapping o la API falla, se usa el avatar de Discord por hash, luego el avatar por defecto y, por último, la inicial del nombre. El proxy conserva el `?Expires=...&Signature=...` de las URL firmadas.
 
 La Activity pide `/.proxy/gh/...` (manifiestos `manifest/manifest_character.json`, `manifest_weapon.json`, `manifest_unipart.json`, date.json, last.json, créditos, changelog) y `/.proxy/cdn/...` (iconos `asset/character|weapon|unipart/{uuid}.png`). Sin esto verás el error "Couldn't load the units list".
@@ -71,6 +73,26 @@ Usa **la misma aplicación del bot**.
 4. *Deploy*. Al terminar tendrás una dirección como `mi-proyecto.vercel.app`.
 
 Cada vez que hagas `git push` a este repo, Vercel vuelve a desplegar solo. Si cambias una variable de entorno, hay que volver a desplegar.
+
+## 3b. Cloudflare Pages (gratis, alternativa o respaldo a Vercel)
+El mismo repositorio se despliega en Cloudflare Pages sin cambiar codigo: las funciones de `api/` se reutilizan desde `functions/` mediante `functions/_lib/adapter.js`, que traduce el formato de Vercel (`req`, `res`) al de Cloudflare. Los archivos estaticos son gratis e ilimitados; las funciones tienen 100.000 peticiones al dia, 10 ms de CPU por peticion y sin cargo por transferencia.
+
+1. Cloudflare → *Workers & Pages → Create → Pages → Connect to Git* → elige el repositorio. *Framework preset*: Vite (`npm run build`, salida `dist`).
+2. *Settings → Variables and Secrets*: las mismas de la tabla de Vercel (`DISCORD_CLIENT_SECRET`, `TURSO_*` y `UPSTASH_*` como *Secret*). `VITE_DISCORD_CLIENT_ID` es una variable normal que se lee al construir. Opcional: `DISCORD_BOT_TOKEN` (avatares en Profile), `NEWS_URL`.
+3. *Settings → Runtime*: *Compatibility date* `2025-01-01` (o mas nueva) y *Compatibility flags* `nodejs_compat`, en Production y en Preview. Hay que volver a desplegar despues de cambiar variables o flags.
+4. Prueba en `https://<proyecto>.pages.dev` antes de tocar Discord: `/api/manifest` debe devolver JSON (~24 KB) y `/api/news` las noticias.
+5. En el portal de Discord cambia el Target del Prefix `/` a `<proyecto>.pages.dev` (sin `https://`). Para volver a Vercel basta con devolver el valor anterior.
+
+**`public/manifest.json`**: en Vercel `/api/manifest` recortaba ~20 MB de manifiestos en el servidor. En Cloudflare Free no cabe en los 10 ms de CPU, asi que el recorte se hace antes y se sirve como archivo estatico. Hay que regenerarlo y hacer commit cuando cambien los manifiestos de `jakdf-backup-data` (igual que `calc.json`):
+```
+npm run build:manifest              # baja los manifiestos de GitHub
+npm run build:manifest -- <carpeta> # o los lee de una carpeta local
+```
+Si el archivo falta, `/api/manifest` responde 502 y la Activity descarga los manifiestos completos como respaldo (mas lento).
+
+**Cache:** las respuestas con `s-maxage` (`/api/news`, `/api/news-desk`, `/api/search`) se guardan con la Cache API de Cloudflare, como hacia el CDN de Vercel (sin `stale-while-revalidate`).
+
+**Local:** crea `.dev.vars` con las variables y ejecuta `npm run cf:dev` (construye y arranca `wrangler pages dev`).
 
 ## 4. Conectar Discord con Vercel
 En el portal: **Activities → URL Mappings** → añade
