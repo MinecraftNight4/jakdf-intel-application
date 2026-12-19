@@ -85,9 +85,10 @@ export function serve(handler, config = {}) {
     const req = {
       method: request.method,
       url: url.pathname + url.search,
-      headers: Object.fromEntries(request.headers),         // los nombres ya vienen en minuscula
+      headers: Object.fromEntries(request.headers),
       query: Object.fromEntries(url.searchParams),
       body: undefined,
+      env,
     };
     if (request.method !== "GET" && request.method !== "HEAD") {
       if (rawBody) {

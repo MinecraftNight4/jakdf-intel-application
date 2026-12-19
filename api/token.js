@@ -6,8 +6,8 @@ export default async function handler(req, res) {
   if (typeof code !== "string" || !code) return res.status(400).json({ error: "Falta el code" });
 
   // Diagnostico seguro: nunca registrar ni devolver el client secret ni el codigo OAuth.
-  const clientId = process.env.DISCORD_CLIENT_ID;
-  const clientSecret = process.env.DISCORD_CLIENT_SECRET;
+  const clientId = req.env?.DISCORD_CLIENT_ID || process.env.DISCORD_CLIENT_ID;
+  const clientSecret = req.env?.DISCORD_CLIENT_SECRET || process.env.DISCORD_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
     console.error("[OAuth] Faltan credenciales en el entorno Runtime", {
       clientIdPresent: Boolean(clientId),
