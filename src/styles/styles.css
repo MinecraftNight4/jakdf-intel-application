@@ -524,8 +524,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .rtrack { flex: 1; min-width: 0; height: 12px; background: #0c1c1c; border: 2px solid #000; }
 .rtrack i { display: block; height: 100%; background: #3fe0e0; }
 .rletter { font-family: "Stalinist One", sans-serif; font-weight: 400; flex: none; font-size: 26px; line-height: 1; min-width: 46px; padding-right: 4px; text-align: center; text-shadow: 0 2px 0 #000; }
-.abtn.reveal, .abtn.build, .abtn.claim { --c: #3fe0e0; align-self: stretch; max-width: none; min-height: 40px; line-height: 1.2; font-size: 14px; }
-.abtn.claim { min-height: 44px; font-size: 15px; --c: #4cec5c; }
+.abtn.reveal, .abtn.build { --c: #3fe0e0; align-self: stretch; max-width: none; min-height: 40px; line-height: 1.2; font-size: 14px; }
 .pgrid .cell { border: 3px solid #e0891c; cursor: pointer; }
 .pgrid .cell.locked { border-color: #555; }
 .acct { gap: 10px; }
@@ -539,8 +538,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .aside { flex: none; width: 108px; display: flex; flex-direction: column; gap: 6px; }
 .aside .abtn { overflow-wrap: anywhere; padding: 6px 3px; max-width: none; flex-direction: column; min-height: 58px; font-size: 10px; text-align: center; }
 .etop { display: flex; justify-content: flex-end; margin-bottom: -4px; }
-.xbtn { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 2px solid #000; background: #8a1f1f; color: #fff; cursor: pointer; }
-.xbtn .ico { font-size: 22px; }
 .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; padding: 4px 0; cursor: pointer; }
 .buildview .bwep, .bedit .bwep, .bgroup { display: flex; align-items: center; gap: 10px; }
 .bwep > span.fallback, .bwep img, .bgroup > img, .bgroup > span.fallback { width: 52px; height: 52px; flex: none; object-fit: cover; background: #f08c2e; display: grid; place-items: center; }
@@ -593,8 +590,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .erow { position: relative; }
 .einfo { gap: 5px; }
 .ename { min-width: 0; height: 24px; overflow: hidden; white-space: nowrap; font-size: 14px; }
-.ename.x { padding-right: 36px; }
-.erow > .xbtn { position: absolute; top: 6px; right: 6px; }
 .dfield { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px; }
 .dlabel { font-size: 13px; color: #cfd3d8; }
 .dfield.off .dlabel { color: #7f838b; }

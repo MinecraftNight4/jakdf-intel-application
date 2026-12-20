@@ -62,6 +62,7 @@ const field = (label, control, off = false) => h("div", { class: `dfield${off ? 
 /** Opciones numericas ``0..max`` para un dropdown; ``zero`` cambia el texto del 0. */
 const numberOptions = (max, zero = "0") => Array.from({ length: max + 1 }, (_, n) => ({ value: String(n), label: n === 0 ? zero : String(n) }));
 const UNCLAIMED = "Unclaimed weapon - Level up first!";
+const UNCLAIMED_CHAR = "Unclaimed character - Level up first!";
 
 // ---------------------------------------------------------------- filtros y tooltips
 const cap = (text) => String(text).charAt(0).toUpperCase() + String(text).slice(1);
@@ -110,9 +111,9 @@ const STAT_LINES = [["Hp", "❤️HP"], ["Attack", "💥ATK"], ["Defense", "🛡
 const statLines = (stats, keys = STAT_LINES, plus = false) => keys.filter(([k]) => stats?.[k] !== undefined).map(([k, name]) => `${name}: ${plus ? "+" : ""}${stats[k]}`);
 
 /** Datos de un arma equipada: "·Ascension: 4 ·Amplify: 100/100 ·Level: 100/100" y debajo "❤️HP: +n 💥ATK: +n 🛡️DEF: +n". */
-function weaponData(weapon) {
+function weaponData(weapon, info = true) {
   return h("div", { class: "wdata" },
-    h("span", {}, `·Ascension: ${weapon.stage}`), h("span", {}, `·Amplify: ${weapon.amp}/100`), h("span", {}, `·Level: ${weapon.level || 1}/${MAX_LEVEL}`),
+    ...(info ? [h("span", {}, `·Ascension: ${weapon.stage}`), h("span", {}, `·Amplify: ${weapon.amp}/100`), h("span", {}, `·Level: ${weapon.level || 1}/${MAX_LEVEL}`)] : []),
     h("p", { class: "wstats" }, ...statLines(weaponStats(state.calc, weapon), WEAPON_STAT_LINES, true).map((line) => h("span", {}, line))));
 }
 const BLANK = "\u00a0";
@@ -316,10 +317,7 @@ export async function profileEditScreen(app) {
     counter.textContent = view.key === "characters" ? `${Object.keys(units).length} / ${state.roster.length} claimed` : `${Object.keys(gear).length} / ${state.weapons.length} claimed`;
   };
 
-  const claimBtn = (text, onClick) => h("button", { class: "abtn claim", onClick }, marquee(text));
-
-  const xBtn = (title, onClick) => h("button", { class: "xbtn", title, "aria-label": title, onClick }, icon("close"));
-  const nameLine = (prefixText, color, name, withX) => h("div", { class: `ename${withX ? " x" : ""}` }, marquee(h("small", { style: color ? `color:${color}` : null }, prefixText), " ", h("strong", {}, name)));
+  const nameLine = (prefixText, color, name) => h("div", { class: "ename" }, marquee(h("small", { style: color ? `color:${color}` : null }, prefixText), " ", h("strong", {}, name)));
 
   const weaponRows = new Map();                            // uuid del arma -> fila de la lista (se repinta si el arma se edita desde una build)
 
@@ -339,7 +337,7 @@ export async function profileEditScreen(app) {
       changed();
     };
     return [
-      field("Level", dropdown({ label: "Weapon level", cls: "wrap", value: String(g?.level ?? 0), options: numberOptions(MAX_LEVEL, UNCLAIMED), onChange: setLevel })),
+      field("Level", dropdown({ label: "Weapon level", cls: "wrap", value: String(g ? g.level || 1 : 0), options: numberOptions(MAX_LEVEL, UNCLAIMED), onChange: setLevel })),
       field("Ascension", dropdown({ label: "Weapon ascension", value: String(g?.stage ?? 0), disabled: !g, options: numberOptions(4), onChange: (v) => { g.stage = Number(v); changed(); } }), !g),
       field("Amplify", dropdown({ label: "Weapon amplify", value: String(g?.amp ?? 0), disabled: !g, options: numberOptions(100), onChange: (v) => { g.amp = Number(v); changed(); } }), !g),
     ];
@@ -352,18 +350,23 @@ export async function profileEditScreen(app) {
     const draw = () => {
       const u = units[cid];
       const pot = hasPotential(data, cid);
+      // Level 0 = personaje sin reclamar (se quita de la cuenta y de sus builds); desde 1 esta reclamado (en el juego todos empiezan en 1).
+      const setLevel = (v) => {
+        const level = Number(v);
+        if (!level) { delete units[cid]; delete saves[cid]; }
+        else if (u) u.level = level;
+        else units[cid] = { dupes: 0, potential: 0, level };
+        sync(); draw();
+      };
       row.classList.toggle("locked", !u);
       row.replaceChildren(
         h("div", { class: "cell" }, unitIcon(char)),
         h("div", { class: "einfo" },
-          nameLine(char.prefix, charColor(char), char.name, Boolean(u)),
+          nameLine(char.prefix, charColor(char), char.name),
+          field("Level", dropdown({ label: "Level", cls: "wrap", value: String(u ? u.level || 1 : 0), options: numberOptions(MAX_LEVEL, UNCLAIMED_CHAR), onChange: setLevel }), false),
           field("Ascension", dropdown({ label: "Ascension", value: String(u?.dupes ?? 0), disabled: !u, options: numberOptions(MAX_DUPES), onChange: (v) => { u.dupes = Number(v); sync(); draw(); } }), !u),
           field("Potential", dropdown({ label: "Potential", value: String(u?.potential ?? 0), disabled: !u || !pot, options: numberOptions(MAX_POTENTIAL), onChange: (v) => { u.potential = Number(v); sync(); draw(); } }), !u || !pot),
-          field("Level", dropdown({ label: "Level", value: String(u?.level ?? 0), disabled: !u, options: numberOptions(MAX_LEVEL), onChange: (v) => { u.level = Number(v); sync(); draw(); } }), !u),
-          h("div", { class: "eslot" }, u
-            ? h("button", { class: "abtn build", onClick: () => buildEditor(char) }, marquee("Build character"))
-            : claimBtn("Claim character", () => { units[cid] = { dupes: 0, potential: 0, level: 1 }; draw(); sync(); }))),
-        ...(u ? [xBtn("Remove this character", () => { delete units[cid]; delete saves[cid]; draw(); sync(); })] : []));
+          h("div", { class: "eslot" }, h("button", { class: "abtn build", disabled: u ? null : "", onClick: () => buildEditor(char) }, marquee("Build character")))));
       fitMarquees(row);
     };
     draw();
@@ -381,12 +384,9 @@ export async function profileEditScreen(app) {
       row.replaceChildren(
         h("div", { class: "cell" }, gearIcon("weapon", w.uuid, w.name)),
         h("div", { class: "einfo" },
-          nameLine(w.type, WEAPON_COLOR, w.base || w.name, Boolean(g)),
+          nameLine(w.type, WEAPON_COLOR, w.base || w.name),
           ...weaponFields(wid),
-          h("div", { class: "eslot" }, g
-            ? h("p", { class: "wstats" }, ...statLines(own, WEAPON_STAT_LINES, true).map((line) => h("span", {}, line)))
-            : claimBtn("Claim weapon", () => { gear[wid] = { level: 1, stage: 0, amp: 0, dupes: 0 }; draw(); sync(); }))),
-        ...(g ? [xBtn("Remove this weapon", () => { delete gear[wid]; for (const b of Object.values(saves)) if (String(b.weapon) === wid) b.weapon = 0; draw(); sync(); })] : []));
+          h("div", { class: "eslot" }, g ? h("p", { class: "wstats" }, ...statLines(own, WEAPON_STAT_LINES, true).map((line) => h("span", {}, line))) : null)));
       fitMarquees(row);
     };
     row.redraw = draw;
@@ -454,7 +454,7 @@ export async function profileEditScreen(app) {
       const nodes = [h("div", { class: "bwep" }, build.weapon ? gearIcon("weapon", build.weapon, weaponName(build.weapon)) : h("span", { class: "fallback" }, "-"),
         h("div", { class: "grow" }, h("small", {}, "Weapon"), wsel))];
       if (build.weapon && canUseWeapon) nodes.push(h("div", { class: "bwfields" }, ...weaponFields(String(build.weapon), draw, cid)));
-      if (weapon) nodes.push(weaponData(weapon));
+      if (weapon) nodes.push(weaponData(weapon, false));        // Level / Ascension / Amplify ya estan en los dropdowns de arriba
       nodes.push(h("hr", {}));
       build.groups.forEach((group, g) => {
         const mat = group.series ? data.series[group.series] : null;
