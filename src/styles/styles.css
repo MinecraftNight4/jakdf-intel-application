@@ -538,12 +538,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .idbtns .abtn { color: #000; background-color: #e9ece9; font-size: 10px; padding: 4px; --c: #1f8f8f; }
 .aside { flex: none; width: 108px; display: flex; flex-direction: column; gap: 6px; }
 .aside .abtn { overflow-wrap: anywhere; padding: 6px 3px; max-width: none; flex-direction: column; min-height: 58px; font-size: 10px; text-align: center; }
-.slider { display: grid; gap: 3px; }
-.sl-label { font-size: 11px; color: #cfd3d8; }
-.sl-track { position: relative; height: 24px; background: #101214; border: 2px solid #000; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline-offset: 2px; }
-.sl-fill { position: absolute; inset: 0 auto 0 0; background: #1f8f8f; pointer-events: none; }
-.sl-track.fine .sl-fill { background: #c4a01f; }
-.sl-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px #000; pointer-events: none; }
 .etop { display: flex; justify-content: flex-end; margin-bottom: -4px; }
 .xbtn { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 2px solid #000; background: #8a1f1f; color: #fff; cursor: pointer; }
 .xbtn .ico { font-size: 22px; }
@@ -595,16 +589,18 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 .aside .abtn { min-height: 54px; font-size: 12px; }
 @media (max-width: 759px) { .aside { width: 100%; gap: 6px; } .aside .abtn { min-height: 54px; } }
 
-/* edicion: todas las filas miden lo mismo (3 sliders + una zona inferior de la misma altura) */
+/* edicion: todas las filas miden lo mismo (3 dropdowns + una zona inferior de la misma altura) */
 .erow { position: relative; }
 .einfo { gap: 5px; }
 .ename { min-width: 0; height: 24px; overflow: hidden; white-space: nowrap; font-size: 14px; }
 .ename.x { padding-right: 36px; }
 .erow > .xbtn { position: absolute; top: 6px; right: 6px; }
-.slider { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px; }
-.sl-label { font-size: 13px; }
-.slider.off .sl-label { color: #7f838b; }
-.sl-track.disabled { opacity: .4; cursor: default; touch-action: auto; }
+.dfield { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px; }
+.dlabel { font-size: 13px; color: #cfd3d8; }
+.dfield.off .dlabel { color: #7f838b; }
+.dfield .dd-btn { min-height: 36px; padding: 6px 10px; }
+.dd-btn.wrap .dd-text { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+.bwfields { display: grid; gap: 6px; }
 .eslot { min-height: 46px; display: flex; align-items: center; justify-content: center; }
 .eslot .abtn { width: 100%; min-height: 46px; max-width: none; }
 .wstats { margin: 0; display: flex; gap: 6px 14px; flex-wrap: wrap; justify-content: center; font-size: 14px; }
@@ -689,3 +685,14 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]
 /* 0.5.10: el recuadro "Loading news…" / "News aren't available" ocupa lo mismo que el escritorio de noticias y va centrado, para que no salte al cargar. */
 .newsslot > .news.empty { width: min(100%, calc(34.5svh * 29.4 / 10.35)); aspect-ratio: 29.4 / 10.35; max-height: 34.5svh; margin-inline: auto; }
 @media (max-width: 759px) { .newsslot > .news.empty { width: 100%; aspect-ratio: auto; height: 30svh; max-height: 30svh; } }
+
+/* 0.5.13: Squad Builder en movil.
+   - ``#app:has(> .screen.squad)`` pisaba el margen superior de la barra de Discord (canal + Leave) y tapaba el boton de volver y PREVIEW.
+   - Los cuadros de X8/X16 UNITS no pasan del tamaño de los de X4 UNITS, y X16 ademas se limita en alto para que la lista de abajo no quede apretada. */
+html[data-platform="mobile"] #app:has(> .screen.squad) { padding-top: 54px; }
+@media (max-width: 759px) {
+  .squad .slots { --s4: calc((100vw - 78px) / 4); grid-template-columns: repeat(4, var(--slot)); justify-content: center; width: auto; }
+  .squad .slots.n4 { --slot: var(--s4); }
+  .squad .slots.n8 { --slot: min(var(--s4), calc((38dvh - 10px) / 2)); }
+  .squad .slots.n16 { --slot: min(var(--s4), calc((38dvh - 30px) / 4)); }
+}

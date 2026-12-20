@@ -1,5 +1,5 @@
 import { emptyBuild, GROUPS, isEmptyBuild, MAX_DUPES, MAX_LEVEL, MAX_POTENTIAL, packGear, packSave, packUnits } from "../../../shared/profileCodec.js";
-import { compute, pieceLabel, pieceValueText, SLOT_NAMES, SLOTS, statTypes, unipartsAllowed, valueOptions, weaponAllowed, weaponStats } from "../../../shared/stats.js";
+import { compute, pieceLabel, pieceValueText, SLOT_NAMES, SLOTS, statTypes, unipartsAllowed, valueOptions, weaponAllowed, weaponFits, weaponStats } from "../../../shared/stats.js";
 import { deleteProfile, saveProfile } from "../../core/api.js";
 import { h, mount } from "../../ui/dom.js";
 import { openAccountSearch } from "../../ui/accountSearch.js";
@@ -7,7 +7,7 @@ import { countActive, dropdown, openFilterDialog, passes } from "./controls.js";
 import { sdk } from "../../core/discord.js";
 import { icon } from "../../ui/icons.js";
 import { stopAllLoading, withLoading } from "../../ui/loading.js";
-import { characterReport, compatibleWeapons, equippedWeapon, hasPotential, statDiff } from "./profileModel.js";
+import { characterReport, equippedWeapon, hasPotential, statDiff } from "./profileModel.js";
 import { RANK_COLORS } from "./rank.js";
 import { unipartImageUrl, weaponImageUrl } from "../../core/remote.js";
 import { errorScreen } from "../error/error.js";
@@ -57,52 +57,11 @@ function tabBar(items, active, onPick) {
     class: `ptab${key === active ? " on" : ""}`, role: "tab", "aria-selected": String(key === active), onClick: () => onPick(key) }, text)));
 }
 
-/** Slider propio con el numero DENTRO. Si se mantiene pulsado 3 segundos, avanza mas lento (control fino). */
-export function slider({ label, min, max, value, onChange, hold = 3000, disabled = false }) {
-  let current = value, fine = false, timer = 0, anchorX = 0, anchorValue = 0, lastX = 0, dragging = false;
-  const fill = h("div", { class: "sl-fill" });
-  const num = h("span", { class: "sl-num" });
-  const track = h("div", { class: "sl-track", role: "slider", tabindex: "0", "aria-label": label, "aria-valuemin": min, "aria-valuemax": max }, fill, num);
-  const paint = () => {
-    const ratio = max > min ? (current - min) / (max - min) : 0;
-    fill.style.width = `${(ratio * 100).toFixed(2)}%`;
-    num.textContent = String(current);
-    track.setAttribute("aria-valuenow", String(current));
-    track.classList.toggle("fine", fine);
-  };
-  const set = (v) => {
-    v = Math.max(min, Math.min(max, Math.round(v)));
-    if (v === current) return;
-    current = v; paint(); onChange(v);
-  };
-  const fromX = (x) => {
-    const r = track.getBoundingClientRect();
-    return min + ((x - r.left) / Math.max(1, r.width)) * (max - min);
-  };
-  const stop = () => { clearTimeout(timer); dragging = false; fine = false; paint(); };
-  track.addEventListener("pointerdown", (event) => {
-    if (disabled) return;
-    dragging = true; fine = false; lastX = event.clientX;
-    try { track.setPointerCapture(event.pointerId); } catch { /* sin captura tambien funciona */ }
-    set(fromX(event.clientX));
-    clearTimeout(timer);
-    timer = setTimeout(() => { fine = true; anchorX = lastX; anchorValue = current; paint(); }, hold);   // 3 s pulsado: modo lento
-  });
-  track.addEventListener("pointermove", (event) => {
-    if (!dragging) return;
-    lastX = event.clientX;
-    if (!fine) set(fromX(event.clientX));
-    else set(anchorValue + ((event.clientX - anchorX) / Math.max(1, track.getBoundingClientRect().width)) * (max - min) * 0.15);
-  });
-  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) track.addEventListener(name, stop);
-  track.addEventListener("keydown", (event) => {
-    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
-    if (step && !disabled) { event.preventDefault(); set(current + step); }
-  });
-  paint();
-  if (disabled) { track.classList.add("disabled"); track.setAttribute("aria-disabled", "true"); track.tabIndex = -1; }
-  return h("label", { class: `slider${disabled ? " off" : ""}` }, h("span", { class: "sl-label" }, label), track);
-}
+/** Fila "etiqueta + control" de las filas de edicion y de la build. */
+const field = (label, control, off = false) => h("div", { class: `dfield${off ? " off" : ""}` }, h("span", { class: "dlabel" }, label), control);
+/** Opciones numericas ``0..max`` para un dropdown; ``zero`` cambia el texto del 0. */
+const numberOptions = (max, zero = "0") => Array.from({ length: max + 1 }, (_, n) => ({ value: String(n), label: n === 0 ? zero : String(n) }));
+const UNCLAIMED = "Unclaimed weapon - Level up first!";
 
 // ---------------------------------------------------------------- filtros y tooltips
 const cap = (text) => String(text).charAt(0).toUpperCase() + String(text).slice(1);
@@ -332,7 +291,16 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 export async function profileEditScreen(app) {
   const original = await loadProfile(undefined, false);
   const units = clone(original.units), gear = clone(original.gear), saves = clone(original.save);
-  const snapshot = () => [packUnits(units), packGear(gear), packSave(saves)];
+  // Una build solo guarda el arma si esta reclamada (nivel > 0): elegir un arma sin reclamar en el editor no deja una referencia suelta.
+  const savedBuilds = () => {
+    const out = {};
+    for (const [cid, build] of Object.entries(saves)) {
+      const kept = build.weapon && !gear[build.weapon] ? { ...build, weapon: 0 } : build;
+      if (!isEmptyBuild(kept)) out[cid] = kept;
+    }
+    return out;
+  };
+  const snapshot = () => [packUnits(units), packGear(gear), packSave(savedBuilds())];
   const saved = snapshot().join("|");
   const dirty = () => snapshot().join("|") !== saved;
   const data = state.calc;
@@ -353,6 +321,30 @@ export async function profileEditScreen(app) {
   const xBtn = (title, onClick) => h("button", { class: "xbtn", title, "aria-label": title, onClick }, icon("close"));
   const nameLine = (prefixText, color, name, withX) => h("div", { class: `ename${withX ? " x" : ""}` }, marquee(h("small", { style: color ? `color:${color}` : null }, prefixText), " ", h("strong", {}, name)));
 
+  const weaponRows = new Map();                            // uuid del arma -> fila de la lista (se repinta si el arma se edita desde una build)
+
+  /** Level / Ascension / Amplify de un arma, en dropdowns. Level 0 = arma sin reclamar: Ascension y Amplify quedan en 0 y desactivados.
+   *  Subir el nivel de un arma sin reclamar la reclama; volver a 0 la quita. ``redraw``: repinta la vista que la llama (la fila de la lista se repinta sola).
+   *  ``keepFor``: personaje cuya build conserva el arma elegida aunque quede sin reclamar (las demas builds la sueltan). */
+  function weaponFields(wid, redraw = null, keepFor = null) {
+    const g = gear[wid];
+    const changed = () => { sync(); weaponRows.get(wid)?.redraw(); redraw?.(); };
+    const setLevel = (v) => {
+      const level = Number(v);
+      if (!level) {
+        delete gear[wid];
+        for (const [cid, build] of Object.entries(saves)) if (String(build.weapon) === wid && cid !== keepFor) build.weapon = 0;
+      } else if (g) g.level = level;
+      else gear[wid] = { level, stage: 0, amp: 0, dupes: 0 };
+      changed();
+    };
+    return [
+      field("Level", dropdown({ label: "Weapon level", cls: "wrap", value: String(g?.level ?? 0), options: numberOptions(MAX_LEVEL, UNCLAIMED), onChange: setLevel })),
+      field("Ascension", dropdown({ label: "Weapon ascension", value: String(g?.stage ?? 0), disabled: !g, options: numberOptions(4), onChange: (v) => { g.stage = Number(v); changed(); } }), !g),
+      field("Amplify", dropdown({ label: "Weapon amplify", value: String(g?.amp ?? 0), disabled: !g, options: numberOptions(100), onChange: (v) => { g.amp = Number(v); changed(); } }), !g),
+    ];
+  }
+
   function characterRow(char) {
     const cid = String(char.uuid);
     const row = h("div", { class: "erow", "data-name": q(charName(char)) });
@@ -365,9 +357,9 @@ export async function profileEditScreen(app) {
         h("div", { class: "cell" }, unitIcon(char)),
         h("div", { class: "einfo" },
           nameLine(char.prefix, charColor(char), char.name, Boolean(u)),
-          slider({ label: "Ascension", min: 0, max: MAX_DUPES, value: u?.dupes ?? 0, disabled: !u, onChange: (v) => { u.dupes = v; sync(); } }),
-          slider({ label: "Potential", min: 0, max: MAX_POTENTIAL, value: u?.potential ?? 0, disabled: !u || !pot, onChange: (v) => { u.potential = v; sync(); } }),
-          slider({ label: "Level", min: 0, max: MAX_LEVEL, value: u?.level ?? 0, disabled: !u, onChange: (v) => { u.level = v; sync(); } }),
+          field("Ascension", dropdown({ label: "Ascension", value: String(u?.dupes ?? 0), disabled: !u, options: numberOptions(MAX_DUPES), onChange: (v) => { u.dupes = Number(v); sync(); draw(); } }), !u),
+          field("Potential", dropdown({ label: "Potential", value: String(u?.potential ?? 0), disabled: !u || !pot, options: numberOptions(MAX_POTENTIAL), onChange: (v) => { u.potential = Number(v); sync(); draw(); } }), !u || !pot),
+          field("Level", dropdown({ label: "Level", value: String(u?.level ?? 0), disabled: !u, options: numberOptions(MAX_LEVEL), onChange: (v) => { u.level = Number(v); sync(); draw(); } }), !u),
           h("div", { class: "eslot" }, u
             ? h("button", { class: "abtn build", onClick: () => buildEditor(char) }, marquee("Build character"))
             : claimBtn("Claim character", () => { units[cid] = { dupes: 0, potential: 0, level: 1 }; draw(); sync(); }))),
@@ -390,15 +382,15 @@ export async function profileEditScreen(app) {
         h("div", { class: "cell" }, gearIcon("weapon", w.uuid, w.name)),
         h("div", { class: "einfo" },
           nameLine(w.type, WEAPON_COLOR, w.base || w.name, Boolean(g)),
-          slider({ label: "Ascension", min: 0, max: 4, value: g?.stage ?? 0, disabled: !g, onChange: (v) => { g.stage = v; sync(); } }),
-          slider({ label: "Amplify", min: 0, max: 100, value: g?.amp ?? 0, disabled: !g, onChange: (v) => { g.amp = v; sync(); } }),
-          slider({ label: "Level", min: 0, max: MAX_LEVEL, value: g?.level ?? 0, disabled: !g, onChange: (v) => { g.level = v; sync(); } }),
+          ...weaponFields(wid),
           h("div", { class: "eslot" }, g
             ? h("p", { class: "wstats" }, ...statLines(own, WEAPON_STAT_LINES, true).map((line) => h("span", {}, line)))
             : claimBtn("Claim weapon", () => { gear[wid] = { level: 1, stage: 0, amp: 0, dupes: 0 }; draw(); sync(); }))),
         ...(g ? [xBtn("Remove this weapon", () => { delete gear[wid]; for (const b of Object.values(saves)) if (String(b.weapon) === wid) b.weapon = 0; draw(); sync(); })] : []));
       fitMarquees(row);
     };
+    row.redraw = draw;
+    weaponRows.set(wid, row);
     draw();
     return row;
   }
@@ -452,12 +444,16 @@ export async function profileEditScreen(app) {
       if (!canUseParts) build.groups.forEach((group) => { group.series = 0; group.pieces = [null, null, null]; });
       const weapon = equippedWeapon(profileNow, build);
       const stats = build.groups.map((g) => (g.series && canUseParts ? compute(data, cid, units[cid], weapon, g) : null));
-      const options = compatibleWeapons(data, profileNow, cid);
+      // Todas las armas que este personaje puede equipar (reclamadas primero), no solo las de la cuenta.
+      const fitting = Object.keys(data.weapons).filter((wid) => state.weaponByUuid.has(Number(wid)) && weaponFits(data, cid, wid))
+        .map((wid) => ({ value: wid, label: weaponName(wid), group: gear[wid] ? "CLAIMED" : "NOT CLAIMED" }))
+        .sort((a, b) => (a.group === b.group ? 0 : a.group === "CLAIMED" ? -1 : 1) || a.label.localeCompare(b.label, "en", { sensitivity: "base", numeric: true }));
       const wsel = dropdown({ label: "Weapon", value: String(build.weapon || 0), placeholder: canUseWeapon ? "- No weapon -" : "- Disabled for this character -", disabled: !canUseWeapon,
-        options: [{ value: "0", label: options.length ? "- No weapon -" : "- No compatible weapon claimed -" }, ...options.map((wid) => ({ value: wid, label: weaponName(wid) }))],
+        options: [{ value: "0", label: "- No weapon -" }, ...fitting],
         onChange: (v) => { build.weapon = Number(v) || 0; sync(); draw(); } });
       const nodes = [h("div", { class: "bwep" }, build.weapon ? gearIcon("weapon", build.weapon, weaponName(build.weapon)) : h("span", { class: "fallback" }, "-"),
         h("div", { class: "grow" }, h("small", {}, "Weapon"), wsel))];
+      if (build.weapon && canUseWeapon) nodes.push(h("div", { class: "bwfields" }, ...weaponFields(String(build.weapon), draw, cid)));
       if (weapon) nodes.push(weaponData(weapon));
       nodes.push(h("hr", {}));
       build.groups.forEach((group, g) => {
