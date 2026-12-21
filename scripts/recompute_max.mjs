@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { compute, statTypes, valueOptions, weaponFits, unipartsAllowed } from "../shared/stats.js";
 
-const FILE = new URL("../public/calc.json", import.meta.url);
+const FILE = process.argv[2] || new URL("../public/calc.json", import.meta.url);
 const data = JSON.parse(fs.readFileSync(FILE, "utf8"));
 const KEYS = ["Hp", "Attack", "Defense", "Speed"];
 const best5 = (def) => { const o = valueOptions(data, def)[0]; return { def: Number(def), rarity: o.rarity, vi: o.vi }; };

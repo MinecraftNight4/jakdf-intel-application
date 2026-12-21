@@ -4,8 +4,8 @@
 //   /tw  -> pbs.twimg.com                    /kj8 -> asset.kj8-thegame.com
 //   /tv  -> video.twimg.com                  /pfp -> avatar-cyan.vercel.app
 // y las peticiones pasan por /.proxy/<prefijo>/... Fuera de Discord (navegador normal) se usa la URL directa.
-// El catalogo de unidades y el calculador NO se bajan de los manifiestos de 20 MB: son /manifest.json y /calc.json,
-// generados al construir, y se guardan en IndexedDB segun el build.
+// El catalogo de nombres (/manifest.json) se hornea en el build. El calculador es manifest/calc.json
+// del repo de datos: se baja al arrancar y se guarda en IndexedDB segun el checksum de version.json.
 import { idbGet, idbSet } from "./idb.js";
 
 export const RAW = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main";
@@ -99,7 +99,7 @@ async function fetchFresh(path, asText) {
   }
 }
 
-/** Archivo estatico de esta misma app (/manifest.json, /calc.json), cacheado por build. */
+/** Archivo estatico de esta misma app (/manifest.json), cacheado por build. */
 export async function fetchStaticJson(url, cacheKey) {
   const version = buildId();
   const hit = await idbGet(cacheKey);

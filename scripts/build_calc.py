@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Genera public/calc.json v2 desde los manifiestos del backup.
+"""Genera manifest/calc.json v2 desde los manifiestos del backup.
 
 Uso:
- python scripts/build_calc.py manifest_characters.json service_maxstats.json manifest_uniparts.json manifest_weapons.json [salida=public/calc.json] [calc_previo=salida]
+ python scripts/build_calc.py manifest_characters.json service_maxstats.json manifest_uniparts.json manifest_weapons.json [salida=manifest/calc.json] [calc_previo=salida]
 
 Las armas salen de manifest_weapons.json (stats, tipo, rareza y ascensiones).
 Si existe un calc.json previo, se conserva la pasiva "f" de cada arma que ya estaba.
@@ -72,7 +72,7 @@ def build_weapons(weapons_doc, previous_weapons):
     return ordered
 
 def main(characters_path, maxstats_path, uniparts_path, weapons_path,
-         out_path="public/calc.json", previous_path=None):
+         out_path="manifest/calc.json", previous_path=None):
     characters_doc, maxstats_doc, uniparts_doc, weapons_doc = map(
         load, (characters_path, maxstats_path, uniparts_path, weapons_path))
     previous = {}
