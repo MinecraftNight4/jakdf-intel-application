@@ -9,7 +9,7 @@ nav{margin:0 0 24px;display:flex;gap:16px;flex-wrap:wrap}
 code{background:#16222e;padding:1px 5px;border-radius:3px}
 </style></head><body><main>
 <nav><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a></nav>
-<h1>Privacy Policy</h1><p class="muted">JAKDF INTEL (Discord bot and Discord Activity) · Last updated: December 16, 2026</p>
+<h1>Privacy Policy</h1><p class="muted">JAKDF INTEL (Discord bot and Discord Activity) · Last updated: December 21, 2026</p>
 
 <p>This policy explains what information <strong>JAKDF INTEL</strong> (the "Service") collects and how it is used. The Service is an unofficial, fan-made companion for the mobile game <em>Kaiju No. 8 THE GAME</em>. It consists of a Discord bot and a Discord Activity ("Squad Builder", "Profile" and "Calendar"). It is operated by an individual developer ("I", "me", Discord: <strong>mnight4</strong>).</p>
 
@@ -37,11 +37,12 @@ code{background:#16222e;padding:1px 5px;border-radius:3px}
 <h2>4. Services that process data</h2>
 <ul>
 <li><strong>Discord</strong> — the platform the Service runs on; its own <a href="https://discord.com/privacy">Privacy Policy</a> applies to your account.</li>
-<li><strong>Vercel</strong> — hosts the Activity website and its server functions.</li>
+<li><strong>Cloudflare</strong> — hosts the Activity website (including the unit images) and its server functions (Cloudflare Workers).</li>
 <li><strong>Turso</strong> — hosts the database where profiles are stored.</li>
 <li><strong>Upstash</strong> — hosts the database that stores the anonymous usage counters described in section 1.</li>
 <li><strong>GitHub</strong> — hosts public, non-personal game data (unit lists, event calendar, news summaries and the app's credits and changelog) that the Service reads.</li>
-<li><strong>jsDelivr</strong> — delivers the public unit images.</li>
+<li><strong>jsDelivr</strong> — backup source for the public unit images, used only if an image is not available from the Activity itself.</li>
+<li><strong>Third-party profile picture API</strong> (<code>avatar-cyan.vercel.app</code>, hosted on Vercel) — a service run by someone else that provides profile pictures. To show a picture, the Activity sends it the Discord user ID of the person being displayed (yours, and those of players shown in profiles or search results). If it does not respond, the Service falls back to the Discord avatar. I do not control this service or its own data practices.</li>
 </ul>
 <p>These providers may process data in countries other than yours.</p>
 
