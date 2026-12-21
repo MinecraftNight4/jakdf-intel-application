@@ -4,8 +4,8 @@
 //   /tw  -> pbs.twimg.com                    /kj8 -> asset.kj8-thegame.com
 //   /tv  -> video.twimg.com                  /pfp -> avatar-cyan.vercel.app
 // y las peticiones pasan por /.proxy/<prefijo>/... Fuera de Discord (navegador normal) se usa la URL directa.
-// El catalogo de nombres (/manifest.json) se hornea en el build. El calculador es manifest/calc.json
-// del repo de datos: se baja al arrancar y se guarda en IndexedDB segun el checksum de version.json.
+// La lista de nombres (manifest/light_manifest.json) y el calculador (manifest/light_catalog.json) los genera el
+// workflow del repo de datos: se bajan al arrancar y se guardan en IndexedDB segun el checksum de version.json.
 import { idbGet, idbSet } from "./idb.js";
 
 export const RAW = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main";
@@ -56,8 +56,6 @@ export function withFallback(img, sources, onFail) {
   return img;
 }
 
-const buildId = () => (typeof __APP_BUILD__ === "undefined" ? "dev" : __APP_BUILD__);
-
 async function getJson(path) {
   const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });
   if (!reply.ok) throw new Error(`${path}: error ${reply.status}`);
@@ -89,10 +87,16 @@ async function fetchPublic(path, asText) {
     const hit = await idbGet(`pub:${path}`);
     if (hit?.sum === sum && hit.body != null) { memory.set(path, hit.body); return hit.body; }
   }
-  const body = asText ? await getText(path) : await getJson(path);
-  memory.set(path, body);
-  if (sum) await idbSet(`pub:${path}`, { sum, body, at: Date.now() });
-  return body;
+  try {
+    const body = asText ? await getText(path) : await getJson(path);
+    memory.set(path, body);
+    if (sum) await idbSet(`pub:${path}`, { sum, body, at: Date.now() });
+    return body;
+  } catch (error) {
+    const stale = await idbGet(`pub:${path}`);            // sin red: la ultima copia vale mas que una pantalla de error
+    if (stale?.body != null) return stale.body;
+    throw error;
+  }
 }
 
 /** JSON publico del repo de datos. Si version.json no cambio, se usa la copia local. */
@@ -114,25 +118,10 @@ async function fetchFresh(path, asText) {
   }
 }
 
-/** Archivo estatico de esta misma app (/manifest.json), cacheado por build. */
-export async function fetchStaticJson(url, cacheKey) {
-  const version = buildId();
-  const hit = await idbGet(cacheKey);
-  if (hit?.version === version && hit.body) return hit.body;
-  const reply = await fetch(url, { cache: "no-cache" });
-  if (!reply.ok) {
-    if (hit?.body) return hit.body;
-    throw new Error(`${url}: error ${reply.status}`);
-  }
-  const body = await reply.json();
-  await idbSet(cacheKey, { version, body, at: Date.now() });
-  return body;
-}
-
 let inflight = null;
 function slimManifest() {
   if (inflight) return inflight;
-  const pending = fetchStaticJson("/manifest.json", "static:manifest").then((json) => {
+  const pending = fetchPublicJson("manifest/light_manifest.json").then((json) => {
     if (!Array.isArray(json?.characters) || !json.characters.length || !Array.isArray(json.weapons) || !Array.isArray(json.uniparts)) throw new Error("manifest: respuesta invalida");
     return json;
   });

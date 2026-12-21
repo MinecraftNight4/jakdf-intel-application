@@ -73,7 +73,7 @@ const early = {
   roster: getRoster(),
   weapons: fetchWeapons(),
   uniparts: fetchUniparts(),
-  calc: fetchPublicJson("manifest/calc.json"),
+  calc: fetchPublicJson("manifest/light_catalog.json"),
 };
 for (const promise of Object.values(early)) promise.catch(() => {});
 

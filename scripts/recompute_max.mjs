@@ -1,9 +1,10 @@
 // Auditoría opcional: compara el motor de la app con los maxStats canónicos ya copiados desde el manifiesto.
-// Este script NO modifica calc.json. Los máximos del manifiesto son la fuente de verdad porque incorporan restricciones individuales.
+// Este script NO modifica light_catalog.json. Los máximos del manifiesto son la fuente de verdad porque incorporan restricciones individuales.
 import fs from "node:fs";
 import { compute, statTypes, valueOptions, weaponFits, unipartsAllowed } from "../shared/stats.js";
 
-const FILE = process.argv[2] || new URL("../public/calc.json", import.meta.url);
+const FILE = process.argv[2];                              // ruta a light_catalog.json (repo jakdf-backup-data)
+if (!FILE) throw new Error("uso: node scripts/recompute_max.mjs <light_catalog.json>");
 const data = JSON.parse(fs.readFileSync(FILE, "utf8"));
 const KEYS = ["Hp", "Attack", "Defense", "Speed"];
 const best5 = (def) => { const o = valueOptions(data, def)[0]; return { def: Number(def), rarity: o.rarity, vi: o.vi }; };
@@ -41,4 +42,4 @@ for (const cid of Object.keys(result)) {
     if (canonical !== undefined && Math.abs(value - canonical) > 0.01) differences++;
   });
 }
-console.log(`Auditoría: ${differences} diferencias contra maxStats del manifiesto. calc.json no fue modificado.`);
+console.log(`Auditoría: ${differences} diferencias contra maxStats del manifiesto. light_catalog.json no fue modificado.`);

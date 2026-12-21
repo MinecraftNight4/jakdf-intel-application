@@ -80,12 +80,12 @@ El mismo repositorio se despliega en Cloudflare Pages sin cambiar codigo: las fu
 1. Cloudflare → *Workers & Pages → Create → Pages → Connect to Git* → elige el repositorio. *Framework preset*: Vite (`npm run build`, salida `dist`).
 2. *Settings → Variables and Secrets*: las mismas de la tabla de Vercel (`DISCORD_CLIENT_SECRET`, `TURSO_*` y `UPSTASH_*` como *Secret*). `VITE_DISCORD_CLIENT_ID` es una variable normal que se lee al construir. Opcional: `DISCORD_BOT_TOKEN` (avatares en Profile), `NEWS_URL`.
 3. *Settings → Runtime*: *Compatibility date* `2025-01-01` (o mas nueva) y *Compatibility flags* `nodejs_compat`, en Production y en Preview. Hay que volver a desplegar despues de cambiar variables o flags.
-4. Prueba en `https://<proyecto>.pages.dev` antes de tocar Discord: `/manifest.json` debe devolver el catalogo (~24 KB) y el menu debe mostrar noticias sin llamar a `/api/news-desk`. `/api/manifest` solo redirige ahi.
+4. Prueba en `https://<proyecto>.pages.dev` antes de tocar Discord: el menu debe mostrar noticias sin llamar a `/api/news-desk`.
 5. En el portal de Discord cambia el Target del Prefix `/` a `<proyecto>.pages.dev` (sin `https://`). Para volver a Vercel basta con devolver el valor anterior.
 
-**`public/manifest.json` y `public/calc.json`**: el telefono no debe bajar los manifiestos de ~20 MB. `npm run build:manifest` deja el catalogo de ~24 KB y el workflow de `jakdf-backup-data` regenera `calc.json`. La Activity los pide como archivos estaticos y los guarda en IndexedDB hasta que cambia el build. `version.json` en el repo de datos (checksums) evita volver a bajar noticias y el boletin si no cambiaron. `last.json` y `date.json` se siguen pidiendo siempre, porque el aviso de juego caido no puede quedarse en una copia vieja.
+**`light_manifest.json` y `light_catalog.json`**: el telefono no debe bajar los manifiestos de ~20 MB. El workflow `publish-data.yml` de `jakdf-backup-data` los genera en `manifest/` junto con `version.json`. La Activity los lee de ahi y los guarda en IndexedDB hasta que cambia su checksum, asi que un personaje nuevo no requiere volver a desplegar. `last.json` y `date.json` se siguen pidiendo siempre, porque el aviso de juego caido no puede quedarse en una copia vieja.
 
-**Cache:** `/api/search` (y, en Vercel, el respaldo `/api/news-desk`) sigue usando `s-maxage`. El catalogo, el calculador y las noticias del cliente nuevo no pasan por una funcion.
+**Cache:** `/api/search` (y, en Vercel, el respaldo `/api/news-desk`) sigue usando `s-maxage`. La lista de unidades, el calculador y las noticias del cliente nuevo no pasan por una funcion.
 
 **Local:** crea `.dev.vars` con las variables y ejecuta `npm run cf:dev` (construye y arranca `wrangler pages dev`).
 
@@ -173,7 +173,7 @@ Se pegan en el Developer Portal → tu aplicación → **General Information**. 
 
 ## Esquema de la base y datos de cálculo (0.5.0)
 - Tabla `profiles(user_id, username, data_unit, data_gear, data_save, calendar_join, calendar_edit)`. Si tu Turso tiene la tabla vieja (`data`, `updated_at`), ejecuta ANTES `python migrate_profiles.py --apply` desde el bot (con bot y Activity apagados); la Activity devuelve un error claro mientras siga el formato viejo.
-- `public/calc.json` (stats de armas, personajes y Unipart) se genera con `python scripts/build_calc.py` a partir de `manifest_core.json` y `manifest_profile_rank.json` del repo de datos. Vuelve a generarlo cuando el juego añada datos y despliega.
+- `light_catalog.json` (stats de armas, personajes y Unipart) lo genera `scripts/build_light_catalog.py` en `jakdf-backup-data`.
 
 ## Avatares de otros jugadores (opcional, 0.5.1)
 Añade en Vercel la variable `DISCORD_BOT_TOKEN` (el token del bot de Discord; solo lo usa `api/profile.js` para leer el avatar público de un usuario por su ID). Sin ella, los perfiles ajenos muestran el avatar por defecto. Tras cambiar los manifiestos del juego ejecuta `npm run build:calc` (regenera `public/calc.json` y recalcula los máximos).

@@ -10,10 +10,8 @@
     "preview": "vite preview",
     "sync": "node scripts/sync-assets.mjs",
     "test": "node test/stats.test.mjs && node test/rank.test.mjs && node test/profilemodel.test.mjs && node test/codec.test.mjs && node test/manifest.test.mjs && node test/squadstate.test.mjs && node test/clock.test.mjs && node test/calendar.test.mjs && node test/gameoffline.test.mjs && node test/adapter.test.mjs",
-    "build:calc": "python3 scripts/build_calc.py",
     "build:worker": "npm run build && npx --yes wrangler pages functions build --outdir=dist-worker",
     "deploy:worker": "npm run build:worker && npx --yes wrangler deploy",
-    "build:manifest": "node scripts/build-manifest.mjs",
     "test:adapter": "node test/adapter.test.mjs",
     "cf:dev": "npm run build && npx wrangler pages dev dist --compatibility-date=2025-01-01 --compatibility-flag=nodejs_compat",
     "test:telemetry": "node test/telemetry.test.mjs",
@@ -21,6 +19,7 @@
     "test:ui": "node test/ui058.test.mjs",
     "test:avatar": "node test/avatar.test.mjs",
     "test:images": "node test/images.test.mjs",
+    "test:catalog": "node test/catalog.test.mjs",
     "telemetry": "node scripts/telemetry-24h.mjs"
   },
   "dependencies": {

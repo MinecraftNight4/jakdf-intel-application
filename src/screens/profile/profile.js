@@ -66,7 +66,7 @@ const UNCLAIMED_CHAR = "Unclaimed character - Level up first!";
 // ---------------------------------------------------------------- filtros y tooltips
 const cap = (text) => String(text).charAt(0).toUpperCase() + String(text).slice(1);
 const STAR = (t) => `${t}★`;
-/** Nombre del tipo de arma de un personaje (por el id de tipo que comparten sus armas en calc.json). */
+/** Nombre del tipo de arma de un personaje (por el id de tipo que comparten sus armas en light_catalog.json). */
 function charWeaponType(char) {
   if (!state.typeNames) {
     state.typeNames = new Map();

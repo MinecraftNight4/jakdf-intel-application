@@ -1,6 +1,6 @@
 // Motor de stats (HP / ATK / DEF / SPD / crit) de un personaje con su arma y un grupo de uniparts.
 // Sigue las formulas de PROMPT_FORMULAS_Y_MANIFIESTOS.md (seccion 3) y se valida con sus valores de referencia (test/stats.test.mjs).
-// Usa los datos reducidos de public/calc.json (los genera scripts/build_calc.py). Nivel 100 y nivel maximo 6 fijos.
+// Usa los datos reducidos de manifest/light_catalog.json (se genera en jakdf-backup-data). Nivel 100 y nivel maximo 6 fijos.
 //
 // Supuestos SIN verificar en el juego (los mismos del documento): amplificacion intermedia proporcional, umbrales de set
 // de 2/3 piezas, en sets mixtos manda la rareza menor, stats fijos de uniparts despues del porcentaje, bonus planos de

@@ -10,7 +10,7 @@ export const state = {
   weapons: [],                   // armas (manifest_weapon.json), orden alfabetico
   weaponByUuid: new Map(),
   unipart: new Map(),            // uuid del material -> { uuid, name, ... } (manifest_unipart.json)
-  calc: null,                    // datos de manifest/calc.json en el repo de backup (stats)
+  calc: null,                    // datos de manifest/light_catalog.json en el repo de backup (stats)
   profiles: new Map(),           // id de usuario (texto) -> { units, gear, save, join, edit } ya leidos
   ownedBy: new Map(),            // id de usuario (texto) -> { uuid: dupes } (lo que usa el editor de squads)
   names: new Map(),              // id de usuario (texto) -> username (para mostrar "@nombre")
