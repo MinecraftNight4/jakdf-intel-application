@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Genera public/calc.json v2 desde manifest_characters, service_maxstats y manifest_uniparts.
+"""Genera public/calc.json v2 desde los manifiestos del backup.
 
 Uso:
- python scripts/build_calc.py manifest_characters.json service_maxstats.json manifest_uniparts.json [salida=public/calc.json] [catalogo_armas=salida]
+ python scripts/build_calc.py manifest_characters.json service_maxstats.json manifest_uniparts.json manifest_weapons.json [salida=public/calc.json] [calc_previo=salida]
 
-El manifiesto de personajes no contiene las tablas de crecimiento, amplificación ni
-refinamiento de armas. Por ello se conserva "weapons" del calc.json existente indicado
-como quinto argumento (por defecto, el archivo de salida). No se usan manifest_core
-ni manifest_profile_rank.
+Las armas salen de manifest_weapons.json (stats, tipo, rareza y ascensiones).
+Si existe un calc.json previo, se conserva la pasiva "f" de cada arma que ya estaba.
+No se usan manifest_core ni manifest_profile_rank.
 """
 import json
 import sys
@@ -24,19 +23,63 @@ def status_tuple(row):
             row.get("attribute", row.get("AttackAttribute", "")),
             float(row.get("value", row.get("Value", 0)))]
 
-def main(characters_path, maxstats_path, uniparts_path,
-         out_path="public/calc.json", weapon_source_path=None):
-    characters_doc, maxstats_doc, uniparts_doc = map(
-        load, (characters_path, maxstats_path, uniparts_path))
-    previous_path = Path(weapon_source_path or out_path)
-    if not previous_path.exists():
-        raise FileNotFoundError(
-            f"No existe {previous_path}: se necesita un calc.json previo para conservar "
-            "el catálogo de armas, ya que los tres manifiestos no contienen sus tablas.")
-    previous = load(previous_path)
-    weapons = previous.get("weapons") or {}
-    if not weapons:
-        raise ValueError("El catálogo de armas heredado está vacío")
+def num(value):
+    number = float(value or 0)
+    return int(number) if number.is_integer() else number
+
+def triple(row):
+    return [num((row or {}).get(key, 0)) for key in STATS]
+
+def build_weapons(weapons_doc, previous_weapons):
+    """Catálogo calc de armas a partir de manifest_weapons. Conserva "f" si ya existía."""
+    roster = weapons_doc.get("weapons") or {}
+    if not roster:
+        raise ValueError("manifest_weapons no tiene armas")
+    breaks = {}
+    for row in (weapons_doc.get("tables") or {}).get("WeaponLevelLimitBreakTable") or []:
+        breaks.setdefault(str(row.get("WeaponId")), []).append(row)
+    built = {}
+    for wid, weapon in roster.items():
+        stats = weapon.get("stats") or {}
+        amp = (stats.get("amplification") or {}).get("level_coefficients") or {}
+        running = [0, 0, 0]
+        levels = [[0, 0, 0]]
+        rows = sorted(breaks.get(str(wid), []), key=lambda row: int(row.get("LevelLimitBreak", 0)))
+        for row in rows:
+            addition = row.get("StatusAddition") or {}
+            running = [num(running[index] + float(addition.get(key, 0) or 0))
+                       for index, key in enumerate(STATS)]
+            levels.append(running[:])
+        while len(levels) < 7:
+            levels.append(levels[-1][:])
+        previous = previous_weapons.get(str(wid)) or {}
+        built[str(wid)] = {
+            "t": str(weapon.get("entry_type", previous.get("t", ""))),
+            "r": int(weapon.get("entry_tier", previous.get("r", 0))),
+            "s": triple(stats.get("base")),
+            "g": triple(stats.get("level_coefficients")),
+            "a": triple(amp),
+            "l": levels[:7],
+            "f": previous.get("f") or [],
+        }
+    ordered = {}
+    for wid in previous_weapons:
+        if wid in built:
+            ordered[wid] = built[wid]
+    for wid in sorted(built):
+        if wid not in ordered:
+            ordered[wid] = built[wid]
+    return ordered
+
+def main(characters_path, maxstats_path, uniparts_path, weapons_path,
+         out_path="public/calc.json", previous_path=None):
+    characters_doc, maxstats_doc, uniparts_doc, weapons_doc = map(
+        load, (characters_path, maxstats_path, uniparts_path, weapons_path))
+    previous = {}
+    inherited = Path(previous_path or out_path)
+    if inherited.exists():
+        previous = load(inherited)
+    weapons = build_weapons(weapons_doc, previous.get("weapons") or {})
 
     definitions_doc = uniparts_doc["unipart_definitions"]
     bonus_map = {str(x["Id"]): x for x in definitions_doc["status_bonuses"]}
@@ -151,6 +194,6 @@ def main(characters_path, maxstats_path, uniparts_path,
           f"{len(definitions)} definiciones, {len(series)} series")
 
 if __name__ == "__main__":
-    if len(sys.argv) < 4 or len(sys.argv) > 6:
+    if len(sys.argv) < 5 or len(sys.argv) > 7:
         sys.exit(__doc__)
     main(*sys.argv[1:])
