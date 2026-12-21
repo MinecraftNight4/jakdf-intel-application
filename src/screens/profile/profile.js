@@ -9,7 +9,7 @@ import { icon } from "../../ui/icons.js";
 import { stopAllLoading, withLoading } from "../../ui/loading.js";
 import { characterReport, equippedWeapon, hasPotential, statDiff } from "./profileModel.js";
 import { RANK_COLORS } from "./rank.js";
-import { unipartImageUrl, weaponImageUrl } from "../../core/remote.js";
+import { assetSources, withFallback } from "../../core/remote.js";
 import { errorScreen } from "../error/error.js";
 import { charColor, charName, forgetOwnProfile, go, loadProfile, state } from "../../core/state.js";
 import { applyFilterSelection, prefGet, prefSet } from "../../core/prefs.js";
@@ -42,9 +42,8 @@ function avatarFor(id, mine, hash = null) {
 
 function gearIcon(kind, uuid, name = "") {
   const fallback = h("span", { class: "fallback" }, String(name).replace(/^\[[^\]]*\]\s*/, "").slice(0, 2));
-  const img = h("img", { src: kind === "weapon" ? weaponImageUrl(uuid) : unipartImageUrl(uuid), alt: "", loading: "lazy", draggable: "false" });
-  img.addEventListener("error", () => img.replaceWith(fallback));
-  return img;
+  const img = h("img", { alt: "", loading: "lazy", draggable: "false" });
+  return withFallback(img, assetSources(kind === "weapon" ? "weapons" : "uniparts", uuid), () => img.replaceWith(fallback));
 }
 
 const weaponName = (uuid) => state.weaponByUuid.get(Number(uuid))?.name || `#${uuid}`;

@@ -35,11 +35,26 @@ export function remote(url, inside = inDiscord()) {
 
 let imageVersion = 0;                                   // sube al vaciar la cache: las imagenes se piden de nuevo (?v=N)
 export const bustImages = () => { imageVersion = Date.now(); };
-/** Icono de un personaje (``character``), arma (``weapon``) o uniparte (``unipart``): ``asset/<tipo>/<entry_uuid>.png``. */
-export const assetUrl = (kind, uuid) => remote(`${CDN}/assets/${kind}/${encodeURIComponent(uuid)}.png${imageVersion ? `?v=${imageVersion}` : ""}`);
-export const unitImageUrl = (uuid) => assetUrl("characters", uuid);
-export const weaponImageUrl = (uuid) => assetUrl("weapons", uuid);
-export const unipartImageUrl = (uuid) => assetUrl("uniparts", uuid);
+/** Fuentes del icono de un personaje, arma o uniparte, en orden. La primera es la copia que viaja en el build
+ *  (public/units, ver scripts/fetch-images.mjs); jsDelivr y GitHub quedan solo para iconos que aun no esten en ella. */
+export function assetSources(kind, uuid) {
+  const file = `${kind}/${encodeURIComponent(uuid)}.png`;
+  return [
+    `/units/${file}${imageVersion ? `?v=${imageVersion}` : ""}`,
+    remote(`${CDN}/assets/${file}`),             // sin ?v=: cada URL nueva se salta la cache del CDN
+    remote(`${RAW}/assets/${file}`),
+  ];
+}
+/** Carga en ``img`` la primera fuente que funcione; si fallan todas llama a ``onFail``. */
+export function withFallback(img, sources, onFail) {
+  let next = 0;
+  img.addEventListener("error", () => {
+    if (next < sources.length) img.src = sources[next++];
+    else onFail();
+  });
+  img.src = sources[next++];
+  return img;
+}
 
 const buildId = () => (typeof __APP_BUILD__ === "undefined" ? "dev" : __APP_BUILD__);
 

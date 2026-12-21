@@ -1,7 +1,7 @@
 // Imagen de la build con el mismo aspecto que la que dibuja el bot (cogs/squad/share_template.typ):
 // barra de titulo, nota, y tarjetas de 4 en fila con los iconos "∞" / "&" entre ellas. Medidas en px a 1x; se dibuja a 2x.
 import { prefixColor } from "../../lib/md5.js";
-import { unitImageUrl } from "../../core/remote.js";
+import { assetSources, withFallback } from "../../core/remote.js";
 import { charColor } from "../../core/state.js";
 
 export const EMPTY_NAME = "—";
@@ -11,12 +11,11 @@ const WIDTH = PAD * 2 + CELL * 4 + SEP * 3;
 const DUO = 47.6, AMP = 33.6;
 const TITLE_FONT = '"Roboto Mono", "DejaVu Sans Mono", monospace', BODY_FONT = TITLE_FONT;   // fuente unica; el titulo va en negrita
 
-const loadImage = (src) => new Promise((resolve) => {
+const loadImage = (...sources) => new Promise((resolve) => {
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.onload = () => resolve(img);
-  img.onerror = () => resolve(null);
-  img.src = src;
+  withFallback(img, sources, () => resolve(null));
 });
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -79,7 +78,7 @@ export async function squadImage({ slots, title, description, byUuid, scale = 2,
 
   const [duo, amp, ...icons] = await Promise.all([
     loadImage(`${base}/icon/duo.png`), loadImage(`${base}/icon/and.png`),
-    ...slots.map((uuid) => (uuid ? loadImage(unitImageUrl(uuid)) : null)),
+    ...slots.map((uuid) => (uuid ? loadImage(...assetSources("characters", uuid)) : null)),
   ]);
 
   const canvas = document.createElement("canvas");
